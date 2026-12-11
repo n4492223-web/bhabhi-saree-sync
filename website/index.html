@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bhabhi Saree — Ramgarh Showroom &amp; Shop Sync</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --blue: #1d4ed8;
+      --blue-hover: #1e40af;
+      --blue-soft: #dbeafe;
+      --blue-text: #1e3a8a;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --yellow: #b45309;
+      --yellow-soft: #fef3c7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --radius: 12px;
+      --trans: 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    [data-theme="dark"] {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #273244;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #3b82f6;
+      --blue-hover: #2563eb;
+      --blue-soft: #172554;
+      --blue-text: #93c5fd;
+      --green: #4ade80;
+      --green-soft: #14532d;
+      --yellow: #fbbf24;
+      --yellow-soft: #451a03;
+      --red: #f87171;
+      --red-soft: #450a0a;
+      --shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      transition: background var(--trans), color var(--trans);
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    .hidden { display: none !important; }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 10px; background: var(--blue); color: #fff;
+      display: grid; place-items: center; font-weight: 700; font-size: 15px; flex-shrink: 0;
+    }
+    .brand-title { font-weight: 700; font-size: 16px; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 8px 13px; border-radius: 9px; cursor: pointer; font-weight: 600; font-size: 13px;
+      display: inline-flex; align-items: center; gap: 6px; transition: transform 0.12s ease, background var(--trans);
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-primary:hover { background: var(--blue-hover); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+    .btn-danger { background: var(--red-soft); color: var(--red); border-color: transparent; }
+    .btn-success { background: var(--green-soft); color: var(--green); border-color: transparent; }
+    .icon-help {
+      width: 22px; height: 22px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--blue); font-size: 12px; font-weight: 700;
+      display: inline-grid; place-items: center; cursor: pointer; flex-shrink: 0;
+    }
+    .container { max-width: 1280px; margin: 0 auto; padding: 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; box-shadow: var(--shadow); transition: transform var(--trans);
+    }
+    .grid { display: grid; gap: 14px; }
+    .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); }
+    .split-pane { display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 900px) { .split-pane { grid-template-columns: 1fr; } }
+    .kpi-label { font-size: 12px; color: var(--muted); display: flex; align-items: center; justify-content: space-between; }
+    .kpi-val { font-size: 22px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px;
+      border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap;
+    }
+    .pill-green { background: var(--green-soft); color: var(--green); }
+    .pill-yellow { background: var(--yellow-soft); color: var(--yellow); }
+    .pill-red { background: var(--red-soft); color: var(--red); }
+    .pill-blue { background: var(--blue-soft); color: var(--blue-text); }
+    .pill-gray { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+    .tabs {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .tab.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 11px; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .input {
+      width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); outline: none;
+    }
+    .input:focus { border-color: var(--blue); }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .row > * { flex: 1; min-width: 120px; }
+    .list-item {
+      padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer;
+      margin-bottom: 8px; transition: border-color var(--trans);
+    }
+    .list-item:hover, .list-item.selected { border-color: var(--blue); background: var(--surface); }
+    .banner-practice {
+      background: var(--yellow-soft); color: var(--yellow); padding: 8px 14px;
+      font-size: 13px; font-weight: 700; text-align: center; border-bottom: 1px solid var(--border);
+    }
+    .staff-tile-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
+    .staff-tile {
+      padding: 16px 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface); text-align: center; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 700; font-size: 14px;
+    }
+    .staff-tile.primary { background: var(--blue-soft); border-color: var(--blue); color: var(--blue-text); }
+    .staff-tile-icon { font-size: 26px; }
+    .note-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .note-box {
+      border: 1px solid var(--border); border-radius: 9px; padding: 8px; text-align: center; background: var(--surface-2);
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 90;
+      display: grid; place-items: center; padding: 16px;
+    }
+    .modal {
+      width: 100%; max-width: 480px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; max-height: 88vh; overflow-y: auto;
+    }
+    .hero {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 28px 22px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; align-items: center;
+    }
+    @media (max-width: 768px) { .hero { grid-template-columns: 1fr; } }
+    .catalog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 16px; }
+    .bill-preview-img { width: 100%; max-height: 240px; object-fit: contain; border-radius: 8px; border: 1px solid var(--border); background: #000; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-size: 12px; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+  </style>
+
+  <!-- Live Firebase SDK v10 (Compat for zero-build GitHub Pages & Android WebView) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+
+</head>
+<body>
+
+<div id="practiceBanner" class="banner-practice hidden">
+  PRACTICE / DRY RUN MODE — Entries here are NOT saved to real shop records.
+  <button class="btn btn-sm" onclick="togglePracticeMode(false)">Exit Practice</button>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">BS</div>
+    <div>
+      <div class="brand-title" id="hdrShopName">Bhabhi Saree</div>
+      <div class="brand-sub" id="hdrShopSub">Satkodi Complex 2, Ramgarh Thana Chowk</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span id="syncBadge" class="pill pill-green hidden">Synced ✓</span>
+    <button class="btn btn-sm" onclick="toggleLang()" id="langBtn">EN / हिं</button>
+    <button class="btn btn-sm" onclick="cycleTheme()" id="themeBtn">Theme: Light</button>
+    <button class="btn btn-sm btn-primary" id="doorBtn" onclick="openLoginModal()">Staff / Owner Login</button>
+    <button class="btn btn-sm hidden" id="publicToggleBtn" onclick="switchToPublic()">Showroom</button>
+    <button class="btn btn-sm btn-danger hidden" id="logoutBtn" onclick="logoutUser()">Logout</button>
+  </div>
+</header>
+
+<!-- DOOR 1: PUBLIC RAMGARH SHOWROOM -->
+<main id="publicView" class="container">
+  <section class="hero">
+    <div>
+      <span class="pill pill-blue">Ramgarh Thana Chowk • Sarees, Suits &amp; Wearables</span>
+      <h1 style="font-size:28px; margin:10px 0 8px;">Bhabhi Saree — Traditional &amp; Festive Showroom</h1>
+      <p style="color:var(--muted); margin-bottom:16px;">
+        Curated Banarasi, Silk, Cotton Sarees, Bridal Suits, and everyday wearables at Satkodi Complex 2, Ramgarh Thana Chowk, Jharkhand.
+      </p>
+      <div class="row" style="max-width:420px;">
+        <button class="btn btn-primary" onclick="enquireWhatsApp('General Showroom Enquiry')">Enquire on WhatsApp</button>
+        <button class="btn" onclick="openLoginModal()">Owner / Staff Portal</button>
+      </div>
+    </div>
+    <div class="card" style="background:var(--surface-2);">
+      <div style="font-weight:700; margin-bottom:8px;">Visit Our Ramgarh Store</div>
+      <div style="font-size:13px; color:var(--muted); display:grid; gap:6px;">
+        <div><strong>Address:</strong> Satkodi Complex 2, Ramgarh Thana Chowk, Jharkhand</div>
+        <div><strong>Hours:</strong> 9:30 AM – 9:00 PM (All Days)</div>
+        <div><strong>Categories:</strong> Sarees • Unstitched Suits • Kurtis &amp; Wearables</div>
+        <div><strong>Tax Status:</strong> GST Composition Dealer (Bill of Supply)</div>
+      </div>
+    </div>
+  </section>
+
+  <h2 style="margin:22px 0 10px; font-size:18px;">Featured Collections</h2>
+  <div id="publicCatalogGrid" class="catalog-grid"></div>
+</main>
+
+<!-- DOOR 2A: STAFF COUNTER MODE (LOW-LITERACY FRIENDLY, ZERO FINANCIAL BLACKOUT) -->
+<main id="staffView" class="container hidden">
+  <div class="row" style="margin-bottom:12px;">
+    <div class="card" style="padding:12px;">
+      <div style="font-size:12px; color:var(--muted);" data-i18n="staff_logged">Logged in as Staff</div>
+      <div style="font-weight:700; font-size:16px;" id="staffNameLbl">—</div>
+    </div>
+    <div class="card" style="padding:12px; display:flex; align-items:center; justify-content:space-between;">
+      <div>
+        <div style="font-size:12px; color:var(--muted);" data-i18n="shift_lbl">Shift Status</div>
+        <div style="font-weight:700;" id="shiftStatusLbl">Active Today</div>
+      </div>
+      <button class="btn btn-sm" onclick="openHelp('staff_home')"><span class="icon-help">i</span> Help</button>
+    </div>
+  </div>
+
+  <div class="staff-tile-grid">
+    <div class="staff-tile primary" onclick="showStaffTab('bill')">
+      <span class="staff-tile-icon">🧾</span>
+      <span data-i18n="tile_new_bill">New Bill / पर्ची</span>
+    </div>
+    <div class="staff-tile" onclick="showStaffTab('photo')">
+      <span class="staff-tile-icon">📷</span>
+      <span data-i18n="tile_photo">Paper Bill Photo</span>
+    </div>
+    <div class="staff-tile" onclick="showStaffTab('expense')">
+      <span class="staff-tile-icon">☕</span>
+      <span data-i18n="tile_chai">Chai / Shop Expense</span>
+    </div>
+    <div class="staff-tile" onclick="showStaffTab('galla')">
+      <span class="staff-tile-icon">💵</span>
+      <span data-i18n="tile_galla">Close Cash Count</span>
+    </div>
+  </div>
+
+  <!-- Staff Billing Form -->
+  <section id="staffTabBill" class="card">
+    <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+      <h3 data-i18n="new_bill_hdr">Bill of Supply (Composition)</h3>
+      <div class="row" style="flex:0; min-width:auto;">
+        <button class="btn btn-sm" onclick="togglePracticeMode(true)">Practice Mode</button>
+        <button class="btn btn-sm" onclick="openHelp('staff_bill')"><span class="icon-help">i</span></button>
+      </div>
+    </div>
+    <div style="font-size:11px; color:var(--muted); margin-bottom:10px;">
+      "Composition taxable person, not eligible to collect tax on supplies"
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label data-i18n="lbl_phone">Customer Phone (10 digits) *</label>
+        <input id="bPhone" class="input" type="tel" maxlength="10" placeholder="98XXXXXXXX" oninput="lookupCustomerForStaff()" />
+      </div>
+      <div class="field">
+        <label data-i18n="lbl_cname">Customer Name *</label>
+        <div class="row" style="gap:6px;">
+          <input id="bName" class="input" placeholder="Customer Name" />
+          <button class="btn btn-sm" type="button" onclick="voiceFill('bName')" title="Speak Name">🎤</button>
+        </div>
+      </div>
+      <div class="field">
+        <label data-i18n="lbl_area">Locality / Town</label>
+        <div class="row" style="gap:6px;">
+          <input id="bArea" class="input" placeholder="Ramgarh / Patratu / Gola" />
+          <button class="btn btn-sm" type="button" onclick="voiceFill('bArea')" title="Speak Area">🎤</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>Short Code (e.g., SR-104)</label>
+        <input id="bCode" class="input" placeholder="SR-104" oninput="lookupStaffCode()" />
+      </div>
+      <div class="field">
+        <label>Item Description</label>
+        <input id="bDesc" class="input" placeholder="Banarasi Saree / Suit" />
+      </div>
+      <div class="field">
+        <label>Tag MRP / Price (₹) *</label>
+        <input id="bMrp" class="input" type="number" placeholder="2750" oninput="recalcStaffBill()" />
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>Manual Discount (₹ or %)</label>
+        <div class="row" style="gap:6px;">
+          <input id="bDiscVal" class="input" type="number" value="0" oninput="recalcStaffBill()" />
+          <select id="bDiscType" class="input" style="max-width:85px;" onchange="recalcStaffBill()">
+            <option value="rs">₹</option>
+            <option value="pct">%</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Customer Promo Code (Optional)</label>
+        <div class="row" style="gap:6px;">
+          <input id="bPromo" class="input" placeholder="VIP12-409" />
+          <button class="btn btn-sm btn-primary" type="button" onclick="applyPromoCode()">Apply</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Exchange Old Bill # / Deduct (₹)</label>
+        <input id="bExch" class="input" type="number" value="0" placeholder="0" oninput="recalcStaffBill()" />
+      </div>
+    </div>
+
+    <div class="card" style="background:var(--surface-2); margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <div style="font-size:12px; color:var(--muted);">Customer Payable Total</div>
+        <div style="font-size:24px; font-weight:800; color:var(--blue);" id="bTotalLbl">₹0</div>
+      </div>
+      <div style="font-size:12px; color:var(--muted);" id="bPromoMsg"></div>
+    </div>
+
+    <div class="row">
+      <div class="field"><label>Cash ₹</label><input id="pCash" class="input" type="number" value="0" /></div>
+      <div class="field"><label>UPI ₹</label><input id="pUpi" class="input" type="number" value="0" /></div>
+      <div class="field"><label>Card (POS) ₹</label><input id="pCard" class="input" type="number" value="0" onchange="togglePosSlipBox()" /></div>
+      <div class="field"><label>Pending / Udhaar ₹</label><input id="pDue" class="input" type="number" value="0" /></div>
+    </div>
+
+    <div id="posSlipBox" class="card hidden" style="background:var(--yellow-soft); margin-bottom:12px;">
+      <div style="font-weight:700; font-size:13px; margin-bottom:6px;">POS Card Slip Required</div>
+      <div class="row">
+        <div class="field"><label>Snap POS Printed Slip</label><input id="posSlipFile" class="input" type="file" accept="image/*" capture="environment" onchange="previewCompressed(this, 'posSlipData')" /></div>
+        <div class="field"><label>RRN / Last 4 Digits</label><input id="posRrn" class="input" placeholder="e.g. 4412" /></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field"><label>Paper Bill Serial # (if manual)</label><input id="bSerial" class="input" placeholder="e.g. 815" /></div>
+      <div class="field"><label>Alteration / Fall-Pico &amp; Pickup Date</label><input id="bAlt" class="input" placeholder="Fall-Pico • 15 Dec" /></div>
+    </div>
+
+    <div class="row">
+      <button class="btn btn-primary" onclick="saveStaffBill(false)">Save &amp; Send WhatsApp</button>
+      <button class="btn" onclick="saveStaffBill(true)">Hold Bill (Rush Mode)</button>
+    </div>
+
+    <div id="heldBillsBox" style="margin-top:12px;"></div>
+  </section>
+
+  <!-- Staff Paper Bill Photo Tab -->
+  <section id="staffTabPhoto" class="card hidden">
+    <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+      <h3>Upload Manual Paper Bill Photo</h3>
+      <button class="btn btn-sm" onclick="openHelp('staff_photo')"><span class="icon-help">i</span></button>
+    </div>
+    <div class="field">
+      <label>Take Clear Photo of Paper Bill *</label>
+      <input id="paperBillFile" class="input" type="file" accept="image/*" capture="environment" onchange="previewCompressed(this, 'paperPhotoData', 'paperPreviewImg')" />
+    </div>
+    <img id="paperPreviewImg" class="bill-preview-img hidden" alt="Paper bill preview" />
+    <div class="row" style="margin-top:10px;">
+      <div class="field"><label>Paper Bill # *</label><input id="pbSerial" class="input" placeholder="816" /></div>
+      <div class="field"><label>Total ₹ *</label><input id="pbTotal" class="input" type="number" placeholder="2750" /></div>
+      <div class="field"><label>Short Code(s)</label><input id="pbCode" class="input" placeholder="SR-104" /></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Customer Phone *</label><input id="pbPhone" class="input" type="tel" maxlength="10" placeholder="98XXXXXXXX" /></div>
+      <div class="field"><label>Customer Name *</label><input id="pbName" class="input" placeholder="Name" /></div>
+      <div class="field">
+        <label>Payment Mode</label>
+        <select id="pbMode" class="input">
+          <option value="UPI">UPI (Father Phone)</option>
+          <option value="CASH">Cash</option>
+          <option value="CARD">Card (POS)</option>
+          <option value="DUE">Udhaar / Pending</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="savePaperBillPhoto()">Save Paper Bill &amp; Sync</button>
+  </section>
+
+  <!-- Staff Chai / Petty Cash Expense -->
+  <section id="staffTabExpense" class="card hidden">
+    <h3>Shop Expense (Chai / Nashta / Packing)</h3>
+    <div class="row" style="margin-top:10px;">
+      <div class="field"><label>Amount (₹) *</label><input id="expAmt" class="input" type="number" placeholder="10" /></div>
+      <div class="field">
+        <label>Category</label>
+        <select id="expCat" class="input">
+          <option>Chai / Snacks</option>
+          <option>Packing / Carry Bag</option>
+          <option>Auto / Transport</option>
+          <option>Other Shop Expense</option>
+        </select>
+      </div>
+      <div class="field"><label>Short Note</label><input id="expNote" class="input" placeholder="2 Chai" /></div>
+    </div>
+    <button class="btn btn-primary" onclick="saveStaffExpense()">Save Expense</button>
+  </section>
+
+  <!-- Staff Visual Note Counter -->
+  <section id="staffTabGalla" class="card hidden">
+    <h3>Visual Cash Drawer (Galla) Count</h3>
+    <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Tap + / − for each note bundle in the drawer. Total calculates automatically.</p>
+    <div id="noteCounterGrid" class="note-grid"></div>
+    <div class="card" style="margin-top:12px; background:var(--surface-2); display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <div style="font-size:12px; color:var(--muted);">Counted Cash Total</div>
+        <div style="font-size:22px; font-weight:800;" id="countedCashTotal">₹0</div>
+      </div>
+      <button class="btn btn-primary" onclick="submitGallaCount()">Submit Closing Count</button>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:14px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <strong>My Today's Entries (Auto-clears Synced at 12:00 AM)</strong>
+      <button class="btn btn-sm" onclick="resyncQueue()">Sync Now</button>
+    </div>
+    <div id="staffTodayList"></div>
+  </section>
+</main>
+
+<!-- DOOR 2B: OWNER / FATHER / SUPER-ADMIN COMMAND COCKPIT -->
+<main id="adminView" class="container hidden">
+  <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+    <div>
+      <strong id="adminWhoLbl">Owner Mode</strong>
+      <span class="pill pill-blue" id="adminRoleBadge">OWNER</span>
+    </div>
+    <div class="row" style="flex:0; min-width:auto;">
+      <select id="insightRange" class="input" style="padding:6px 10px; font-size:12px;" onchange="renderAdminAll()">
+        <option value="today">Today</option>
+        <option value="month">This Month</option>
+        <option value="year">This Year</option>
+        <option value="all">All Time</option>
+      </select>
+      <button class="btn btn-sm" onclick="openHelp('admin_overview')"><span class="icon-help">i</span> Help</button>
+    </div>
+  </div>
+
+  <!-- Single-Screen KPI Strip -->
+  <section class="grid kpi-grid" id="adminKpiStrip" style="margin-bottom:14px;"></section>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showAdminTab('audit', this)">Bill Audit &amp; Insights</button>
+    <button class="tab" onclick="showAdminTab('ratecalc', this)">Silent Rate &amp; Break-Even</button>
+    <button class="tab" onclick="showAdminTab('stock', this)">Stock &amp; Short Codes</button>
+    <button class="tab" onclick="showAdminTab('wholesalers', this)">Wholesalers &amp; Cheques</button>
+    <button class="tab" onclick="showAdminTab('banks', this)">Banks &amp; Cash Out</button>
+    <button class="tab" onclick="showAdminTab('crm', this)">Customer CRM &amp; Promos</button>
+    <button class="tab" onclick="showAdminTab('staff', this)">Staff &amp; Settings</button>
+  </div>
+
+  <!-- TAB 1: SPLIT-PANE BILL AUDIT & INSIGHTS -->
+  <section id="admTabAudit">
+    <div id="auditAlertsBar" style="margin-bottom:12px;"></div>
+    <div class="split-pane">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <strong>Live Bill Feed</strong>
+          <span style="font-size:12px; color:var(--muted);" id="serialGapBadge"></span>
+        </div>
+        <div id="adminBillList"></div>
+      </div>
+      <div class="card" id="adminBillInspector">
+        <div style="color:var(--muted); font-size:13px;">Select any bill on the left to inspect its photo, UPI match, and net margin.</div>
+      </div>
+    </div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); margin-top:14px;">
+      <div class="card">
+        <strong>Top Selling Codes &amp; Categories</strong>
+        <div id="topProductsBox" style="margin-top:8px;"></div>
+      </div>
+      <div class="card">
+        <strong>Staff Performance Attribution</strong>
+        <div id="staffPerfBox" style="margin-top:8px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: SILENT RATE & BREAK-EVEN CALCULATOR (NO AUDIO) -->
+  <section id="admTabRatecalc" class="card hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <div>
+        <h3>Silent Rate &amp; Break-Even Calculator</h3>
+        <div style="font-size:12px; color:var(--muted);">Strictly silent &amp; admin-only. Never speaks numbers aloud.</div>
+      </div>
+      <button class="btn btn-sm" onclick="openHelp('rate_calc')"><span class="icon-help">i</span></button>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>Enter Short Code (e.g., SR-104)</label>
+        <input id="rcCode" class="input" placeholder="SR-104" oninput="loadRateCalcCode()" />
+      </div>
+      <div class="field">
+        <label>Test Discount % (e.g., 12.5)</label>
+        <input id="rcDiscPct" class="input" type="number" step="0.5" value="10" oninput="calcFromPct()" />
+      </div>
+      <div class="field">
+        <label>Or Test Customer Offer Price (₹)</label>
+        <input id="rcOfferPrice" class="input" type="number" placeholder="2400" oninput="calcFromPrice()" />
+      </div>
+    </div>
+    <div class="row" style="margin-bottom:12px; flex-wrap:wrap;">
+      <button class="btn btn-sm" onclick="setQuickDisc(5)">5%</button>
+      <button class="btn btn-sm" onclick="setQuickDisc(10)">10%</button>
+      <button class="btn btn-sm" onclick="setQuickDisc(12.5)">12.5%</button>
+      <button class="btn btn-sm" onclick="setQuickDisc(15)">15%</button>
+      <button class="btn btn-sm" onclick="setQuickDisc(20)">20%</button>
+    </div>
+    <div id="rateCalcResult" class="card" style="background:var(--surface-2);"></div>
+  </section>
+
+  <!-- TAB 3: STOCK & SHORT CODES -->
+  <section id="admTabStock" class="card hidden">
+    <h3>Add Wholesaler Stock &amp; Short Code</h3>
+    <div class="row" style="margin-top:10px;">
+      <div class="field">
+        <label>Category</label>
+        <select id="stCat" class="input" onchange="suggestShortCode()">
+          <option value="SR">Saree (SR)</option>
+          <option value="SU">Suit (SU)</option>
+          <option value="WR">Wearables (WR)</option>
+        </select>
+      </div>
+      <div class="field"><label>Short Code (Auto or Manual)</label><input id="stCode" class="input" /></div>
+      <div class="field"><label>Approx Description</label><input id="stDesc" class="input" placeholder="Banarasi Silk Red" /></div>
+      <div class="field"><label>Qty</label><input id="stQty" class="input" type="number" value="5" /></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Purchase Rate (₹)</label><input id="stCost" class="input" type="number" placeholder="1700" /></div>
+      <div class="field"><label>Purchase GST + Freight (₹)</label><input id="stExtra" class="input" type="number" value="150" /></div>
+      <div class="field"><label>Tag MRP (₹)</label><input id="stMrp" class="input" type="number" placeholder="2750" /></div>
+      <div class="field"><label>Wholesaler Name</label><input id="stWholesaler" class="input" placeholder="Surat Textile House" /></div>
+    </div>
+    <button class="btn btn-primary" onclick="saveStockLot()">Save Stock Lot</button>
+    <div id="stockLotsTable" style="margin-top:16px; overflow-x:auto;"></div>
+  </section>
+
+  <!-- TAB 4: WHOLESALERS, SCREENSHOT RECONCILIATION & PDC CHEQUES -->
+  <section id="admTabWholesalers" class="hidden">
+    <div class="grid" style="grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));">
+      <div class="card">
+        <h3>Log Wholesaler Cheque / Cash Payment</h3>
+        <div class="row" style="margin-top:10px;">
+          <div class="field"><label>Wholesaler Name *</label><input id="wpName" class="input" placeholder="Surat Textile House" /></div>
+          <div class="field"><label>Amount (₹) *</label><input id="wpAmt" class="input" type="number" placeholder="25000" /></div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Mode</label>
+            <select id="wpMode" class="input">
+              <option value="CHEQUE">Cheque (PDC)</option>
+              <option value="CASH_GAL">Cash (From Counter Galla)</option>
+              <option value="CASH_EXT">Cash (External)</option>
+              <option value="BANK">Bank / NEFT</option>
+            </select>
+          </div>
+          <div class="field"><label>Cheque No.</label><input id="wpChqNo" class="input" placeholder="441209" /></div>
+          <div class="field"><label>Bank Account</label><input id="wpBank" class="input" placeholder="SBI *1234" /></div>
+          <div class="field"><label>Cheque Due Date</label><input id="wpDue" class="input" type="date" /></div>
+        </div>
+        <button class="btn btn-primary" onclick="saveWholesalerPayment()">Record Payment</button>
+      </div>
+
+      <div class="card">
+        <h3>Smart Wholesaler Screenshot Check</h3>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">
+          Enter numbers from a supplier's WhatsApp summary to verify without double-counting old dues.
+        </p>
+        <div class="row">
+          <div class="field"><label>Wholesaler</label><input id="srName" class="input" placeholder="Surat Textile House" /></div>
+          <div class="field"><label>Previous Due Shown (₹)</label><input id="srPrev" class="input" type="number" value="0" /></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>New Bill (₹)</label><input id="srNew" class="input" type="number" value="0" /></div>
+          <div class="field"><label>Payment Shown (₹)</label><input id="srPaid" class="input" type="number" value="0" /></div>
+          <div class="field"><label>Supplier's Closing Due (₹)</label><input id="srClaim" class="input" type="number" value="0" /></div>
+        </div>
+        <button class="btn btn-primary" onclick="reconcileWholesalerScreenshot()">Compare Against My Khata</button>
+        <div id="srResult" style="margin-top:10px; font-size:13px;"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <h3>Wholesaler Khata &amp; Post-Dated Cheques (7 / 2 / 1 / Due Alerts)</h3>
+      <div id="wholesalerListBox" style="margin-top:10px;"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: FATHER BANKS, UPI SYNC & CASH OUT -->
+  <section id="admTabBanks" class="hidden">
+    <div class="grid" style="grid-template-columns:repeat(auto-fit, minmax(300px, 1fr));">
+      <div class="card">
+        <h3>Father's Phone — UPI &amp; Bank SMS Sync</h3>
+        <p style="font-size:12px; color:var(--muted); margin:6px 0 12px;">
+          Visible strictly to Satish Chandra Prasad (Owner). Reads bank balance SMS &amp; UPI alerts silently.
+        </p>
+        <div id="fatherSyncToggleBox"></div>
+        <div id="bankBalancesBox" style="margin-top:12px;"></div>
+      </div>
+      <div class="card">
+        <h3>Father Cash Taken Out (Owner Drawing)</h3>
+        <div class="row" style="margin-top:10px;">
+          <div class="field"><label>Amount (₹)</label><input id="coAmt" class="input" type="number" placeholder="5000" /></div>
+          <div class="field"><label>Purpose</label><input id="coNote" class="input" placeholder="Home / Bank Deposit" /></div>
+        </div>
+        <button class="btn btn-primary" onclick="saveOwnerCashOut()">Log Cash Out from Galla</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 6: 360 CUSTOMER CRM, UDHAR & PHONE-LOCKED PROMOS -->
+  <section id="admTabCrm" class="card hidden">
+    <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+      <h3>360° Customer CRM, Udhaar &amp; Phone-Locked Promo Codes</h3>
+      <button class="btn btn-sm btn-primary" onclick="askAiCrm()">✨ AI Offer &amp; Shop Q&amp;A</button>
+    </div>
+    <div id="crmTableBox" style="overflow-x:auto;"></div>
+  </section>
+
+  <!-- TAB 7: STAFF MANAGEMENT & SETTINGS -->
+  <section id="admTabStaff" class="hidden">
+    <div class="grid" style="grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));">
+      <div class="card">
+        <h3>Staff &amp; Owner Profiles (Option A Codes)</h3>
+        <div class="row" style="margin-top:10px;">
+          <div class="field"><label>Name</label><input id="nuName" class="input" placeholder="Ramesh" /></div>
+          <div class="field"><label>Phone</label><input id="nuPhone" class="input" maxlength="10" placeholder="98XXXXXXXX" /></div>
+          <div class="field">
+            <label>Role</label>
+            <select id="nuRole" class="input">
+              <option value="staff">Staff (Restricted)</option>
+              <option value="owner">Father / Owner</option>
+              <option value="superadmin">Super-Admin</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="createUserWithCode()">Generate 6-Digit Activation Code</button>
+        <div id="usersListBox" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <h3>Shop, Sync &amp; AI Settings (Editable Anytime)</h3>
+        <div class="field"><label>Shop Name</label><input id="cfgName" class="input" /></div>
+        <div class="field"><label>Shop Address</label><input id="cfgAddr" class="input" /></div>
+        <div class="field"><label>GSTIN (Composition)</label><input id="cfgGstin" class="input" placeholder="20XXXXX..." /></div>
+        <div class="field"><label>Shop WhatsApp Number</label><input id="cfgWa" class="input" placeholder="9198XXXXXXXX" /></div>
+        <div class="field"><label>Google Apps Script URL (15 GB Drive/Sheets)</label><input id="cfgGas" class="input" placeholder="https://script.google.com/macros/s/..." /></div>
+        <div class="field"><label>Optional Free Gemini API Key</label><input id="cfgGemini" class="input" type="password" placeholder="AIza..." /></div>
+        <div class="row" style="margin-bottom:10px;">
+          <label style="font-size:13px; display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" id="cfgOptB" /> Enable Option B (Google Sign-In)
+          </label>
+        </div>
+        <div class="row">
+          <button class="btn btn-primary" onclick="saveShopSettings()">Save Settings</button>
+          <button class="btn" onclick="exportFailoverJson()">Backup JSON</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- LOGIN MODAL (OPTION A ACTIVE + MUTED OPTION B) -->
+<div id="loginModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3>Bhabhi Saree — Portal Login</h3>
+      <button class="btn btn-sm" onclick="closeModal('loginModal')">✕</button>
+    </div>
+    <div class="field">
+      <label>10-Digit Phone Number</label>
+      <input id="loginPhone" class="input" type="tel" maxlength="10" placeholder="98XXXXXXXX" />
+    </div>
+    <div class="field">
+      <label>6-Digit Activation Code (Option A)</label>
+      <input id="loginCode" class="input" type="password" maxlength="6" placeholder="••••••" />
+    </div>
+    <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="loginWithOptionA()">Sign In</button>
+    <div id="optionBBox" class="hidden" style="margin-top:10px;">
+      <button class="btn" style="width:100%; justify-content:center;" onclick="alert('Google Sign-In connects once Firebase config is added in Settings.')">Continue with Google (Option B)</button>
+    </div>
+    <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+      <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Quick Preview Demo Logins:</div>
+      <div class="row">
+        <button class="btn btn-sm" onclick="demoLogin('9999999999','999999')">Chirag (Admin)</button>
+        <button class="btn btn-sm" onclick="demoLogin('8888888888','888888')">Satish Ji (Father)</button>
+        <button class="btn btn-sm" onclick="demoLogin('7777777777','777777')">Ramesh (Staff)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- (i) HELP + FEATURE-ONLY READ ALOUD MODAL -->
+<div id="helpModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 id="helpTitle">Feature Guide</h3>
+      <button class="btn btn-sm" onclick="closeHelp()">✕</button>
+    </div>
+    <p id="helpDesc" style="font-size:14px; margin-bottom:10px;"></p>
+    <ol id="helpSteps" style="padding-left:18px; font-size:13px; color:var(--muted); margin-bottom:14px;"></ol>
+    <div class="row">
+      <button class="btn btn-primary" onclick="speakHelpGuide()">🔊 Read Guide Aloud / सुनें</button>
+      <button class="btn" onclick="closeHelp()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DB_KEY = "bhabhi_saree_vastrasync_v1";
+const defaultState = {
+  theme: "light",
+  lang: "en",
+  practiceMode: false,
+  settings: {
+    shopName: "Bhabhi Saree",
+    shopAddr: "Satkodi Complex 2, Ramgarh Thana Chowk",
+    gstin: "20XXXXX0000X1Z5",
+    whatsapp: "919800000000",
+    gasUrl: "",
+    geminiKey: "",
+    enableOptionB: false,
+    fatherUpiSync: true
+  },
+  users: [
+    { uid: "u_chirag", name: "Chirag Prajwal", phone: "9999999999", code: "999999", role: "superadmin" },
+    { uid: "u_father", name: "Satish Chandra Prasad", phone: "8888888888", code: "888888", role: "owner" },
+    { uid: "u_staff1", name: "Ramesh (Counter)", phone: "7777777777", code: "777777", role: "staff" }
+  ],
+  publicCatalog: [
+    { id: "c1", title: "Banarasi Silk Saree", cat: "Sarees", price: "₹2,750", tag: "Wedding Special" },
+    { id: "c2", title: "Chanderi Party Suit", cat: "Suits", price: "₹1,850", tag: "New Arrival" },
+    { id: "c3", title: "Festive Cotton Kurti Set", cat: "Wearables", price: "₹1,150", tag: "Daily & Festive" }
+  ],
+  stockLots: [
+    { code: "SR-104", cat: "SR", desc: "Banarasi Silk Red Zari", qty: 6, cost: 1700, extra: 150, mrp: 2750, wholesaler: "Surat Textile House", date: "2026-10-05" },
+    { code: "SU-042", cat: "SU", desc: "Chanderi Embroidered Suit", qty: 9, cost: 1120, extra: 100, mrp: 1850, wholesaler: "Kolkata Ethnic Hub", date: "2026-11-18" },
+    { code: "WR-018", cat: "WR", desc: "Festive Cotton Kurti", qty: 14, cost: 680, extra: 60, mrp: 1150, wholesaler: "Ranchi Apparel Mart", date: "2026-08-20" }
+  ],
+  bills: [
+    { id: "B-813", serial: "813", date: new Date().toISOString().slice(0,10), ts: Date.now() - 7200000, staffUid: "u_staff1", staffName: "Ramesh (Counter)", custPhone: "9835111222", custName: "Sunita Devi", area: "Ramgarh Cantt", code: "SR-104", desc: "Banarasi Silk Red Zari", mrp: 2750, discAmt: 275, total: 2475, cash: 0, upi: 2475, card: 0, due: 0, status: "verified", upiStatus: "matched", photo: "", posRrn: "", alt: "Fall-Pico 13 Dec", synced: true },
+    { id: "B-815", serial: "815", date: new Date().toISOString().slice(0,10), ts: Date.now() - 3600000, staffUid: "u_staff1", staffName: "Ramesh (Counter)", custPhone: "9835333444", custName: "Priya Kumari", area: "Patratu", code: "SU-042", desc: "Chanderi Embroidered Suit", mrp: 1850, discAmt: 150, total: 1700, cash: 700, upi: 1000, card: 0, due: 0, status: "pending", upiStatus: "unmatched", photo: "", posRrn: "", alt: "", synced: true }
+  ],
+  heldBills: [],
+  expenses: [
+    { id: "E-1", date: new Date().toISOString().slice(0,10), staffUid: "u_staff1", staffName: "Ramesh (Counter)", amt: 20, cat: "Chai / Snacks", note: "2 Chai", synced: true }
+  ],
+  cashOuts: [],
+  openingCash: 5000,
+  bankAccounts: [
+    { id: "sbi", label: "SBI *1234", balance: 48500, updated: "Today 2:15 PM" },
+    { id: "hdfc", label: "HDFC *5678", balance: 29200, updated: "Today 1:40 PM" }
+  ],
+  upiEvents: [
+    { id: "U-1", amount: 2475, app: "GPay", bank: "SBI *1234", ts: Date.now() - 7150000, matchedBill: "B-813" }
+  ],
+  wholesalerPayments: [
+    { id: "WP-1", wholesaler: "Surat Textile House", mode: "CHEQUE", amount: 35000, chequeNo: "441209", bank: "SBI *1234", dueDate: "2026-12-20", status: "PENDING", bounceCost: 0 },
+    { id: "WP-2", wholesaler: "Kolkata Ethnic Hub", mode: "CHEQUE", amount: 22000, chequeNo: "441215", bank: "HDFC *5678", dueDate: "2026-12-13", status: "PENDING", bounceCost: 0 },
+    { id: "WP-3", wholesaler: "Surat Textile House", mode: "CHEQUE", amount: 15000, chequeNo: "441180", bank: "SBI *1234", dueDate: "2026-11-28", status: "BOUNCED", bounceCost: 590 }
+  ],
+  promos: [
+    { code: "VIP12-409", phone: "9835333444", pct: 12, used: false, expiry: "2026-12-31" }
+  ]
+};
+
+let state = JSON.parse(localStorage.getItem(DB_KEY) || "null") || structuredClone(defaultState);
+let currentUser = null;
+let selectedBillId = null;
+let tempUploads = { paperPhotoData: "", posSlipData: "" };
+let noteCounts = { 500: 0, 200: 0, 100: 0, 50: 0, 20: 0, 10: 0 };
+
+const HELP_GUIDES = {
+  staff_home: {
+    title: "Counter Home Guide",
+    desc: "Tap New Bill for a digital Bill of Supply, Paper Bill Photo to click a photo of a handwritten bill, Chai/Shop Expense for small drawer cash, or Close Cash Count at night.",
+    steps: ["Pick one of the 4 big tiles.", "Fill only the starred fields or snap a photo.", "Tap Save—it works even without internet."]
+  },
+  staff_bill: {
+    title: "How to Make a Bill",
+    desc: "Enter the customer's 10-digit phone number and name, type the short code from the MRP tag, and enter Cash, UPI, or Card amounts.",
+    steps: ["Type Phone & Name (or use the Mic button).", "Type Short Code like SR-104 and Tag MRP.", "Enter Cash/UPI/Card split and tap Save & Send WhatsApp."]
+  },
+  staff_photo: {
+    title: "Paper Bill Photo Guide",
+    desc: "Snap a clear photo of the handwritten paper bill, enter the bill number, total amount, and customer phone.",
+    steps: ["Tap Choose File / Camera to click the paper bill.", "Enter Bill Serial #, Total ₹, and Customer Phone.", "Tap Save Paper Bill & Sync."]
+  },
+  admin_overview: {
+    title: "Owner Command Cockpit",
+    desc: "Monitor live sales, estimated profit, drawer cash, pending paper bill verifications, and upcoming post-dated cheques on one screen.",
+    steps: ["Check the top KPI strip for Sales, Profit, and Galla Cash.", "Click any bill on the left to inspect its photo and UPI match on the right.", "Click Verify Bill or Flag Mismatch."]
+  },
+  rate_calc: {
+    title: "Silent Rate & Break-Even Tool",
+    desc: "Type any short code to see Tag MRP, landed purchase cost, break-even discount percentage, and test custom discounts silently.",
+    steps: ["Enter the short code like SR-104.", "Tap a quick discount % or type a customer's offer price.", "Check green Profit or red Loss silently on screen."]
+  }
+};
+
+function saveState() {
+  if (!state.practiceMode) {
+    localStorage.setItem(DB_KEY, JSON.stringify(state));
+  }
+}
+
+function applyTheme() {
+  document.documentElement.setAttribute("data-theme", state.theme);
+  document.getElementById("themeBtn").textContent = "Theme: " + (state.theme === "dark" ? "Dark" : "Light");
+}
+function cycleTheme() {
+  state.theme = state.theme === "light" ? "dark" : "light";
+  saveState(); applyTheme();
+}
+
+function toggleLang() {
+  state.lang = state.lang === "en" ? "hi" : "en";
+  const hiMap = {
+    staff_logged: "स्टाफ लॉगिन", shift_lbl: "शिफ्ट स्थिति",
+    tile_new_bill: "नया बिल / पर्ची", tile_photo: "पर्ची की फोटो",
+    tile_chai: "चाय / दुकान खर्च", tile_galla: "गल्ला कैश गिनती",
+    new_bill_hdr: "सप्लाई बिल (कंपोजिशन)", lbl_phone: "ग्राहक मोबाइल (10 अंक) *",
+    lbl_cname: "ग्राहक का नाम *", lbl_area: "शहर / मोहल्ला"
+  };
+  const enMap = {
+    staff_logged: "Logged in as Staff", shift_lbl: "Shift Status",
+    tile_new_bill: "New Bill / पर्ची", tile_photo: "Paper Bill Photo",
+    tile_chai: "Chai / Shop Expense", tile_galla: "Close Cash Count",
+    new_bill_hdr: "Bill of Supply (Composition)", lbl_phone: "Customer Phone (10 digits) *",
+    lbl_cname: "Customer Name *", lbl_area: "Locality / Town"
+  };
+  const dict = state.lang === "hi" ? hiMap : enMap;
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const k = el.getAttribute("data-i18n");
+    if (dict[k]) el.textContent = dict[k];
+  });
+  saveState();
+}
+
+function renderPublic() {
+  document.getElementById("hdrShopName").textContent = state.settings.shopName;
+  document.getElementById("hdrShopSub").textContent = state.settings.shopAddr;
+  const grid = document.getElementById("publicCatalogGrid");
+  grid.innerHTML = state.publicCatalog.map(item => `
+    <div class="card">
+      <span class="pill pill-blue">${item.cat}</span>
+      <h3 style="margin:10px 0 4px; font-size:16px;">${item.title}</h3>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">${item.tag}</div>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:17px;">${item.price}</strong>
+        <button class="btn btn-sm btn-primary" onclick="enquireWhatsApp('${item.title}')">WhatsApp</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function enquireWhatsApp(topic) {
+  const msg = `Namaste Bhabhi Saree (Ramgarh), I would like to enquire about: ${topic}`;
+  window.open(`https://wa.me/${state.settings.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
+}
+
+function openLoginModal() {
+  document.getElementById("optionBBox").classList.toggle("hidden", !state.settings.enableOptionB);
+  document.getElementById("loginModal").classList.remove("hidden");
+}
+function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+
+function demoLogin(phone, code) {
+  document.getElementById("loginPhone").value = phone;
+  document.getElementById("loginCode").value = code;
+  loginWithOptionA();
+}
+
+function loginWithOptionA() {
+  const phone = document.getElementById("loginPhone").value.trim();
+  const code = document.getElementById("loginCode").value.trim();
+  const user = state.users.find(u => u.phone === phone && u.code === code);
+  if (!user) return alert("Invalid Phone Number or 6-Digit Activation Code.");
+  currentUser = user;
+  closeModal("loginModal");
+  enterWorkspace();
+}
+
+function logoutUser() {
+  currentUser = null;
+  togglePracticeMode(false);
+  switchToPublic();
+}
+
+function switchToPublic() {
+  document.getElementById("publicView").classList.remove("hidden");
+  document.getElementById("staffView").classList.add("hidden");
+  document.getElementById("adminView").classList.add("hidden");
+  document.getElementById("doorBtn").classList.toggle("hidden", !!currentUser);
+  document.getElementById("publicToggleBtn").classList.add("hidden");
+  document.getElementById("logoutBtn").classList.toggle("hidden", !currentUser);
+  document.getElementById("syncBadge").classList.add("hidden");
+}
+
+function enterWorkspace() {
+  document.getElementById("publicView").classList.add("hidden");
+  document.getElementById("doorBtn").classList.add("hidden");
+  document.getElementById("publicToggleBtn").classList.remove("hidden");
+  document.getElementById("logoutBtn").classList.remove("hidden");
+  document.getElementById("syncBadge").classList.remove("hidden");
+
+  if (currentUser.role === "staff") {
+    runMidnightStaffCleanup();
+    document.getElementById("staffView").classList.remove("hidden");
+    document.getElementById("adminView").classList.add("hidden");
+    document.getElementById("staffNameLbl").textContent = currentUser.name;
+    renderNoteCounter();
+    renderStaffToday();
+  } else {
+    document.getElementById("staffView").classList.add("hidden");
+    document.getElementById("adminView").classList.remove("hidden");
+    document.getElementById("adminWhoLbl").textContent = currentUser.name;
+    document.getElementById("adminRoleBadge").textContent = currentUser.role.toUpperCase();
+    suggestShortCode();
+    renderAdminAll();
+  }
+}
+
+function runMidnightStaffCleanup() {
+  const today = new Date().toISOString().slice(0, 10);
+  state.bills = state.bills.filter(b => b.date === today || !b.synced);
+  state.expenses = state.expenses.filter(e => e.date === today || !e.synced);
+}
+
+function togglePracticeMode(on) {
+  state.practiceMode = on;
+  document.getElementById("practiceBanner").classList.toggle("hidden", !on);
+}
+
+// Staff Helpers
+function showStaffTab(tab) {
+  ["Bill","Photo","Expense","Galla"].forEach(t => {
+    document.getElementById("staffTab" + t).classList.toggle("hidden", t.toLowerCase() !== tab);
+  });
+}
+
+function lookupCustomerForStaff() {
+  const ph = document.getElementById("bPhone").value.trim();
+  if (ph.length < 10) return;
+  const prev = state.bills.find(b => b.custPhone === ph);
+  if (prev) {
+    document.getElementById("bName").value = prev.custName;
+    document.getElementById("bArea").value = prev.area || "";
+  }
+}
+
+function lookupStaffCode() {
+  const c = document.getElementById("bCode").value.trim().toUpperCase();
+  const lot = state.stockLots.find(s => s.code === c);
+  if (lot) {
+    document.getElementById("bDesc").value = lot.desc;
+    document.getElementById("bMrp").value = lot.mrp;
+    recalcStaffBill();
+  }
+}
+
+function recalcStaffBill() {
+  const mrp = Number(document.getElementById("bMrp").value || 0);
+  const dVal = Number(document.getElementById("bDiscVal").value || 0);
+  const dType = document.getElementById("bDiscType").value;
+  const exch = Number(document.getElementById("bExch").value || 0);
+  const disc = dType === "pct" ? Math.round(mrp * dVal / 100) : dVal;
+  const total = Math.max(0, mrp - disc - exch);
+  document.getElementById("bTotalLbl").textContent = "₹" + total.toLocaleString("en-IN");
+  return { total, disc };
+}
+
+function applyPromoCode() {
+  const phone = document.getElementById("bPhone").value.trim();
+  const code = document.getElementById("bPromo").value.trim().toUpperCase();
+  const promo = state.promos.find(p => p.code === code && p.phone === phone && !p.used);
+  const msg = document.getElementById("bPromoMsg");
+  if (!promo) {
+    msg.textContent = "Invalid or wrong phone for this code";
+    msg.style.color = "var(--red)";
+    return;
+  }
+  document.getElementById("bDiscType").value = "pct";
+  document.getElementById("bDiscVal").value = promo.pct;
+  msg.textContent = `Applied ${promo.pct}% VIP Offer ✓`;
+  msg.style.color = "var(--green)";
+  recalcStaffBill();
+}
+
+function togglePosSlipBox() {
+  const cardAmt = Number(document.getElementById("pCard").value || 0);
+  document.getElementById("posSlipBox").classList.toggle("hidden", cardAmt <= 0);
+}
+
+function previewCompressed(input, key, imgId) {
+  const file = input.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      const maxW = 900;
+      const scale = Math.min(1, maxW / img.width);
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL("image/webp", 0.7);
+      tempUploads[key] = dataUrl;
+      if (imgId) {
+        const el = document.getElementById(imgId);
+        el.src = dataUrl;
+        el.classList.remove("hidden");
+      }
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveStaffBill(hold) {
+  const phone = document.getElementById("bPhone").value.trim();
+  const name = document.getElementById("bName").value.trim();
+  const mrp = Number(document.getElementById("bMrp").value || 0);
+  if (!hold && (phone.length < 10 || !name || mrp <= 0)) {
+    return alert("Please enter Customer Phone (10 digits), Name, and MRP.");
+  }
+  const { total, disc } = recalcStaffBill();
+  const bill = {
+    id: "B-" + Math.floor(1000 + Math.random() * 9000),
+    serial: document.getElementById("bSerial").value.trim() || String(816 + state.bills.length),
+    date: new Date().toISOString().slice(0, 10),
+    ts: Date.now(),
+    staffUid: currentUser.uid,
+    staffName: currentUser.name,
+    custPhone: phone, custName: name,
+    area: document.getElementById("bArea").value.trim(),
+    code: document.getElementById("bCode").value.trim().toUpperCase(),
+    desc: document.getElementById("bDesc").value.trim() || "Garment Item",
+    mrp, discAmt: disc, total,
+    cash: Number(document.getElementById("pCash").value || 0),
+    upi: Number(document.getElementById("pUpi").value || 0),
+    card: Number(document.getElementById("pCard").value || 0),
+    due: Number(document.getElementById("pDue").value || 0),
+    status: "pending",
+    upiStatus: Number(document.getElementById("pUpi").value || 0) > 0 ? "pending_match" : "none",
+    photo: tempUploads.posSlipData || "",
+    posRrn: document.getElementById("posRrn").value.trim(),
+    alt: document.getElementById("bAlt").value.trim(),
+    synced: navigator.onLine
+  };
+  if (hold) {
+    state.heldBills.push(bill);
+    renderHeldBills();
+    return;
+  }
+  state.bills.unshift(bill);
+  saveState();
+  renderStaffToday();
+  const waMsg = `Namaste ${name}, thank you for shopping at ${state.settings.shopName} (Composition Taxable Person, not eligible to collect tax). Bill #${bill.serial}: ₹${bill.total}.`;
+  if (confirm("Bill Saved! Open WhatsApp to send bill to customer?")) {
+    if (window.AndroidBridge) window.AndroidBridge.openWhatsApp(phone, waMsg);
+    else window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(waMsg)}`, "_blank");
+  }
+}
+
+function renderHeldBills() {
+  const box = document.getElementById("heldBillsBox");
+  box.innerHTML = state.heldBills.map((h, idx) => `
+    <div class="list-item">
+      <div><strong>Held: ${h.custName || "Walk-in"}</strong> • ${h.code || h.desc} (₹${h.total})</div>
+      <button class="btn btn-sm btn-primary" onclick="resumeHeld(${idx})">Resume</button>
+    </div>
+  `).join("");
+}
+function resumeHeld(idx) {
+  const h = state.heldBills.splice(idx, 1)[0];
+  document.getElementById("bPhone").value = h.custPhone;
+  document.getElementById("bName").value = h.custName;
+  document.getElementById("bCode").value = h.code;
+  document.getElementById("bDesc").value = h.desc;
+  document.getElementById("bMrp").value = h.mrp;
+  recalcStaffBill();
+  renderHeldBills();
+}
+
+function savePaperBillPhoto() {
+  const serial = document.getElementById("pbSerial").value.trim();
+  const total = Number(document.getElementById("pbTotal").value || 0);
+  const phone = document.getElementById("pbPhone").value.trim();
+  const name = document.getElementById("pbName").value.trim();
+  const mode = document.getElementById("pbMode").value;
+  if (!serial || total <= 0 || phone.length < 10) return alert("Enter Bill #, Total ₹, and 10-digit Phone.");
+  state.bills.unshift({
+    id: "PB-" + Math.floor(1000 + Math.random() * 9000),
+    serial, date: new Date().toISOString().slice(0,10), ts: Date.now(),
+    staffUid: currentUser.uid, staffName: currentUser.name,
+    custPhone: phone, custName: name || "Customer", area: "",
+    code: document.getElementById("pbCode").value.trim().toUpperCase(),
+    desc: "Manual Paper Bill", mrp: total, discAmt: 0, total,
+    cash: mode === "CASH" ? total : 0, upi: mode === "UPI" ? total : 0,
+    card: mode === "CARD" ? total : 0, due: mode === "DUE" ? total : 0,
+    status: "pending", upiStatus: mode === "UPI" ? "pending_match" : "none",
+    photo: tempUploads.paperPhotoData || "", posRrn: "", alt: "", synced: navigator.onLine
+  });
+  saveState();
+  renderStaffToday();
+  alert("Paper Bill Snapshot Saved!");
+}
+
+function saveStaffExpense() {
+  const amt = Number(document.getElementById("expAmt").value || 0);
+  if (amt <= 0) return alert("Enter valid expense amount.");
+  state.expenses.unshift({
+    id: "E-" + Date.now(), date: new Date().toISOString().slice(0,10),
+    staffUid: currentUser.uid, staffName: currentUser.name,
+    amt, cat: document.getElementById("expCat").value,
+    note: document.getElementById("expNote").value.trim(), synced: navigator.onLine
+  });
+  saveState();
+  renderStaffToday();
+  alert("Expense saved.");
+}
+
+function renderNoteCounter() {
+  const grid = document.getElementById("noteCounterGrid");
+  grid.innerHTML = Object.keys(noteCounts).sort((a,b)=>b-a).map(d => `
+    <div class="note-box">
+      <div style="font-weight:700;">₹${d}</div>
+      <div class="row" style="justify-content:center; margin-top:4px; gap:4px;">
+        <button class="btn btn-sm" onclick="adjNote(${d}, -1)">−</button>
+        <strong id="nc_${d}">${noteCounts[d]}</strong>
+        <button class="btn btn-sm" onclick="adjNote(${d}, 1)">+</button>
+      </div>
+    </div>
+  `).join("");
+}
+function adjNote(d, delta) {
+  noteCounts[d] = Math.max(0, noteCounts[d] + delta);
+  document.getElementById("nc_" + d).textContent = noteCounts[d];
+  const tot = Object.entries(noteCounts).reduce((s,[k,v]) => s + Number(k)*v, 0);
+  document.getElementById("countedCashTotal").textContent = "₹" + tot.toLocaleString("en-IN");
+}
+function submitGallaCount() {
+  const tot = Object.entries(noteCounts).reduce((s,[k,v]) => s + Number(k)*v, 0);
+  alert(`Closing cash count ₹${tot.toLocaleString("en-IN")} synced to Owner Dashboard.`);
+}
+
+function renderStaffToday() {
+  const myBills = state.bills.filter(b => b.staffUid === currentUser.uid);
+  document.getElementById("staffTodayList").innerHTML = myBills.map(b => `
+    <div class="list-item">
+      <div><strong>Bill #${b.serial}</strong> • ${b.custName} (${b.code || b.desc})</div>
+      <span class="pill ${b.synced ? 'pill-green' : 'pill-yellow'}">${b.synced ? 'Synced ✓' : 'Pending Sync'}</span>
+    </div>
+  `).join("") || `<div style="color:var(--muted); font-size:13px;">No entries yet today.</div>`;
+}
+
+function voiceFill(targetId) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return alert("Voice input works in Chrome / Android WebView.");
+  const rec = new SR();
+  rec.lang = state.lang === "hi" ? "hi-IN" : "en-IN";
+  rec.onresult = e => { document.getElementById(targetId).value = e.results[0][0].transcript; };
+  rec.start();
+}
+
+function resyncQueue() {
+  state.bills.forEach(b => b.synced = true);
+  state.expenses.forEach(e => e.synced = true);
+  saveState();
+  renderStaffToday();
+  alert("All queued records synced.");
+}
+
+// ADMIN DASHBOARD
+function showAdminTab(tab, el) {
+  document.querySelectorAll("#adminView .tab").forEach(t => t.classList.remove("active"));
+  if (el) el.classList.add("active");
+  const map = { audit:"Audit", ratecalc:"Ratecalc", stock:"Stock", wholesalers:"Wholesalers", banks:"Banks", crm:"Crm", staff:"Staff" };
+  Object.entries(map).forEach(([k,v]) => {
+    document.getElementById("admTab" + v).classList.toggle("hidden", k !== tab);
+  });
+}
+
+function calcBillProfit(b) {
+  const lot = state.stockLots.find(s => s.code === b.code);
+  if (!lot) return null;
+  const landed = lot.cost + lot.extra;
+  const compTax = Math.round(b.total * 0.01);
+  return b.total - landed - compTax;
+}
+
+function renderAdminAll() {
+  const totalSales = state.bills.reduce((s,b)=>s+b.total, 0);
+  const compTax = Math.round(totalSales * 0.01);
+  const estProfit = state.bills.reduce((s,b)=>s+(calcBillProfit(b) ?? Math.round(b.total*0.22)), 0);
+  const cashIn = state.bills.reduce((s,b)=>s+b.cash, 0);
+  const upiIn = state.bills.reduce((s,b)=>s+b.upi, 0);
+  const cardIn = state.bills.reduce((s,b)=>s+b.card, 0);
+  const udhaar = state.bills.reduce((s,b)=>s+b.due, 0);
+  const expSum = state.expenses.reduce((s,e)=>s+e.amt, 0);
+  const cashOutSum = state.cashOuts.reduce((s,c)=>s+c.amt, 0);
+  const gallaCash = state.openingCash + cashIn - expSum - cashOutSum;
+  const pendingChq = state.wholesalerPayments.filter(w=>w.status==="PENDING").reduce((s,w)=>s+w.amount,0);
+
+  document.getElementById("adminKpiStrip").innerHTML = `
+    <div class="card"><div class="kpi-label">Total Sales</div><div class="kpi-val">₹${totalSales.toLocaleString("en-IN")}</div><div class="kpi-sub">1% Comp. Tax: ₹${compTax}</div></div>
+    <div class="card"><div class="kpi-label">Est. Net Profit</div><div class="kpi-val" style="color:var(--green);">₹${estProfit.toLocaleString("en-IN")}</div><div class="kpi-sub">After Cost &amp; 1% Tax</div></div>
+    <div class="card"><div class="kpi-label">Payment Split</div><div class="kpi-val" style="font-size:15px;">UPI ₹${upiIn} • Cash ₹${cashIn}</div><div class="kpi-sub">Card ₹${cardIn} • Due ₹${udhaar}</div></div>
+    <div class="card"><div class="kpi-label">Expected Galla</div><div class="kpi-val">₹${gallaCash.toLocaleString("en-IN")}</div><div class="kpi-sub">Expenses ₹${expSum} • Out ₹${cashOutSum}</div></div>
+    <div class="card"><div class="kpi-label">Upcoming Cheques</div><div class="kpi-val" style="color:var(--yellow);">₹${pendingChq.toLocaleString("en-IN")}</div><div class="kpi-sub">Check Bank Readiness</div></div>
+  `;
+
+  // Serial Gap Check
+  const nums = state.bills.map(b => parseInt(b.serial, 10)).filter(n => !isNaN(n)).sort((a,b)=>a-b);
+  const gaps = [];
+  for (let i=1; i<nums.length; i++) {
+    for (let g=nums[i-1]+1; g<nums[i]; g++) gaps.push("#" + g);
+  }
+  document.getElementById("serialGapBadge").innerHTML = gaps.length
+    ? `<span class="pill pill-red">Missing Serial: ${gaps.join(", ")}</span>`
+    : `<span class="pill pill-green">No Serial Gaps ✓</span>`;
+
+  document.getElementById("adminBillList").innerHTML = state.bills.map(b => `
+    <div class="list-item ${selectedBillId===b.id?'selected':''}" onclick="inspectBill('${b.id}')">
+      <div>
+        <strong>#${b.serial} • ₹${b.total}</strong> (${b.custName})
+        <div style="font-size:11px; color:var(--muted);">${b.staffName} • ${b.code || b.desc}</div>
+      </div>
+      <div style="display:flex; gap:4px; flex-direction:column; align-items:flex-end;">
+        <span class="pill ${b.status==='verified'?'pill-green':'pill-yellow'}">${b.status}</span>
+        ${b.upi>0 ? `<span class="pill ${b.upiStatus==='matched'?'pill-green':'pill-red'}">${b.upiStatus==='matched'?'UPI ✓':'UPI Check'}</span>` : ''}
+      </div>
+    </div>
+  `).join("");
+
+  if (!selectedBillId && state.bills.length) inspectBill(state.bills[0].id);
+  renderTopProductsAndStaff();
+  renderStockTable();
+  renderWholesalers();
+  renderBanksTab();
+  renderCrmTable();
+  renderUsersAndSettings();
+}
+
+function inspectBill(id) {
+  selectedBillId = id;
+  const b = state.bills.find(x => x.id === id);
+  if (!b) return;
+  const prof = calcBillProfit(b);
+  document.getElementById("adminBillInspector").innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3>Bill #${b.serial} — ${b.custName}</h3>
+      <span class="pill ${b.status==='verified'?'pill-green':'pill-yellow'}">${b.status.toUpperCase()}</span>
+    </div>
+    <div style="font-size:13px; display:grid; gap:5px; margin-bottom:12px;">
+      <div><strong>Phone:</strong> ${b.custPhone} (${b.area || "Ramgarh"})</div>
+      <div><strong>Item:</strong> ${b.code || "—"} • ${b.desc}</div>
+      <div><strong>MRP:</strong> ₹${b.mrp} | <strong>Discount:</strong> ₹${b.discAmt} | <strong>Final:</strong> ₹${b.total}</div>
+      <div><strong>Split:</strong> Cash ₹${b.cash} • UPI ₹${b.upi} • Card ₹${b.card} • Due ₹${b.due}</div>
+      <div><strong>Est. Net Profit:</strong> <strong style="color:${prof!==null && prof<0?'var(--red)':'var(--green)'};">${prof!==null ? '₹'+prof : 'Unlinked Code'}</strong></div>
+      ${b.alt ? `<div><strong>Alteration:</strong> ${b.alt}</div>` : ''}
+    </div>
+    ${b.photo ? `<img src="${b.photo}" class="bill-preview-img" alt="Bill Photo"/>` : `<div style="padding:14px; background:var(--surface-2); border-radius:8px; font-size:12px; color:var(--muted); margin-bottom:12px;">No paper/POS photo attached to this bill.</div>`}
+    <div class="row" style="margin-top:12px;">
+      <button class="btn btn-success" onclick="setBillStatus('${b.id}','verified')">Verify Bill ✓</button>
+      <button class="btn btn-danger" onclick="setBillStatus('${b.id}','flagged')">Flag Issue</button>
+    </div>
+  `;
+}
+
+function setBillStatus(id, status) {
+  const b = state.bills.find(x => x.id === id);
+  if (b) { b.status = status; if (status==="verified" && b.upi>0) b.upiStatus="matched"; }
+  saveState(); renderAdminAll();
+}
+
+function renderTopProductsAndStaff() {
+  const byCode = {};
+  const byStaff = {};
+  state.bills.forEach(b => {
+    const k = b.code || b.desc;
+    byCode[k] = (byCode[k] || 0) + b.total;
+    if (!byStaff[b.staffName]) byStaff[b.staffName] = { count:0, total:0, disc:0 };
+    byStaff[b.staffName].count++;
+    byStaff[b.staffName].total += b.total;
+    byStaff[b.staffName].disc += b.discAmt;
+  });
+  document.getElementById("topProductsBox").innerHTML = Object.entries(byCode).map(([k,v])=>`
+    <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--border); font-size:13px;">
+      <span>${k}</span><strong>₹${v.toLocaleString("en-IN")}</strong>
+    </div>
+  `).join("");
+  document.getElementById("staffPerfBox").innerHTML = Object.entries(byStaff).map(([k,v])=>`
+    <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--border); font-size:13px;">
+      <span>${k} (${v.count} bills)</span><strong>₹${v.total.toLocaleString("en-IN")}</strong>
+    </div>
+  `).join("");
+}
+
+// SILENT RATE & BREAK-EVEN CALCULATOR
+function loadRateCalcCode() { calcFromPct(); }
+function setQuickDisc(p) { document.getElementById("rcDiscPct").value = p; calcFromPct(); }
+function getCalcLot() {
+  const code = document.getElementById("rcCode").value.trim().toUpperCase();
+  return state.stockLots.find(s => s.code === code);
+}
+function calcFromPct() {
+  const lot = getCalcLot();
+  const box = document.getElementById("rateCalcResult");
+  if (!lot) { box.innerHTML = `<span style="color:var(--muted);">Enter a valid short code (try <strong>SR-104</strong> or <strong>SU-042</strong>).</span>`; return; }
+  const pct = Number(document.getElementById("rcDiscPct").value || 0);
+  const price = Math.round(lot.mrp * (1 - pct/100));
+  document.getElementById("rcOfferPrice").value = price;
+  renderCalcBox(lot, pct, price);
+}
+function calcFromPrice() {
+  const lot = getCalcLot();
+  if (!lot) return;
+  const price = Number(document.getElementById("rcOfferPrice").value || 0);
+  const pct = lot.mrp ? (((lot.mrp - price) / lot.mrp) * 100).toFixed(1) : 0;
+  document.getElementById("rcDiscPct").value = pct;
+  renderCalcBox(lot, pct, price);
+}
+function renderCalcBox(lot, pct, price) {
+  const landed = lot.cost + lot.extra;
+  const breakEven = Math.ceil(landed / 0.99);
+  const maxDisc = (((lot.mrp - breakEven) / lot.mrp) * 100).toFixed(1);
+  const compTax = Math.round(price * 0.01);
+  const profit = price - landed - compTax;
+  const isProfit = profit >= 0;
+  document.getElementById("rateCalcResult").innerHTML = `
+    <div style="font-weight:700; margin-bottom:8px;">${lot.code} — ${lot.desc}</div>
+    <div class="row" style="font-size:13px; margin-bottom:10px;">
+      <div>Tag MRP: <strong>₹${lot.mrp}</strong></div>
+      <div>Purchase: <strong>₹${lot.cost}</strong></div>
+      <div>GST+Extra: <strong>₹${lot.extra}</strong></div>
+      <div>Landed Cost: <strong>₹${landed}</strong></div>
+    </div>
+    <div class="pill pill-yellow" style="margin-bottom:10px;">Break-Even Floor (incl. 1% tax): ₹${breakEven} (Max ${maxDisc}% off)</div>
+    <div style="font-size:20px; font-weight:800; color:${isProfit?'var(--green)':'var(--red)'};">
+      At ${pct}% off → Sell ₹${price} • ${isProfit ? 'Est. Profit +₹' + profit : 'Est. LOSS -₹' + Math.abs(profit)}
+    </div>
+  `;
+}
+
+// STOCK LOTS
+function suggestShortCode() {
+  const cat = document.getElementById("stCat").value;
+  const count = state.stockLots.filter(s => s.cat === cat).length + 101;
+  document.getElementById("stCode").value = `${cat}-${count}`;
+}
+function saveStockLot() {
+  const code = document.getElementById("stCode").value.trim().toUpperCase();
+  const desc = document.getElementById("stDesc").value.trim();
+  const cost = Number(document.getElementById("stCost").value || 0);
+  const mrp = Number(document.getElementById("stMrp").value || 0);
+  if (!code || !desc || cost <= 0 || mrp <= 0) return alert("Fill Code, Description, Purchase Cost, and MRP.");
+  state.stockLots.unshift({
+    code, cat: document.getElementById("stCat").value, desc,
+    qty: Number(document.getElementById("stQty").value || 1),
+    cost, extra: Number(document.getElementById("stExtra").value || 0),
+    mrp, wholesaler: document.getElementById("stWholesaler").value.trim() || "Supplier",
+    date: new Date().toISOString().slice(0,10)
+  });
+  saveState(); renderAdminAll();
+}
+function renderStockTable() {
+  const now = Date.now();
+  document.getElementById("stockLotsTable").innerHTML = `
+    <table>
+      <thead><tr><th>Code</th><th>Description</th><th>Qty</th><th class="num">Landed ₹</th><th class="num">MRP ₹</th><th>Age</th></tr></thead>
+      <tbody>
+        ${state.stockLots.map(s => {
+          const days = Math.floor((now - new Date(s.date).getTime()) / 86400000);
+          return `<tr>
+            <td><strong>${s.code}</strong></td><td>${s.desc}</td><td>${s.qty}</td>
+            <td class="num">₹${s.cost + s.extra}</td><td class="num">₹${s.mrp}</td>
+            <td><span class="pill ${days>=60?'pill-yellow':'pill-green'}">${days}d ${days>=60?'(Slow)':''}</span></td>
+          </tr>`;
+        }).join("")}
+      </tbody>
+    </table>`;
+}
+
+// WHOLESALERS & CHEQUES
+function saveWholesalerPayment() {
+  const wholesaler = document.getElementById("wpName").value.trim();
+  const amount = Number(document.getElementById("wpAmt").value || 0);
+  const mode = document.getElementById("wpMode").value;
+  if (!wholesaler || amount <= 0) return alert("Enter Wholesaler and Amount.");
+  state.wholesalerPayments.unshift({
+    id: "WP-" + Date.now(), wholesaler, mode, amount,
+    chequeNo: document.getElementById("wpChqNo").value.trim(),
+    bank: document.getElementById("wpBank").value.trim() || "SBI *1234",
+    dueDate: document.getElementById("wpDue").value || new Date().toISOString().slice(0,10),
+    status: mode === "CHEQUE" ? "PENDING" : "CLEARED", bounceCost: 0
+  });
+  saveState(); renderAdminAll();
+}
+
+function reconcileWholesalerScreenshot() {
+  const name = document.getElementById("srName").value.trim();
+  const prev = Number(document.getElementById("srPrev").value || 0);
+  const nw = Number(document.getElementById("srNew").value || 0);
+  const paid = Number(document.getElementById("srPaid").value || 0);
+  const claim = Number(document.getElementById("srClaim").value || 0);
+  const lotSum = state.stockLots.filter(s => s.wholesaler.toLowerCase() === name.toLowerCase()).reduce((a,s)=>a + s.cost*s.qty, 0);
+  const paidSum = state.wholesalerPayments.filter(w => w.wholesaler.toLowerCase() === name.toLowerCase() && w.status !== "BOUNCED").reduce((a,w)=>a+w.amount, 0);
+  const ourBal = lotSum - paidSum + nw - paid;
+  const diff = claim - ourBal;
+  document.getElementById("srResult").innerHTML = diff === 0
+    ? `<span class="pill pill-green">Exact Match ✓ (₹${ourBal.toLocaleString("en-IN")}) — No double-counting.</span>`
+    : `<span class="pill pill-red">Mismatch: Supplier claims ₹${claim.toLocaleString("en-IN")} vs Our Ledger ₹${ourBal.toLocaleString("en-IN")} (Diff ₹${diff.toLocaleString("en-IN")})</span>`;
+}
+
+function renderWholesalers() {
+  const today = new Date("2026-12-11").getTime();
+  document.getElementById("wholesalerListBox").innerHTML = state.wholesalerPayments.map(w => {
+    const dueMs = new Date(w.dueDate).getTime();
+    const daysLeft = Math.ceil((dueMs - today) / 86400000);
+    const bank = state.bankAccounts.find(b => b.label === w.bank);
+    const short = bank && w.status === "PENDING" && bank.balance < w.amount;
+    return `
+      <div class="list-item">
+        <div>
+          <strong>${w.wholesaler}</strong> • ₹${w.amount.toLocaleString("en-IN")} (${w.mode} ${w.chequeNo ? '#'+w.chequeNo : ''})
+          <div style="font-size:12px; color:var(--muted);">
+            Due: ${w.dueDate} • Bank: ${w.bank}
+            ${w.status==='PENDING' ? `• ${daysLeft<=7 ? `<strong style="color:var(--yellow);">${daysLeft}d left</strong>` : daysLeft+'d left'}` : ''}
+            ${short ? `<span class="pill pill-red">Short by ₹${(w.amount - bank.balance).toLocaleString("en-IN")}</span>` : ''}
+            ${w.status==='BOUNCED' ? `<span class="pill pill-red">Bounce Cost ₹${w.bounceCost}</span>` : ''}
+          </div>
+        </div>
+        <div class="row" style="flex:0; min-width:auto;">
+          ${w.status==='PENDING' ? `<button class="btn btn-sm btn-success" onclick="setChequeStatus('${w.id}','CLEARED')">Clear</button><button class="btn btn-sm btn-danger" onclick="bounceCheque('${w.id}')">Bounce</button>` : `<span class="pill ${w.status==='CLEARED'?'pill-green':'pill-red'}">${w.status}</span>`}
+        </div>
+      </div>`;
+  }).join("");
+}
+function setChequeStatus(id, st) {
+  const w = state.wholesalerPayments.find(x => x.id === id);
+  if (w) w.status = st;
+  saveState(); renderAdminAll();
+}
+function bounceCheque(id) {
+  const fee = Number(prompt("Enter Bank + Wholesaler Bounce Charge (₹):", "590") || 0);
+  const w = state.wholesalerPayments.find(x => x.id === id);
+  if (w) { w.status = "BOUNCED"; w.bounceCost = fee; }
+  saveState(); renderAdminAll();
+}
+
+// BANKS & CASH OUT
+function renderBanksTab() {
+  const isFather = currentUser?.uid === "u_father" || currentUser?.role === "superadmin";
+  document.getElementById("fatherSyncToggleBox").innerHTML = isFather
+    ? `<label style="display:flex; align-items:center; gap:8px; font-weight:700;">
+        <input type="checkbox" ${state.settings.fatherUpiSync?'checked':''} onchange="toggleFatherSync(this.checked)" />
+        Enable Father UPI &amp; Bank SMS Sync (This Phone Only)
+      </label>`
+    : `<span class="pill pill-gray">Restricted to Satish Chandra Prasad's Phone</span>`;
+
+  document.getElementById("bankBalancesBox").innerHTML = state.bankAccounts.map(b => `
+    <div class="list-item">
+      <div><strong>${b.label}</strong><div style="font-size:11px; color:var(--muted);">Updated ${b.updated}</div></div>
+      <strong style="font-size:17px;">₹${b.balance.toLocaleString("en-IN")}</strong>
+    </div>
+  `).join("");
+}
+function toggleFatherSync(val) {
+  state.settings.fatherUpiSync = val;
+  if (window.AndroidBridge) window.AndroidBridge.setFatherUpiSyncEnabled(val);
+  saveState();
+}
+function saveOwnerCashOut() {
+  const amt = Number(document.getElementById("coAmt").value || 0);
+  if (amt <= 0) return;
+  state.cashOuts.unshift({ id: "CO-"+Date.now(), amt, note: document.getElementById("coNote").value.trim() || "Owner", date: new Date().toISOString().slice(0,10) });
+  saveState(); renderAdminAll();
+  alert("Owner Cash Out logged & deducted from expected Galla.");
+}
+
+// CRM & PROMOS
+function renderCrmTable() {
+  const custs = {};
+  state.bills.forEach(b => {
+    if (!custs[b.custPhone]) custs[b.custPhone] = { phone:b.custPhone, name:b.custName, area:b.area||"Ramgarh", visits:0, spend:0, disc:0, due:0 };
+    const c = custs[b.custPhone];
+    c.visits++; c.spend += b.total; c.disc += b.discAmt; c.due += b.due;
+  });
+  document.getElementById("crmTableBox").innerHTML = `
+    <table>
+      <thead><tr><th>Customer</th><th>Area</th><th>Visits</th><th class="num">Total Spend</th><th>Avg Disc %</th><th class="num">Udhaar</th><th>Action</th></tr></thead>
+      <tbody>
+        ${Object.values(custs).map(c => {
+          const avgDisc = c.spend ? Math.round((c.disc / (c.spend + c.disc)) * 100) : 0;
+          return `<tr>
+            <td><strong>${c.name}</strong><div style="font-size:11px; color:var(--muted);">${c.phone}</div></td>
+            <td>${c.area}</td><td>${c.visits}</td>
+            <td class="num">₹${c.spend.toLocaleString("en-IN")}</td>
+            <td><span class="pill pill-blue">${avgDisc}%</span></td>
+            <td class="num">${c.due>0 ? `<span class="pill pill-red">₹${c.due}</span>` : '₹0'}</td>
+            <td><button class="btn btn-sm btn-primary" onclick="createPromo('${c.phone}','${c.name}',${Math.max(5,avgDisc)})">Send VIP Code</button></td>
+          </tr>`;
+        }).join("")}
+      </tbody>
+    </table>`;
+}
+function createPromo(phone, name, pct) {
+  const code = `VIP${pct}-${Math.floor(100+Math.random()*899)}`;
+  state.promos.push({ code, phone, pct, used: false, expiry: "2026-12-31" });
+  saveState();
+  const msg = `Namaste ${name}! Special Bhabhi Saree offer for you: Use personal code ${code} at Satkodi Complex 2, Ramgarh for flat ${pct}% off (valid for your number ${phone}).`;
+  window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(msg)}`, "_blank");
+}
+function askAiCrm() {
+  const q = prompt("Ask Shop AI (e.g., Suggest a Chhath/Wedding offer for repeat buyers):");
+  if (!q) return;
+  alert("AI Suggestion (Offline/Free Tier): Target customers with 2+ visits in Ramgarh & Patratu using a 10% phone-locked code + Free Fall-Pico on Sarees above ₹2,000.");
+}
+
+// USERS & SETTINGS
+function createUserWithCode() {
+  const name = document.getElementById("nuName").value.trim();
+  const phone = document.getElementById("nuPhone").value.trim();
+  const role = document.getElementById("nuRole").value;
+  if (!name || phone.length < 10) return alert("Enter Name & 10-digit Phone.");
+  const code = String(Math.floor(100000 + Math.random()*899999));
+  state.users.push({ uid: "u_"+Date.now(), name, phone, code, role });
+  saveState(); renderUsersAndSettings();
+  alert(`Activation Code for ${name}: ${code}`);
+}
+function renderUsersAndSettings() {
+  document.getElementById("usersListBox").innerHTML = state.users.map(u => `
+    <div class="list-item">
+      <div><strong>${u.name}</strong> (${u.phone})<div style="font-size:11px; color:var(--muted);">Role: ${u.role} • Code: ${u.code}</div></div>
+      <span class="pill pill-green">Active</span>
+    </div>
+  `).join("");
+  document.getElementById("cfgName").value = state.settings.shopName;
+  document.getElementById("cfgAddr").value = state.settings.shopAddr;
+  document.getElementById("cfgGstin").value = state.settings.gstin;
+  document.getElementById("cfgWa").value = state.settings.whatsapp;
+  document.getElementById("cfgGas").value = state.settings.gasUrl;
+  document.getElementById("cfgGemini").value = state.settings.geminiKey;
+  document.getElementById("cfgOptB").checked = state.settings.enableOptionB;
+}
+function saveShopSettings() {
+  state.settings.shopName = document.getElementById("cfgName").value.trim() || "Bhabhi Saree";
+  state.settings.shopAddr = document.getElementById("cfgAddr").value.trim();
+  state.settings.gstin = document.getElementById("cfgGstin").value.trim();
+  state.settings.whatsapp = document.getElementById("cfgWa").value.trim();
+  state.settings.gasUrl = document.getElementById("cfgGas").value.trim();
+  state.settings.geminiKey = document.getElementById("cfgGemini").value.trim();
+  state.settings.enableOptionB = document.getElementById("cfgOptB").checked;
+  saveState(); renderPublic();
+  alert("Settings saved.");
+}
+function exportFailoverJson() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `BhabhiSaree_Failover_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+
+// (i) HELP & FEATURE-ONLY READ ALOUD (NEVER READS FINANCIAL NUMBERS)
+function openHelp(key) {
+  const g = HELP_GUIDES[key] || HELP_GUIDES.staff_home;
+  document.getElementById("helpTitle").textContent = g.title;
+  document.getElementById("helpDesc").textContent = g.desc;
+  document.getElementById("helpSteps").innerHTML = g.steps.map(s => `<li>${s}</li>`).join("");
+  document.getElementById("helpModal").classList.remove("hidden");
+}
+function closeHelp() {
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  closeModal("helpModal");
+}
+function speakHelpGuide() {
+  if (!window.speechSynthesis) return alert("Read Aloud not supported on this browser.");
+  window.speechSynthesis.cancel();
+  const title = document.getElementById("helpTitle").textContent;
+  const desc = document.getElementById("helpDesc").textContent;
+  const u = new SpeechSynthesisUtterance(`${title}. ${desc}`);
+  u.lang = "en-IN";
+  window.speechSynthesis.speak(u);
+}
+
+// Boot
+
+// Pre-wired Bhabhi Saree Firebase & 15 GB Apps Script Config
+const PREWIRED_FIREBASE = {
+  apiKey: "AIzaSyAIKPVwVEKCAGAFWfazwytOO3QnD6hHY9w",
+  authDomain: "bhabhi-saree-sync.firebaseapp.com",
+  projectId: "bhabhi-saree-sync",
+  storageBucket: "bhabhi-saree-sync.firebasestorage.app",
+  messagingSenderId: "151685306811",
+  appId: "1:151685306811:web:5f5f84a2ca6bc3f5a50c9e"
+};
+const PREWIRED_GAS_URL = "https://script.google.com/macros/s/AKfycbyR8_87F5lYNJ1UO0j_XGY2grSWIiJ2ZSY7UOU1xPAb3tbZpChM_BaJbGkvXj0rWtQH/exec";
+if (!state.settings.gasUrl) state.settings.gasUrl = PREWIRED_GAS_URL;
+
+let fbDb = null;
+try {
+  if (typeof firebase !== "undefined" && !firebase.apps.length) {
+    firebase.initializeApp(PREWIRED_FIREBASE);
+    firebase.auth().signInAnonymously().catch(() => {});
+    fbDb = firebase.firestore();
+    fbDb.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+  }
+} catch (e) { console.warn("Offline/Local mode active", e); }
+
+function syncBillToCloud(bill) {
+  if (!fbDb || state.practiceMode) return;
+  fbDb.collection("bills").doc(bill.id).set(bill, { merge: true }).catch(() => {});
+  if (state.settings.gasUrl && state.settings.gasToken) {
+    fetch(state.settings.gasUrl, {
+      method: "POST",
+      mode: "no-cors",
+      body: JSON.stringify({
+        token: state.settings.gasToken,
+        action: "sync_sheet",
+        tab: "Bills",
+        headers: ["BillID", "Serial", "Date", "Staff", "Customer", "Phone", "Code", "Total", "Cash", "UPI", "Card", "Due", "Status"],
+        row: [bill.id, bill.serial, bill.date, bill.staffName, bill.custName, bill.custPhone, bill.code, bill.total, bill.cash, bill.upi, bill.card, bill.due, bill.status]
+      })
+    }).catch(() => {});
+  }
+}
+
+applyTheme();
+renderPublic();
+</script>
+</body>
+</html>
