@@ -17,6 +17,17 @@ android {
         versionName = "1.0.$runNum"
     }
 
+    flavorDimensions += "edition"
+    productFlavors {
+        create("staff") {
+            dimension = "edition"
+        }
+        create("father") {
+            dimension = "edition"
+            applicationIdSuffix = ".father"
+        }
+    }
+
     signingConfigs {
         getByName("debug") {
             val ks = file("shop-debug.keystore")

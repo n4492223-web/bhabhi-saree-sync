@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#1d4ed8" />
   <title>Bhabhi Sarees — Ramgarh Showroom &amp; Shop Sync</title>
   <style>
     :root {
@@ -695,6 +698,9 @@
           <label style="font-size:13px; display:flex; align-items:center; gap:8px;">
             <input type="checkbox" id="cfgOptB" /> Enable Option B (Google Sign-In)
           </label>
+          <label style="font-size:13px; display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" id="cfgAppLock" checked /> Lock Android App with Phone Biometric / PIN
+          </label>
         </div>
         <div class="row">
           <button class="btn btn-primary" onclick="saveShopSettings()">Save Settings</button>
@@ -810,6 +816,7 @@ function loadAndMigrateState() {
   merged.wholesalerPayments = (merged.wholesalerPayments || []).filter(w => !["WP-1","WP-2","WP-3"].includes(w.id));
   merged.promos = (merged.promos || []).filter(p => p.code !== "VIP12-409");
   merged.stockLots = (merged.stockLots || []).filter(s => !(s.code==="SR-104" && s.wholesaler==="Surat Textile House") && !(s.code==="SU-042" && s.wholesaler==="Kolkata Ethnic Hub") && !(s.code==="WR-018" && s.wholesaler==="Ranchi Apparel Mart"));
+  merged.bankAccounts = (merged.bankAccounts || []).filter(b => !(b.id==="sbi" && b.label==="SBI *1234") && !(b.id==="hdfc" && b.label==="HDFC *5678"));
   return merged;
 }
 
@@ -926,12 +933,16 @@ function loginWithOptionA() {
   const user = state.users.find(u => u.phone === phone && u.code === code);
   if (!user) return alert("Invalid Phone Number or 6-Digit Activation Code.");
   currentUser = user;
+  localStorage.setItem("bhabhi_session_uid", user.uid);
+  window.AndroidBridge?.setSignedIn?.(true);
   closeModal("loginModal");
   enterWorkspace();
 }
 
 function logoutUser() {
   currentUser = null;
+  localStorage.removeItem("bhabhi_session_uid");
+  window.AndroidBridge?.setSignedIn?.(false);
   togglePracticeMode(false);
   switchToPublic();
 }
@@ -953,6 +964,8 @@ function enterWorkspace() {
   document.getElementById("logoutBtn").classList.remove("hidden");
   document.getElementById("syncBadge").classList.remove("hidden");
 
+  pullNativeBankEvents();
+  if (currentUser.role !== "staff" && state.settings.fatherUpiSync) scanBankEmailsNow(true);
   if (currentUser.role === "staff") {
     runMidnightStaffCleanup();
     document.getElementById("staffView").classList.remove("hidden");
@@ -1534,21 +1547,154 @@ function bounceCheque(id) {
 }
 
 // BANKS & CASH OUT
+function handleIncomingBankEvent(ev) {
+  if (!ev) return;
+  const ts = ev.timestamp || Date.now();
+  const timeStr = new Date(ts).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+  if (ev.avlBalance !== null && ev.avlBalance !== undefined && ev.accountMask) {
+    const label = ev.bankLabel || ("BANK *" + ev.accountMask);
+    let acc = state.bankAccounts.find(b => b.label.endsWith("*" + ev.accountMask));
+    if (acc) {
+      acc.balance = Number(ev.avlBalance);
+      acc.updated = timeStr;
+    } else {
+      acc = { id: "bk_" + ev.accountMask + "_" + Date.now(), label, balance: Number(ev.avlBalance), updated: timeStr };
+      state.bankAccounts.push(acc);
+    }
+    syncDocToCloud("bank_accounts", acc.id, acc);
+  }
+  if (ev.amount && (ev.type === "UPI_NOTIFICATION" || ev.direction === "CREDIT")) {
+    const uId = "U_" + ts + "_" + Math.round(ev.amount);
+    if (!state.upiEvents.some(u => u.id === uId)) {
+      const bill = state.bills.find(b => b.upi === Number(ev.amount) && b.upiStatus !== "matched");
+      if (bill) {
+        bill.upiStatus = "matched";
+        if (bill.status === "pending") bill.status = "verified";
+        syncDocToCloud("bills", bill.id, bill);
+      }
+      const uEv = { id: uId, amount: Number(ev.amount), app: ev.sourceApp || "SMS", bank: ev.bankLabel || ("*" + (ev.accountMask || "")), ts, matchedBill: bill ? bill.id : "" };
+      state.upiEvents.unshift(uEv);
+      syncDocToCloud("upi_events", uEv.id, uEv);
+    }
+  }
+}
+window.onNativeBankEvent = function(rawJson) {
+  try {
+    handleIncomingBankEvent(typeof rawJson === "string" ? JSON.parse(rawJson) : rawJson);
+    saveState(); refreshActiveViews();
+  } catch (e) {}
+};
+function pullNativeBankEvents() {
+  if (!window.AndroidBridge?.popPendingBankEvents) return;
+  try {
+    const list = JSON.parse(window.AndroidBridge.popPendingBankEvents() || "[]");
+    if (Array.isArray(list) && list.length) {
+      list.forEach(handleIncomingBankEvent);
+      saveState();
+    }
+  } catch (e) {}
+}
+function scanPastSmsNow() {
+  if (!window.AndroidBridge?.scanInboxBankSms) return alert("Open the Bhabhi Sarees Android app on your phone to scan SMS.");
+  const res = JSON.parse(window.AndroidBridge.scanInboxBankSms() || "{}");
+  if (res.status === "PERMISSION_REQUIRED") return alert("Please tap Allow for SMS permission, then tap Scan Past Bank SMS again.");
+  if (res.status !== "OK") return alert("SMS Scan failed: " + (res.error || "Unknown error"));
+  let count = 0;
+  Object.values(res.accounts || {}).forEach(a => {
+    handleIncomingBankEvent({ accountMask: a.label.split("*")[1] || "Bank", bankLabel: a.label, avlBalance: a.balance, timestamp: a.timestamp });
+    count++;
+  });
+  (res.events || []).forEach(handleIncomingBankEvent);
+  saveState(); renderBanksTab();
+  alert(`First-time SMS sync complete! Found/updated ${count} bank account(s).`);
+}
+async function scanBankEmailsNow(silent = false) {
+  if (!state.settings.gasUrl || !state.settings.gasToken) {
+    if (!silent) alert("Apps Script URL & Secret Token required in Staff & Settings.");
+    return;
+  }
+  try {
+    const r = await fetch(state.settings.gasUrl, {
+      method: "POST",
+      body: JSON.stringify({ token: state.settings.gasToken, action: "scan_bank_emails" })
+    });
+    const d = await r.json();
+    if (!d.ok) {
+      if (!silent) alert("Email sync response: " + (d.error || "Update Code.gs in Apps Script to enable email scanning."));
+      return;
+    }
+    (d.accounts || []).forEach(a => {
+      handleIncomingBankEvent({ accountMask: a.label.split("*")[1] || "Bank", bankLabel: a.label, avlBalance: a.balance, timestamp: a.timestamp });
+    });
+    saveState(); refreshActiveViews();
+    if (!silent) alert(`Email sync complete! Found/updated ${(d.accounts || []).length} bank account(s).`);
+  } catch (e) {
+    if (!silent) alert("Could not reach Apps Script email scanner. Make sure Code.gs is updated and deployed.");
+  }
+}
+setInterval(() => {
+  if (currentUser && currentUser.role !== "staff" && state.settings.fatherUpiSync) {
+    pullNativeBankEvents();
+    scanBankEmailsNow(true);
+  }
+}, 900000);
+function addBankAccount() {
+  const label = prompt("Bank Name & Last 4 Digits (e.g. SBI *1234):");
+  if (!label || !label.trim()) return;
+  const bal = Number(prompt("Current Available Balance (₹):", "0") || 0);
+  const acc = { id: "bk_" + Date.now(), label: label.trim(), balance: bal, updated: new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}) };
+  state.bankAccounts.push(acc);
+  syncDocToCloud("bank_accounts", acc.id, acc);
+  saveState(); renderBanksTab();
+}
+function editBankAccount(id) {
+  const b = state.bankAccounts.find(x => x.id === id);
+  if (!b) return;
+  const lbl = prompt("Bank Name & Last 4 Digits:", b.label);
+  if (lbl === null) return;
+  const bal = prompt("Balance (₹):", String(b.balance));
+  if (bal === null) return;
+  if (lbl.trim()) b.label = lbl.trim();
+  b.balance = Number(bal || 0);
+  b.updated = new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+  syncDocToCloud("bank_accounts", b.id, b);
+  saveState(); renderBanksTab();
+}
+function deleteBankAccount(id) {
+  if (!confirm("Remove this bank account?")) return;
+  state.bankAccounts = state.bankAccounts.filter(x => x.id !== id);
+  deleteDocFromCloud("bank_accounts", id);
+  saveState(); renderBanksTab();
+}
 function renderBanksTab() {
-  const isFather = currentUser?.uid === "u_father" || currentUser?.role === "superadmin";
+  const isFather = currentUser?.role === "owner" || currentUser?.role === "superadmin";
   document.getElementById("fatherSyncToggleBox").innerHTML = isFather
-    ? `<label style="display:flex; align-items:center; gap:8px; font-weight:700;">
-        <input type="checkbox" ${state.settings.fatherUpiSync?'checked':''} onchange="toggleFatherSync(this.checked)" />
-        Enable Father UPI &amp; Bank SMS Sync (This Phone Only)
-      </label>`
+    ? `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <label style="display:flex; align-items:center; gap:8px; font-weight:700;">
+          <input type="checkbox" ${state.settings.fatherUpiSync?'checked':''} onchange="toggleFatherSync(this.checked)" />
+          Enable Father UPI &amp; Bank SMS Sync (This Phone Only)
+        </label>
+        <div class="row" style="gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-sm btn-primary" onclick="scanPastSmsNow()">1st-Time SMS Sync</button>
+          <button class="btn btn-sm" onclick="window.AndroidBridge?.openNotificationAccessSettings?.()">${window.AndroidBridge?.isNotificationAccessGranted?.() ? "Notifications ✓" : "Enable UPI Notifications"}</button>
+          <button class="btn btn-sm" onclick="scanBankEmailsNow()">Sync Bank Emails</button>
+          <button class="btn btn-sm" onclick="addBankAccount()">+ Manual</button>
+        </div>
+      </div>`
     : `<span class="pill pill-gray">Restricted to Satish Chandra Prasad's Phone</span>`;
 
-  document.getElementById("bankBalancesBox").innerHTML = state.bankAccounts.map(b => `
-    <div class="list-item">
-      <div><strong>${b.label}</strong><div style="font-size:11px; color:var(--muted);">Updated ${b.updated}</div></div>
-      <strong style="font-size:17px;">₹${b.balance.toLocaleString("en-IN")}</strong>
-    </div>
-  `).join("");
+  document.getElementById("bankBalancesBox").innerHTML = state.bankAccounts.length
+    ? state.bankAccounts.map(b => `
+      <div class="list-item" style="flex-wrap:wrap; gap:8px;">
+        <div><strong>${b.label}</strong><div style="font-size:11px; color:var(--muted);">Updated ${b.updated}</div></div>
+        <div class="row" style="gap:8px; align-items:center; flex:0;">
+          <strong style="font-size:17px;">₹${b.balance.toLocaleString("en-IN")}</strong>
+          <button class="btn btn-sm" onclick="editBankAccount('${b.id}')">Edit</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteBankAccount('${b.id}')">✕</button>
+        </div>
+      </div>
+    `).join("")
+    : `<div style="padding:12px; color:var(--muted); font-size:13px;">No bank accounts added yet. Tap <strong>+ Add Bank Account</strong> or enable SMS Sync on Father's phone.</div>`;
 }
 function toggleFatherSync(val) {
   state.settings.fatherUpiSync = val;
@@ -1667,6 +1813,7 @@ function renderUsersAndSettings() {
   if (document.getElementById("cfgGasToken")) document.getElementById("cfgGasToken").value = state.settings.gasToken || "";
   document.getElementById("cfgGemini").value = state.settings.geminiKey;
   document.getElementById("cfgOptB").checked = state.settings.enableOptionB;
+  if (document.getElementById("cfgAppLock")) document.getElementById("cfgAppLock").checked = window.AndroidBridge?.isAppLockEnabled ? window.AndroidBridge.isAppLockEnabled() : (state.settings.appLock !== false);
 }
 function saveShopSettings() {
   state.settings.shopName = document.getElementById("cfgName").value.trim() || "Bhabhi Sarees";
@@ -1677,6 +1824,7 @@ function saveShopSettings() {
   if (document.getElementById("cfgGasToken")) state.settings.gasToken = document.getElementById("cfgGasToken").value.trim();
   state.settings.geminiKey = document.getElementById("cfgGemini").value.trim();
   state.settings.enableOptionB = document.getElementById("cfgOptB").checked;
+  if (document.getElementById("cfgAppLock")) { state.settings.appLock = document.getElementById("cfgAppLock").checked; window.AndroidBridge?.setAppLockEnabled?.(state.settings.appLock); }
   syncDocToCloud("settings", "public_shop", {
     shopName: state.settings.shopName,
     shopAddr: state.settings.shopAddr,
@@ -1767,7 +1915,9 @@ function uploadPhotoToDrive(dataUrl, folder, filename) {
 function refreshActiveViews() {
   renderPublic();
   if (currentUser) {
-    if (currentUser.role === "staff") { renderStaffQueue(); }
+    pullNativeBankEvents();
+  if (currentUser.role !== "staff" && state.settings.fatherUpiSync) scanBankEmailsNow(true);
+  if (currentUser.role === "staff") { renderStaffQueue(); }
     else { renderAdminAll(); }
   }
 }
@@ -1787,6 +1937,7 @@ function startRealtimeCloudSync() {
   state.bills.forEach(b => syncDocToCloud("bills", b.id, b));
   state.expenses.forEach(e => syncDocToCloud("expenses", e.id, e));
   state.wholesalerPayments.forEach(w => syncDocToCloud("wholesaler_payments", w.id, w));
+  deleteDocFromCloud("bank_accounts", "sbi"); deleteDocFromCloud("bank_accounts", "hdfc");
   state.bankAccounts.forEach(a => syncDocToCloud("bank_accounts", a.id, a));
   state.upiEvents.forEach(u => syncDocToCloud("upi_events", u.id, u));
   state.promos.forEach(p => syncDocToCloud("promos", p.code, p));
@@ -1862,6 +2013,13 @@ function syncBillToCloud(bill) {
 
 applyTheme();
 renderPublic();
+const _savedUid = localStorage.getItem("bhabhi_session_uid");
+if (_savedUid) {
+  const _u = state.users.find(x => x.uid === _savedUid);
+  if (_u) { currentUser = _u; window.AndroidBridge?.setSignedIn?.(true); enterWorkspace(); }
+  else { localStorage.removeItem("bhabhi_session_uid"); }
+}
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) { navigator.serviceWorker.register("./sw.js").catch(()=>{}); }
 </script>
 </body>
 </html>

@@ -32,6 +32,10 @@ class BankSmsReceiver : BroadcastReceiver() {
             val amount = if (amtMatch.find()) amtMatch.group(1)?.replace(",", "")?.toDoubleOrNull() else null
             val avlBal = if (balMatch.find()) balMatch.group(1)?.replace(",", "")?.toDoubleOrNull() else null
             val accLast4 = if (accMatch.find()) accMatch.group(1) else "Bank"
+            val bankHints = listOf("SBI", "HDFC", "ICICI", "AXIS", "BOB", "PNB", "KOTAK", "BOI", "CANARA", "UNION", "IDBI", "INDUS", "YES")
+            val upper = ((sms.originatingAddress ?: "") + " " + body).uppercase()
+            val bName = bankHints.firstOrNull { upper.contains(it) } ?: "BANK"
+            val bankLabel = "$bName *$accLast4"
 
             if (amount == null && avlBal == null) continue
 
@@ -41,6 +45,7 @@ class BankSmsReceiver : BroadcastReceiver() {
                 put("amount", amount ?: 0.0)
                 put("avlBalance", avlBal ?: JSONObject.NULL)
                 put("accountMask", accLast4)
+                put("bankLabel", bankLabel)
                 put("sender", sms.originatingAddress ?: "")
                 put("rawText", body)
                 put("timestamp", System.currentTimeMillis())
