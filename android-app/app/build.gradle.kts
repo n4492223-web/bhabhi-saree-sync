@@ -3,6 +3,8 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+val runNum = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+
 android {
     namespace = "com.vastrasync.shop"
     compileSdk = 34
@@ -11,8 +13,20 @@ android {
         applicationId = "com.vastrasync.shop"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = runNum
+        versionName = "1.0.$runNum"
+    }
+
+    signingConfigs {
+        getByName("debug") {
+            val ks = file("shop-debug.keystore")
+            if (ks.exists()) {
+                storeFile = ks
+                storePassword = "bhabhisarees2026"
+                keyAlias = "bhabhisarees"
+                keyPassword = "bhabhisarees2026"
+            }
+        }
     }
 
     buildTypes {
