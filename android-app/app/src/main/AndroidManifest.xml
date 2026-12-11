@@ -8,7 +8,7 @@
 
     <application
         android:allowBackup="true"
-        android:label="Bhabhi Saree"
+        android:label="Bhabhi Sarees"
         android:theme="@style/Theme.AppCompat.Light.NoActionBar"
         android:usesCleartextTraffic="false">
 
@@ -25,7 +25,7 @@
         <!-- Father-only UPI Notification Listener -->
         <service
             android:name=".UpiBankListenerService"
-            android:label="VastraSync UPI Sync"
+            android:label="Bhabhi Sarees UPI Sync"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
             android:exported="true">
             <intent-filter>

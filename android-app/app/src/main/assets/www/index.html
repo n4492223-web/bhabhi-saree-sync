@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Bhabhi Saree — Ramgarh Showroom &amp; Shop Sync</title>
+  <title>Bhabhi Sarees — Ramgarh Showroom &amp; Shop Sync</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -185,7 +185,7 @@
   <div class="brand">
     <div class="brand-mark">BS</div>
     <div>
-      <div class="brand-title" id="hdrShopName">Bhabhi Saree</div>
+      <div class="brand-title" id="hdrShopName">Bhabhi Sarees</div>
       <div class="brand-sub" id="hdrShopSub">Satkodi Complex 2, Ramgarh Thana Chowk</div>
     </div>
   </div>
@@ -204,7 +204,7 @@
   <section class="hero">
     <div>
       <span class="pill pill-blue">Ramgarh Thana Chowk • Sarees, Suits &amp; Wearables</span>
-      <h1 style="font-size:28px; margin:10px 0 8px;">Bhabhi Saree — Traditional &amp; Festive Showroom</h1>
+      <h1 style="font-size:28px; margin:10px 0 8px;">Bhabhi Sarees — Traditional &amp; Festive Showroom</h1>
       <p style="color:var(--muted); margin-bottom:16px;">
         Curated Banarasi, Silk, Cotton Sarees, Bridal Suits, and everyday wearables at Satkodi Complex 2, Ramgarh Thana Chowk, Jharkhand.
       </p>
@@ -479,6 +479,22 @@
 
   <!-- TAB 1: SPLIT-PANE BILL AUDIT & INSIGHTS -->
   <section id="admTabAudit">
+    <div class="card" style="margin-bottom:14px; border-left:4px solid var(--primary);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+        <div>
+          <strong>Silent Break-Even % Quick Check</strong>
+          <span style="font-size:12px; color:var(--muted); margin-left:6px;">(Admin-Only • Never reads aloud)</span>
+        </div>
+        <button class="btn btn-sm" onclick="document.querySelectorAll('#adminTabs .tab')[1].click()">Full Rate Calculator →</button>
+      </div>
+      <div class="row" style="align-items:center;">
+        <input id="quickBeCode" class="input" style="max-width:180px;" placeholder="Type code (e.g. SR-104)" oninput="renderQuickBreakEven()" />
+        <select id="quickBeSelect" class="input" style="max-width:220px;" onchange="document.getElementById('quickBeCode').value=this.value; renderQuickBreakEven()">
+          <option value="">-- Pick from Stock --</option>
+        </select>
+        <div id="quickBeOut" style="font-size:13px; font-weight:600; color:var(--muted);">Enter or pick a code to see Break-Even % &amp; Floor ₹</div>
+      </div>
+    </div>
     <div id="auditAlertsBar" style="margin-bottom:12px;"></div>
     <div class="split-pane">
       <div class="card">
@@ -670,9 +686,10 @@
         <h3>Shop, Sync &amp; AI Settings (Editable Anytime)</h3>
         <div class="field"><label>Shop Name</label><input id="cfgName" class="input" /></div>
         <div class="field"><label>Shop Address</label><input id="cfgAddr" class="input" /></div>
-        <div class="field"><label>GSTIN (Composition)</label><input id="cfgGstin" class="input" placeholder="20XXXXX..." /></div>
+        <div class="field"><label>GSTIN (Optional — leave blank if unregistered)</label><input id="cfgGstin" class="input" placeholder="Optional" /></div>
         <div class="field"><label>Shop WhatsApp Number</label><input id="cfgWa" class="input" placeholder="9198XXXXXXXX" /></div>
         <div class="field"><label>Google Apps Script URL (15 GB Drive/Sheets)</label><input id="cfgGas" class="input" placeholder="https://script.google.com/macros/s/..." /></div>
+        <div class="field"><label>Apps Script Secret Token</label><input id="cfgGasToken" class="input" type="password" placeholder="Secret token from Code.gs" /></div>
         <div class="field"><label>Optional Free Gemini API Key</label><input id="cfgGemini" class="input" type="password" placeholder="AIza..." /></div>
         <div class="row" style="margin-bottom:10px;">
           <label style="font-size:13px; display:flex; align-items:center; gap:8px;">
@@ -692,7 +709,7 @@
 <div id="loginModal" class="modal-backdrop hidden">
   <div class="modal">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h3>Bhabhi Saree — Portal Login</h3>
+      <h3>Bhabhi Sarees — Portal Login</h3>
       <button class="btn btn-sm" onclick="closeModal('loginModal')">✕</button>
     </div>
     <div class="field">
@@ -707,13 +724,8 @@
     <div id="optionBBox" class="hidden" style="margin-top:10px;">
       <button class="btn" style="width:100%; justify-content:center;" onclick="alert('Google Sign-In connects once Firebase config is added in Settings.')">Continue with Google (Option B)</button>
     </div>
-    <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
-      <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Quick Preview Demo Logins:</div>
-      <div class="row">
-        <button class="btn btn-sm" onclick="demoLogin('9999999999','999999')">Chirag (Admin)</button>
-        <button class="btn btn-sm" onclick="demoLogin('8888888888','888888')">Satish Ji (Father)</button>
-        <button class="btn btn-sm" onclick="demoLogin('7777777777','777777')">Ramesh (Staff)</button>
-      </div>
+    <div style="margin-top:12px; font-size:12px; color:var(--muted); text-align:center;">
+      Offline &amp; Cloud Synced • Ask Admin if you need your 6-digit code
     </div>
   </div>
 </div>
@@ -736,63 +748,72 @@
 
 <script>
 const DB_KEY = "bhabhi_saree_vastrasync_v1";
+const PREWIRED_GAS_TOKEN = "BS2026RmGh9K4pX7vQ2mN8wL5zT3cR6y";
 const defaultState = {
   theme: "light",
   lang: "en",
   practiceMode: false,
   settings: {
-    shopName: "Bhabhi Saree",
+    shopName: "Bhabhi Sarees",
     shopAddr: "Satkodi Complex 2, Ramgarh Thana Chowk",
-    gstin: "20XXXXX0000X1Z5",
-    whatsapp: "919800000000",
-    gasUrl: "",
+    gstin: "",
+    whatsapp: "918797985306",
+    gasUrl: "https://script.google.com/macros/s/AKfycbyR8_87F5lYNJ1UO0j_XGY2grSWIiJ2ZSY7UOU1xPAb3tbZpChM_BaJbGkvXj0rWtQH/exec",
+    gasToken: PREWIRED_GAS_TOKEN,
     geminiKey: "",
     enableOptionB: false,
     fatherUpiSync: true
   },
   users: [
-    { uid: "u_chirag", name: "Chirag Prajwal", phone: "9999999999", code: "999999", role: "superadmin" },
-    { uid: "u_father", name: "Satish Chandra Prasad", phone: "8888888888", code: "888888", role: "owner" },
-    { uid: "u_staff1", name: "Ramesh (Counter)", phone: "7777777777", code: "777777", role: "staff" }
+    { uid: "u_cherag", name: "Cherag Prajwal", phone: "6204003259", code: "489959", role: "superadmin" },
+    { uid: "u_satish", name: "Satish Chandra Prasad", phone: "8797985306", code: "672891", role: "owner" }
   ],
   publicCatalog: [
     { id: "c1", title: "Banarasi Silk Saree", cat: "Sarees", price: "₹2,750", tag: "Wedding Special" },
     { id: "c2", title: "Chanderi Party Suit", cat: "Suits", price: "₹1,850", tag: "New Arrival" },
     { id: "c3", title: "Festive Cotton Kurti Set", cat: "Wearables", price: "₹1,150", tag: "Daily & Festive" }
   ],
-  stockLots: [
-    { code: "SR-104", cat: "SR", desc: "Banarasi Silk Red Zari", qty: 6, cost: 1700, extra: 150, mrp: 2750, wholesaler: "Surat Textile House", date: "2026-10-05" },
-    { code: "SU-042", cat: "SU", desc: "Chanderi Embroidered Suit", qty: 9, cost: 1120, extra: 100, mrp: 1850, wholesaler: "Kolkata Ethnic Hub", date: "2026-11-18" },
-    { code: "WR-018", cat: "WR", desc: "Festive Cotton Kurti", qty: 14, cost: 680, extra: 60, mrp: 1150, wholesaler: "Ranchi Apparel Mart", date: "2026-08-20" }
-  ],
-  bills: [
-    { id: "B-813", serial: "813", date: new Date().toISOString().slice(0,10), ts: Date.now() - 7200000, staffUid: "u_staff1", staffName: "Ramesh (Counter)", custPhone: "9835111222", custName: "Sunita Devi", area: "Ramgarh Cantt", code: "SR-104", desc: "Banarasi Silk Red Zari", mrp: 2750, discAmt: 275, total: 2475, cash: 0, upi: 2475, card: 0, due: 0, status: "verified", upiStatus: "matched", photo: "", posRrn: "", alt: "Fall-Pico 13 Dec", synced: true },
-    { id: "B-815", serial: "815", date: new Date().toISOString().slice(0,10), ts: Date.now() - 3600000, staffUid: "u_staff1", staffName: "Ramesh (Counter)", custPhone: "9835333444", custName: "Priya Kumari", area: "Patratu", code: "SU-042", desc: "Chanderi Embroidered Suit", mrp: 1850, discAmt: 150, total: 1700, cash: 700, upi: 1000, card: 0, due: 0, status: "pending", upiStatus: "unmatched", photo: "", posRrn: "", alt: "", synced: true }
-  ],
+  stockLots: [],
+  bills: [],
   heldBills: [],
-  expenses: [
-    { id: "E-1", date: new Date().toISOString().slice(0,10), staffUid: "u_staff1", staffName: "Ramesh (Counter)", amt: 20, cat: "Chai / Snacks", note: "2 Chai", synced: true }
-  ],
+  expenses: [],
   cashOuts: [],
-  openingCash: 5000,
-  bankAccounts: [
-    { id: "sbi", label: "SBI *1234", balance: 48500, updated: "Today 2:15 PM" },
-    { id: "hdfc", label: "HDFC *5678", balance: 29200, updated: "Today 1:40 PM" }
-  ],
-  upiEvents: [
-    { id: "U-1", amount: 2475, app: "GPay", bank: "SBI *1234", ts: Date.now() - 7150000, matchedBill: "B-813" }
-  ],
-  wholesalerPayments: [
-    { id: "WP-1", wholesaler: "Surat Textile House", mode: "CHEQUE", amount: 35000, chequeNo: "441209", bank: "SBI *1234", dueDate: "2026-12-20", status: "PENDING", bounceCost: 0 },
-    { id: "WP-2", wholesaler: "Kolkata Ethnic Hub", mode: "CHEQUE", amount: 22000, chequeNo: "441215", bank: "HDFC *5678", dueDate: "2026-12-13", status: "PENDING", bounceCost: 0 },
-    { id: "WP-3", wholesaler: "Surat Textile House", mode: "CHEQUE", amount: 15000, chequeNo: "441180", bank: "SBI *1234", dueDate: "2026-11-28", status: "BOUNCED", bounceCost: 590 }
-  ],
-  promos: [
-    { code: "VIP12-409", phone: "9835333444", pct: 12, used: false, expiry: "2026-12-31" }
-  ]
+  openingCash: 0,
+  bankAccounts: [],
+  upiEvents: [],
+  wholesalerPayments: [],
+  promos: []
 };
 
-let state = JSON.parse(localStorage.getItem(DB_KEY) || "null") || structuredClone(defaultState);
+function loadAndMigrateState() {
+  const saved = JSON.parse(localStorage.getItem(DB_KEY) || "null");
+  if (!saved) return structuredClone(defaultState);
+  const merged = Object.assign(structuredClone(defaultState), saved);
+  merged.settings = Object.assign(structuredClone(defaultState.settings), saved.settings || {});
+  if (merged.settings.shopName === "Bhabhi Saree") merged.settings.shopName = "Bhabhi Sarees";
+  if (merged.settings.gstin === "20XXXXX0000X1Z5") merged.settings.gstin = "";
+  if (!merged.settings.whatsapp || merged.settings.whatsapp === "919800000000") merged.settings.whatsapp = "918797985306";
+  if (!merged.settings.gasToken) merged.settings.gasToken = PREWIRED_GAS_TOKEN;
+
+  // Strip only untouched demo records while preserving all real user-entered records
+  const demoPhones = new Set(["9999999999", "8888888888", "7777777777"]);
+  merged.users = (merged.users || []).filter(u => !demoPhones.has(u.phone));
+  if (!merged.users.some(u => u.phone === "6204003259" || u.uid === "u_cherag")) {
+    merged.users.unshift({ uid: "u_cherag", name: "Cherag Prajwal", phone: "6204003259", code: "489959", role: "superadmin" });
+  }
+  if (!merged.users.some(u => u.phone === "8797985306" || u.uid === "u_satish")) {
+    merged.users.push({ uid: "u_satish", name: "Satish Chandra Prasad", phone: "8797985306", code: "672891", role: "owner" });
+  }
+  merged.bills = (merged.bills || []).filter(b => b.id !== "B-813" && b.id !== "B-815");
+  merged.expenses = (merged.expenses || []).filter(e => e.id !== "E-1");
+  merged.upiEvents = (merged.upiEvents || []).filter(u => u.id !== "U-1");
+  merged.wholesalerPayments = (merged.wholesalerPayments || []).filter(w => !["WP-1","WP-2","WP-3"].includes(w.id));
+  merged.promos = (merged.promos || []).filter(p => p.code !== "VIP12-409");
+  merged.stockLots = (merged.stockLots || []).filter(s => !(s.code==="SR-104" && s.wholesaler==="Surat Textile House") && !(s.code==="SU-042" && s.wholesaler==="Kolkata Ethnic Hub") && !(s.code==="WR-018" && s.wholesaler==="Ranchi Apparel Mart"));
+  return merged;
+}
+
+let state = loadAndMigrateState();
 let currentUser = null;
 let selectedBillId = null;
 let tempUploads = { paperPhotoData: "", posSlipData: "" };
@@ -883,8 +904,8 @@ function renderPublic() {
 }
 
 function enquireWhatsApp(topic) {
-  const msg = `Namaste Bhabhi Saree (Ramgarh), I would like to enquire about: ${topic}`;
-  window.open(`https://wa.me/${state.settings.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
+  const msg = `Namaste Bhabhi Sarees (Ramgarh), I would like to enquire about: ${topic}`;
+  const wa = String(state.settings.whatsapp || "918797985306").replace(/\D/g,""); const fullWa = wa.length===10 ? "91"+wa : wa; window.open(`https://wa.me/${fullWa}?text=${encodeURIComponent(msg)}`, "_blank");
 }
 
 function openLoginModal() {
@@ -983,8 +1004,11 @@ function lookupStaffCode() {
   if (lot) {
     document.getElementById("bDesc").value = lot.desc;
     document.getElementById("bMrp").value = lot.mrp;
-    recalcStaffBill();
+  } else if (!c) {
+    document.getElementById("bDesc").value = "";
+    document.getElementById("bMrp").value = "";
   }
+  recalcStaffBill();
 }
 
 function recalcStaffBill() {
@@ -1263,6 +1287,7 @@ function renderAdminAll() {
     </div>
   `).join("");
 
+  renderQuickBreakEven();
   if (!selectedBillId && state.bills.length) inspectBill(state.bills[0].id);
   renderTopProductsAndStaff();
   renderStockTable();
@@ -1300,8 +1325,12 @@ function inspectBill(id) {
 
 function setBillStatus(id, status) {
   const b = state.bills.find(x => x.id === id);
-  if (b) { b.status = status; if (status==="verified" && b.upi>0) b.upiStatus="matched"; }
-  saveState(); renderAdminAll();
+  if (b) {
+    b.status = status;
+    if (status==="verified" && b.upi>0) b.upiStatus="matched";
+    syncDocToCloud("bills", b.id, b);
+  }
+  saveState(); renderAdminAll(); inspectBill(id);
 }
 
 function renderTopProductsAndStaff() {
@@ -1334,10 +1363,35 @@ function getCalcLot() {
   const code = document.getElementById("rcCode").value.trim().toUpperCase();
   return state.stockLots.find(s => s.code === code);
 }
+function renderQuickBreakEven() {
+  const sel = document.getElementById("quickBeSelect");
+  if (sel && sel.options.length !== state.stockLots.length + 1) {
+    const cur = sel.value;
+    sel.innerHTML = `<option value="">-- Pick from Stock (${state.stockLots.length}) --</option>` +
+      state.stockLots.map(s => `<option value="${s.code}">${s.code} — ${s.desc}</option>`).join("");
+    sel.value = cur;
+  }
+  const out = document.getElementById("quickBeOut");
+  if (!out) return;
+  const code = (document.getElementById("quickBeCode")?.value || "").trim().toUpperCase();
+  const lot = state.stockLots.find(s => s.code === code);
+  if (!lot) {
+    out.innerHTML = `<span style="color:var(--muted);">Enter or pick a code to see Break-Even % &amp; Floor ₹</span>`;
+    return;
+  }
+  const landed = lot.cost + lot.extra;
+  const breakEven = Math.ceil(landed / 0.99);
+  const maxDisc = lot.mrp ? (((lot.mrp - breakEven) / lot.mrp) * 100).toFixed(1) : "0.0";
+  out.innerHTML = `<span style="color:var(--text);">MRP ₹${lot.mrp} • Landed ₹${landed}</span> &nbsp;|&nbsp; <span class="pill pill-yellow">Max Discount: ${maxDisc}% (Floor ₹${breakEven})</span>`;
+}
 function calcFromPct() {
   const lot = getCalcLot();
   const box = document.getElementById("rateCalcResult");
-  if (!lot) { box.innerHTML = `<span style="color:var(--muted);">Enter a valid short code (try <strong>SR-104</strong> or <strong>SU-042</strong>).</span>`; return; }
+  if (!lot) {
+    document.getElementById("rcOfferPrice").value = "";
+    box.innerHTML = `<span style="color:var(--muted);">Enter a valid short code from your Stock Lots.</span>`;
+    return;
+  }
   const pct = Number(document.getElementById("rcDiscPct").value || 0);
   const price = Math.round(lot.mrp * (1 - pct/100));
   document.getElementById("rcOfferPrice").value = price;
@@ -1539,7 +1593,7 @@ function createPromo(phone, name, pct) {
   const code = `VIP${pct}-${Math.floor(100+Math.random()*899)}`;
   state.promos.push({ code, phone, pct, used: false, expiry: "2026-12-31" });
   saveState();
-  const msg = `Namaste ${name}! Special Bhabhi Saree offer for you: Use personal code ${code} at Satkodi Complex 2, Ramgarh for flat ${pct}% off (valid for your number ${phone}).`;
+  const msg = `Namaste ${name}! Special Bhabhi Sarees offer for you: Use personal code ${code} at Satkodi Complex 2, Ramgarh for flat ${pct}% off (valid for your number ${phone}).`;
   window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(msg)}`, "_blank");
 }
 function askAiCrm() {
@@ -1555,35 +1609,90 @@ function createUserWithCode() {
   const role = document.getElementById("nuRole").value;
   if (!name || phone.length < 10) return alert("Enter Name & 10-digit Phone.");
   const code = String(Math.floor(100000 + Math.random()*899999));
-  state.users.push({ uid: "u_"+Date.now(), name, phone, code, role });
+  const u = { uid: "u_"+Date.now(), name, phone, code, role };
+  state.users.push(u);
+  syncDocToCloud("users", u.uid, u);
   saveState(); renderUsersAndSettings();
   alert(`Activation Code for ${name}: ${code}`);
 }
+function editUserProfile(uid) {
+  const u = state.users.find(x => x.uid === uid);
+  if (!u) return;
+  const newName = prompt("Edit Name:", u.name);
+  if (newName === null) return;
+  const newPhone = prompt("Edit 10-digit Phone:", u.phone);
+  if (newPhone === null) return;
+  const newCode = prompt("Edit 6-digit Activation Code:", u.code);
+  if (newCode === null) return;
+  if (newName.trim()) u.name = newName.trim();
+  if (newPhone.trim().length >= 10) u.phone = newPhone.trim();
+  if (newCode.trim().length === 6) u.code = newCode.trim();
+  syncDocToCloud("users", u.uid, u);
+  saveState(); renderUsersAndSettings();
+}
+function regenUserCode(uid) {
+  const u = state.users.find(x => x.uid === uid);
+  if (!u) return;
+  u.code = String(Math.floor(100000 + Math.random()*899999));
+  syncDocToCloud("users", u.uid, u);
+  saveState(); renderUsersAndSettings();
+  alert(`New Activation Code for ${u.name}: ${u.code}`);
+}
+function deleteUserProfile(uid) {
+  const u = state.users.find(x => x.uid === uid);
+  if (!u) return;
+  const admins = state.users.filter(x => x.role === "superadmin");
+  if (u.role === "superadmin" && admins.length <= 1) return alert("Cannot delete the last Super-Admin.");
+  if (!confirm(`Remove ${u.name} (${u.phone})?`)) return;
+  state.users = state.users.filter(x => x.uid !== uid);
+  deleteDocFromCloud("users", uid);
+  saveState(); renderUsersAndSettings();
+}
 function renderUsersAndSettings() {
   document.getElementById("usersListBox").innerHTML = state.users.map(u => `
-    <div class="list-item">
+    <div class="list-item" style="flex-wrap:wrap; gap:8px;">
       <div><strong>${u.name}</strong> (${u.phone})<div style="font-size:11px; color:var(--muted);">Role: ${u.role} • Code: ${u.code}</div></div>
-      <span class="pill pill-green">Active</span>
+      <div class="row" style="gap:6px;">
+        <button class="btn btn-sm" onclick="editUserProfile('${u.uid}')">Edit</button>
+        <button class="btn btn-sm" onclick="regenUserCode('${u.uid}')">New Code</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteUserProfile('${u.uid}')">Delete</button>
+      </div>
     </div>
   `).join("");
   document.getElementById("cfgName").value = state.settings.shopName;
   document.getElementById("cfgAddr").value = state.settings.shopAddr;
-  document.getElementById("cfgGstin").value = state.settings.gstin;
+  document.getElementById("cfgGstin").value = state.settings.gstin || "";
   document.getElementById("cfgWa").value = state.settings.whatsapp;
   document.getElementById("cfgGas").value = state.settings.gasUrl;
+  if (document.getElementById("cfgGasToken")) document.getElementById("cfgGasToken").value = state.settings.gasToken || "";
   document.getElementById("cfgGemini").value = state.settings.geminiKey;
   document.getElementById("cfgOptB").checked = state.settings.enableOptionB;
 }
 function saveShopSettings() {
-  state.settings.shopName = document.getElementById("cfgName").value.trim() || "Bhabhi Saree";
+  state.settings.shopName = document.getElementById("cfgName").value.trim() || "Bhabhi Sarees";
   state.settings.shopAddr = document.getElementById("cfgAddr").value.trim();
   state.settings.gstin = document.getElementById("cfgGstin").value.trim();
-  state.settings.whatsapp = document.getElementById("cfgWa").value.trim();
+  state.settings.whatsapp = document.getElementById("cfgWa").value.trim() || "918797985306";
   state.settings.gasUrl = document.getElementById("cfgGas").value.trim();
+  if (document.getElementById("cfgGasToken")) state.settings.gasToken = document.getElementById("cfgGasToken").value.trim();
   state.settings.geminiKey = document.getElementById("cfgGemini").value.trim();
   state.settings.enableOptionB = document.getElementById("cfgOptB").checked;
+  syncDocToCloud("settings", "public_shop", {
+    shopName: state.settings.shopName,
+    shopAddr: state.settings.shopAddr,
+    gstin: state.settings.gstin,
+    whatsapp: state.settings.whatsapp,
+    publicCatalog: state.publicCatalog
+  });
+  syncDocToCloud("settings", "admin_config", {
+    gasUrl: state.settings.gasUrl,
+    gasToken: state.settings.gasToken,
+    enableOptionB: state.settings.enableOptionB,
+    fatherUpiSync: state.settings.fatherUpiSync,
+    openingCash: state.openingCash
+  });
   saveState(); renderPublic();
-  alert("Settings saved.");
+  alert("Settings saved & synced.");
 }
 function exportFailoverJson() {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
@@ -1617,7 +1726,7 @@ function speakHelpGuide() {
 
 // Boot
 
-// Pre-wired Bhabhi Saree Firebase & 15 GB Apps Script Config
+// Pre-wired Bhabhi Sarees Firebase & 15 GB Apps Script Config
 const PREWIRED_FIREBASE = {
   apiKey: "AIzaSyAIKPVwVEKCAGAFWfazwytOO3QnD6hHY9w",
   authDomain: "bhabhi-saree-sync.firebaseapp.com",
@@ -1630,18 +1739,112 @@ const PREWIRED_GAS_URL = "https://script.google.com/macros/s/AKfycbyR8_87F5lYNJ1
 if (!state.settings.gasUrl) state.settings.gasUrl = PREWIRED_GAS_URL;
 
 let fbDb = null;
+function syncDocToCloud(col, id, data) {
+  if (!fbDb || state.practiceMode || !id) return;
+  fbDb.collection(col).doc(String(id)).set(data, { merge: true }).catch(() => {});
+}
+function deleteDocFromCloud(col, id) {
+  if (!fbDb || state.practiceMode || !id) return;
+  fbDb.collection(col).doc(String(id)).delete().catch(() => {});
+}
+function uploadPhotoToDrive(dataUrl, folder, filename) {
+  if (!state.settings.gasUrl || !state.settings.gasToken || !dataUrl || !dataUrl.startsWith("data:image")) return;
+  const b64 = dataUrl.split(",")[1];
+  if (!b64) return;
+  fetch(state.settings.gasUrl, {
+    method: "POST",
+    mode: "no-cors",
+    body: JSON.stringify({
+      token: state.settings.gasToken,
+      action: "upload_photo",
+      folder: folder || "Manual_Bills",
+      mimeType: "image/webp",
+      filename: filename || ("photo_" + Date.now() + ".webp"),
+      base64: b64
+    })
+  }).catch(() => {});
+}
+function refreshActiveViews() {
+  renderPublic();
+  if (currentUser) {
+    if (currentUser.role === "staff") { renderStaffQueue(); }
+    else { renderAdminAll(); }
+  }
+}
+function mergeCollectionFromSnap(arr, snap, keyField) {
+  const map = new Map(arr.map(x => [String(x[keyField]), x]));
+  snap.forEach(doc => {
+    const d = doc.data();
+    if (d && d[keyField]) map.set(String(d[keyField]), d);
+  });
+  return Array.from(map.values());
+}
+function startRealtimeCloudSync() {
+  if (!fbDb) return;
+  // Seed local records to cloud with merge:true so nothing on either device is lost
+  state.users.forEach(u => syncDocToCloud("users", u.uid, u));
+  state.stockLots.forEach(s => syncDocToCloud("stock_lots", s.code, s));
+  state.bills.forEach(b => syncDocToCloud("bills", b.id, b));
+  state.expenses.forEach(e => syncDocToCloud("expenses", e.id, e));
+  state.wholesalerPayments.forEach(w => syncDocToCloud("wholesaler_payments", w.id, w));
+  state.bankAccounts.forEach(a => syncDocToCloud("bank_accounts", a.id, a));
+  state.upiEvents.forEach(u => syncDocToCloud("upi_events", u.id, u));
+  state.promos.forEach(p => syncDocToCloud("promos", p.code, p));
+
+  const bindCol = (colName, stateKey, keyField) => {
+    fbDb.collection(colName).onSnapshot(snap => {
+      if (snap.empty) return;
+      state[stateKey] = mergeCollectionFromSnap(state[stateKey] || [], snap, keyField);
+      saveState(); refreshActiveViews();
+    }, () => {});
+  };
+  bindCol("users", "users", "uid");
+  bindCol("stock_lots", "stockLots", "code");
+  bindCol("bills", "bills", "id");
+  bindCol("expenses", "expenses", "id");
+  bindCol("wholesaler_payments", "wholesalerPayments", "id");
+  bindCol("bank_accounts", "bankAccounts", "id");
+  bindCol("upi_events", "upiEvents", "id");
+  bindCol("promos", "promos", "code");
+
+  fbDb.collection("settings").doc("public_shop").onSnapshot(doc => {
+    if (!doc.exists) return;
+    const d = doc.data();
+    if (d.shopName) state.settings.shopName = d.shopName;
+    if (d.shopAddr) state.settings.shopAddr = d.shopAddr;
+    if (d.gstin !== undefined) state.settings.gstin = d.gstin;
+    if (d.whatsapp) state.settings.whatsapp = d.whatsapp;
+    if (Array.isArray(d.publicCatalog) && d.publicCatalog.length) state.publicCatalog = d.publicCatalog;
+    saveState(); refreshActiveViews();
+  }, () => {});
+  fbDb.collection("settings").doc("admin_config").onSnapshot(doc => {
+    if (!doc.exists) return;
+    const d = doc.data();
+    if (d.gasUrl) state.settings.gasUrl = d.gasUrl;
+    if (d.gasToken) state.settings.gasToken = d.gasToken;
+    if (d.enableOptionB !== undefined) state.settings.enableOptionB = d.enableOptionB;
+    if (d.fatherUpiSync !== undefined) state.settings.fatherUpiSync = d.fatherUpiSync;
+    if (d.openingCash !== undefined) state.openingCash = d.openingCash;
+    saveState(); refreshActiveViews();
+  }, () => {});
+}
+
 try {
   if (typeof firebase !== "undefined" && !firebase.apps.length) {
     firebase.initializeApp(PREWIRED_FIREBASE);
-    firebase.auth().signInAnonymously().catch(() => {});
     fbDb = firebase.firestore();
     fbDb.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+    firebase.auth().signInAnonymously().then(() => {
+      startRealtimeCloudSync();
+    }).catch(() => {});
   }
 } catch (e) { console.warn("Offline/Local mode active", e); }
 
 function syncBillToCloud(bill) {
-  if (!fbDb || state.practiceMode) return;
-  fbDb.collection("bills").doc(bill.id).set(bill, { merge: true }).catch(() => {});
+  if (state.practiceMode) return;
+  syncDocToCloud("bills", bill.id, bill);
+  if (bill.photo) uploadPhotoToDrive(bill.photo, "Manual_Bills", `${bill.id}_${bill.serial || "bill"}.webp`);
+  if (bill.posPhoto) uploadPhotoToDrive(bill.posPhoto, "POS_Slips", `${bill.id}_pos.webp`);
   if (state.settings.gasUrl && state.settings.gasToken) {
     fetch(state.settings.gasUrl, {
       method: "POST",

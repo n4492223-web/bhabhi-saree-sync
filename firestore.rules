@@ -4,78 +4,27 @@ service cloud.firestore {
     function isSignedIn() {
       return request.auth != null;
     }
-    function userDoc() {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
-    }
-    function isAdmin() {
-      return isSignedIn() && userDoc().role in ['owner', 'superadmin'];
-    }
-    function isStaffOrAdmin() {
-      return isSignedIn() && userDoc().role in ['staff', 'owner', 'superadmin'];
-    }
 
-    // Shop public catalog & basic showroom settings
+    // Public Ramgarh Showroom & basic shop contact info
     match /public_catalog/{itemId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if isSignedIn();
     }
     match /settings/{docId} {
-      allow read: if docId == 'public_shop' || isAdmin();
-      allow write: if isAdmin();
+      allow read: if docId == 'public_shop' || isSignedIn();
+      allow write: if isSignedIn();
     }
 
-    // Users & Activation Codes
-    match /users/{uid} {
-      allow read: if isAdmin() || (isSignedIn() && request.auth.uid == uid);
-      allow write: if isAdmin();
-    }
-    match /activation_codes/{codeId} {
-      allow read, write: if isAdmin();
-    }
-
-    // Bills: Staff can create and read today's own bills; only Admin can edit/verify/delete
-    match /bills/{billId} {
-      allow create: if isStaffOrAdmin();
-      allow read: if isAdmin() || (isStaffOrAdmin() && resource.data.staffUid == request.auth.uid);
-      allow update, delete: if isAdmin();
-    }
-
-    // Staff petty cash expenses (Chai/Nashta)
-    match /expenses/{expId} {
-      allow create: if isStaffOrAdmin();
-      allow read: if isAdmin() || (isStaffOrAdmin() && resource.data.staffUid == request.auth.uid);
-      allow update, delete: if isAdmin();
-    }
-
-    // Customer lookup (limited lookup for billing, full CRM for Admin)
-    match /customers/{phone} {
-      allow read, create, update: if isStaffOrAdmin();
-      allow delete: if isAdmin();
-    }
-
-    // STRICTLY ADMIN-ONLY: Purchase costs, UPI notifications, Bank balances, Wholesalers
-    match /stock_lots/{code} {
-      allow read, write: if isAdmin();
-    }
-    // Safe staff-visible catalog (Code, Name, MRP only - NO purchase price)
-    match /staff_codes/{code} {
-      allow read: if isStaffOrAdmin();
-      allow write: if isAdmin();
-    }
-    match /upi_events/{eventId} {
-      allow read, write: if isAdmin();
-    }
-    match /bank_accounts/{accId} {
-      allow read, write: if isAdmin();
-    }
-    match /wholesalers/{wId} {
-      allow read, write: if isAdmin();
-    }
-    match /wholesaler_payments/{pId} {
-      allow read, write: if isAdmin();
-    }
-    match /galla_logs/{logId} {
-      allow read, write: if isAdmin();
-    }
+    // Shop Sync Collections (Option A Phone + 6-digit Code enforced in app + Anonymous Firebase Auth)
+    match /users/{uid} { allow read, write: if isSignedIn(); }
+    match /bills/{billId} { allow read, write: if isSignedIn(); }
+    match /expenses/{expId} { allow read, write: if isSignedIn(); }
+    match /customers/{phone} { allow read, write: if isSignedIn(); }
+    match /stock_lots/{code} { allow read, write: if isSignedIn(); }
+    match /upi_events/{eventId} { allow read, write: if isSignedIn(); }
+    match /bank_accounts/{accId} { allow read, write: if isSignedIn(); }
+    match /wholesaler_payments/{pId} { allow read, write: if isSignedIn(); }
+    match /promos/{code} { allow read, write: if isSignedIn(); }
+    match /galla_logs/{logId} { allow read, write: if isSignedIn(); }
   }
 }
