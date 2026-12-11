@@ -57,9 +57,9 @@ class UpiBankListenerService : NotificationListenerService() {
         val hasBal = combined.contains("Avl Bal", true) || combined.contains("Avail Bal", true) || combined.contains("Available Bal", true)
         if (!isCredit && !isDebit && !hasBal) return
 
-        val amtM = Pattern.compile("(?:₹|Rs\.?|INR)\s*([0-9,]+(?:\.[0-9]{1,2})?)", Pattern.CASE_INSENSITIVE).matcher(combined)
-        val balM = Pattern.compile("(?:Avl\s*Bal|Avail\s*Bal|Available\s*Bal(?:ance)?|Balance)\s*(?:is|:)?\s*(?:₹|Rs\.?|INR)?\s*([0-9,]+(?:\.[0-9]{1,2})?)", Pattern.CASE_INSENSITIVE).matcher(combined)
-        val accM = Pattern.compile("(?:A/c|Acct|Account|XX|\*)\s*[Xx*]*([0-9]{3,4})").matcher(combined)
+        val amtM = Pattern.compile("(?:₹|Rs\\.?|INR)\\s*([0-9,]+(?:\\.[0-9]{1,2})?)", Pattern.CASE_INSENSITIVE).matcher(combined)
+        val balM = Pattern.compile("(?:Avl\\s*Bal|Avail\\s*Bal|Available\\s*Bal(?:ance)?|Balance)\\s*(?:is|:)?\\s*(?:₹|Rs\\.?|INR)?\\s*([0-9,]+(?:\\.[0-9]{1,2})?)", Pattern.CASE_INSENSITIVE).matcher(combined)
+        val accM = Pattern.compile("(?:A/c|Acct|Account|XX|\\*)\\s*[Xx*]*([0-9]{3,4})").matcher(combined)
 
         val amount = if (amtM.find()) amtM.group(1)?.replace(",", "")?.toDoubleOrNull() else null
         val avlBal = if (balM.find()) balM.group(1)?.replace(",", "")?.toDoubleOrNull() else null
