@@ -14,7 +14,7 @@ android {
         minSdk = 24
         targetSdk = 34
         versionCode = runNum
-        versionName = "1.0.$runNum"
+        versionName = "2.1.$runNum"
     }
 
     flavorDimensions += "edition"
