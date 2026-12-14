@@ -1,0 +1,2606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" href="chitkriti_logo.png" type="image/png" />
+<title>चित्कृति · ChitKriti — Royal Retail Billing, Secret Tags &amp; Interactive Showroom Suite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,600;1,500;1,700&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<style>
+  :root {
+    --royal-950: #040a1a;
+    --royal-900: #071434;
+    --royal-800: #0b1f4d;
+    --royal-700: #153275;
+    --gold-200: #fef3c7;
+    --gold-300: #fde68a;
+    --gold-400: #facc15;
+    --gold-500: #d4af37;
+    --gold-600: #b4860b;
+    --ivory: #fffdf8;
+    --ink: #0f172a;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --emerald: #059669;
+    --emerald-light: #10b981;
+    --rose: #e11d48;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Inter", "Noto Sans Devanagari", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--royal-950);
+    color: #fff;
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+
+  /* Animations */
+  @keyframes floatTiltA { 0%,100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-10px) rotate(-3deg); } }
+  @keyframes floatTiltB { 0%,100% { transform: translateY(0) rotate(6deg); } 50% { transform: translateY(-11px) rotate(8deg); } }
+  @keyframes floatBob { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-9px) scale(1.02); } }
+  @keyframes shimmerSweep { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+  @keyframes spinRing { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  @keyframes laserScan { 0%,100% { top: 8%; opacity: 0.9; } 50% { top: 86%; opacity: 1; } }
+  @keyframes pulseDot { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.45); opacity: 0.45; } }
+  @keyframes syncPacket { 0% { left: 10%; opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { left: 86%; opacity: 0; } }
+  @keyframes stageFlash {
+    0% { box-shadow: 0 0 0 0 rgba(250,204,21,0.85); }
+    50% { box-shadow: 0 0 42px 10px rgba(250,204,21,0.45); }
+    100% { box-shadow: 0 24px 60px rgba(0,0,0,0.45); }
+  }
+  @keyframes sceneEnter {
+    0% { opacity: 0; transform: translateY(10px) scale(0.985); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Sticky Navigation */
+  .nav {
+    position: sticky; top: 0; z-index: 60;
+    background: rgba(4, 10, 26, 0.92);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+    padding: 10px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .nav-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; flex-shrink: 0; }
+  .nav-brand img { width: 34px; height: 34px; border-radius: 8px; border: 1.5px solid var(--gold-500); object-fit: cover; }
+  .nav-brand-txt { font-size: 15.5px; font-weight: 800; color: var(--gold-300); white-space: nowrap; }
+  .nav-links { display: flex; align-items: center; gap: 6px; }
+  .nav-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .nav-menu-btn {
+    display: none; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2);
+    color: #fff; border-radius: 10px; padding: 6px 11px; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  .mobile-drawer {
+    display: none; position: fixed; top: 56px; left: 0; right: 0; z-index: 59;
+    background: rgba(7, 20, 52, 0.98); border-bottom: 1px solid rgba(212,175,55,0.35);
+    padding: 14px 20px; flex-direction: column; gap: 10px;
+  }
+  .mobile-drawer.open { display: flex; }
+
+  .lang-switch {
+    display: inline-flex; background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(212,175,55,0.45); border-radius: 999px; padding: 3px;
+  }
+  .lang-btn {
+    border: none; background: transparent; color: #cbd5e1;
+    padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+  }
+  .lang-btn.active { background: linear-gradient(135deg, var(--gold-400), var(--gold-500)); color: var(--royal-950); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 11px 20px; border-radius: 999px; font-weight: 800; font-size: 13.5px;
+    text-decoration: none; cursor: pointer; border: none; transition: all 0.2s ease; white-space: nowrap;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: translateY(0); }
+  .btn-sm { padding: 7px 13px; font-size: 12px; }
+  .btn-gold { background: linear-gradient(135deg, #fde68a, #d4af37); color: var(--royal-950); box-shadow: 0 10px 26px rgba(212,175,55,0.3); }
+  .btn-ghost { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+  .btn-royal { background: linear-gradient(135deg, var(--royal-700), var(--royal-900)); color: #fff; border: 1px solid rgba(212,175,55,0.4); }
+  .btn-emerald { background: linear-gradient(135deg, #10b981, #047857); color: #fff; }
+  .btn-outline-dark { background: #fff; color: var(--royal-900); border: 1.5px solid #cbd5e1; }
+
+  @media (max-width: 920px) {
+    .nav-links { display: none; }
+    .nav-menu-btn { display: inline-flex; }
+  }
+
+  /* 1. HERO */
+  .hero {
+    position: relative;
+    min-height: 82vh;
+    background: radial-gradient(circle at 50% 42%, rgba(212,175,55,0.12), transparent 58%),
+                linear-gradient(160deg, #040a1a 0%, #071434 55%, #0b1f4d 100%);
+    display: flex; align-items: center; justify-content: center;
+    padding: 58px 20px 66px; overflow: hidden;
+  }
+  .hero-center {
+    position: relative; z-index: 5; max-width: 640px; text-align: center;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .hero-crest-badge {
+    width: 78px; height: 78px; border-radius: 14px; overflow: hidden; margin-bottom: 16px;
+    border: 2px solid rgba(212,175,55,0.65);
+    box-shadow: 0 14px 36px rgba(212,175,55,0.3); animation: floatBob 5s ease-in-out infinite;
+  }
+  .hero-crest-badge img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .editorial-title {
+    font-family: "Playfair Display", Georgia, "Noto Sans Devanagari", serif;
+    font-style: italic; font-weight: 600;
+    font-size: clamp(48px, 7.5vw, 86px); line-height: 1.03; letter-spacing: -1px;
+    color: #fff; margin-bottom: 12px; text-shadow: 0 10px 30px rgba(0,0,0,0.45);
+  }
+  .editorial-hi {
+    display: block; font-style: normal; font-size: clamp(22px, 3vw, 32px);
+    color: var(--gold-300); letter-spacing: 1px; margin-bottom: 4px;
+  }
+  .editorial-sub { color: #cbd5e1; font-size: clamp(15px, 1.7vw, 18px); max-width: 520px; margin-bottom: 22px; }
+  .hero-trust-strip {
+    display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; margin-bottom: 24px;
+    font-size: 12.5px; color: var(--gold-200); font-weight: 600;
+  }
+  .hero-trust-pill {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(212,175,55,0.28);
+    padding: 5px 12px; border-radius: 999px;
+  }
+  .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+
+  /* Floating Artifacts */
+  .floater {
+    position: absolute; z-index: 4; cursor: pointer; user-select: none;
+    transition: transform 0.3s cubic-bezier(0.22,1,0.36,1), box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+  .floater:hover { animation-play-state: paused !important; transform: scale(1.07) rotate(0deg) translateY(-5px) !important; z-index: 10; }
+  .glass-card {
+    background: rgba(15, 29, 66, 0.86); backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.16); border-radius: 18px;
+    padding: 13px 16px; color: #fff; box-shadow: 0 20px 44px rgba(0,0,0,0.45);
+  }
+  .glass-card:hover { border-color: var(--gold-400); }
+  .fl-1 {
+    top: 8%; left: 10%; width: 118px; height: 118px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #fffdf8, #fde68a); color: var(--royal-950);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    padding: 10px; box-shadow: 0 18px 40px rgba(0,0,0,0.45); border: 2px solid var(--gold-500);
+    animation: floatBob 5.2s ease-in-out infinite;
+  }
+  .fl-2 { top: 34%; left: 3%; width: 215px; animation: floatTiltA 6s ease-in-out 0.3s infinite; }
+  .fl-3 { bottom: 9%; left: 5%; width: 230px; animation: floatTiltA 5.5s ease-in-out 0.8s infinite; }
+  .fl-4 { top: 10%; right: 5%; width: 215px; text-align: center; animation: floatTiltB 5.8s ease-in-out 0.2s infinite; }
+  .fl-5 {
+    top: 40%; right: 3.5%; width: 130px; height: 130px;
+    border-radius: 38% 62% 55% 45% / 46% 38% 62% 54%;
+    background: linear-gradient(135deg, #10b981, #065f46); border: 2px solid #a7f3d0; color: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    padding: 10px; box-shadow: 0 18px 40px rgba(0,0,0,0.45); animation: floatBob 4.8s ease-in-out 0.5s infinite;
+  }
+  .fl-6 {
+    bottom: 8%; right: 7%; width: 215px; border-radius: 22px;
+    background: linear-gradient(135deg, #0b1f4d, #153275); border: 2px solid var(--gold-500);
+    padding: 14px; color: #fff; box-shadow: 0 20px 44px rgba(0,0,0,0.5); animation: floatTiltB 6.2s ease-in-out 0.9s infinite;
+  }
+  .swatch-row { display: flex; gap: 8px; margin-bottom: 6px; }
+  .swatch-dot { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.3); }
+  .pill-grid { display: flex; flex-wrap: wrap; gap: 5px; }
+  .mini-pill { border: 1px solid rgba(255,255,255,0.22); border-radius: 999px; padding: 3px 9px; font-size: 11px; color: #e2e8f0; font-weight: 600; }
+  .mobile-float-tray { display: none; }
+  @media (max-width: 1100px) {
+    .hero { min-height: auto; padding: 48px 18px; flex-direction: column; gap: 24px; }
+    .floater { display: none; }
+    .mobile-float-tray { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 680px; z-index: 5; }
+    .m-chip {
+      background: rgba(15, 29, 66, 0.85); border: 1px solid rgba(250,204,21,0.45);
+      color: #fff; padding: 8px 13px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+  }
+
+  /* 2. UPGRADED 30-SECOND INTERACTIVE CINEMATIC THEATER */
+  .theater-band {
+    background: radial-gradient(circle at 50% 0%, rgba(212,175,55,0.14), transparent 55%), #050d22;
+    padding: 60px 20px;
+    border-top: 1px solid rgba(212,175,55,0.26);
+    border-bottom: 1px solid rgba(212,175,55,0.26);
+  }
+  .section { max-width: 1140px; margin: 0 auto; padding: 54px 20px; }
+  .section-tight { max-width: 1140px; margin: 0 auto; }
+  .sec-head { text-align: center; max-width: 740px; margin: 0 auto 28px; }
+  .sec-tag {
+    display: inline-block; font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;
+    color: var(--royal-700); background: #e0e7ff; padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
+  }
+  .sec-tag-gold {
+    display: inline-block; font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;
+    color: var(--gold-300); background: rgba(212,175,55,0.16); border: 1px solid rgba(212,175,55,0.45);
+    padding: 4px 13px; border-radius: 999px; margin-bottom: 10px;
+  }
+  .sec-title { font-size: clamp(24px, 3.2vw, 34px); font-weight: 900; color: var(--royal-900); margin-bottom: 8px; }
+  .sec-title-light { font-size: clamp(24px, 3.4vw, 36px); font-weight: 900; color: #fff; margin-bottom: 8px; }
+  .sec-sub { color: var(--muted); font-size: 15px; }
+  .sec-sub-light { color: #cbd5e1; font-size: 15px; }
+
+  .theater-shell {
+    background: linear-gradient(155deg, #030917 0%, #0b1f4d 58%, #071434 100%);
+    border: 2px solid var(--gold-500);
+    border-radius: 26px;
+    padding: 20px;
+    box-shadow: 0 28px 70px rgba(0,0,0,0.45), 0 0 50px rgba(212,175,55,0.1);
+  }
+  /* Personalization + Score top bar inside theater */
+  .theater-topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding-bottom: 14px; margin-bottom: 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+  }
+  .shop-personalize {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .shop-personalize label { font-size: 12px; font-weight: 700; color: var(--gold-300); }
+  .shop-personalize input {
+    background: rgba(4, 10, 26, 0.8); border: 1px solid rgba(250,204,21,0.45);
+    color: #fff; border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 700;
+    width: 210px; outline: none;
+  }
+  .shop-personalize input:focus { border-color: var(--gold-400); box-shadow: 0 0 0 3px rgba(250,204,21,0.18); }
+  .theater-metrics { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .metric-pill {
+    background: rgba(16,185,129,0.16); border: 1px solid rgba(16,185,129,0.45);
+    color: #a7f3d0; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 800;
+  }
+  .sound-btn {
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.22);
+    color: #fff; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .sound-btn.on { background: rgba(250,204,21,0.2); border-color: var(--gold-400); color: var(--gold-300); }
+
+  /* Stories-style 6-segment progress bar */
+  .story-bars { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 16px; }
+  .story-seg {
+    height: 6px; background: rgba(255,255,255,0.16); border-radius: 999px; overflow: hidden; cursor: pointer;
+    position: relative;
+  }
+  .story-seg-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #fde047, #d4af37); transition: width 0.15s linear; }
+
+  /* Split-Screen Live Stage */
+  .theater-stage {
+    display: grid; grid-template-columns: 1.05fr 1fr; gap: 22px; align-items: center;
+    background: radial-gradient(circle at 75% 40%, rgba(212,175,55,0.14), rgba(4,10,26,0.92) 70%);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 20px; padding: 24px; min-height: 360px;
+  }
+  @media (max-width: 860px) { .theater-stage { grid-template-columns: 1fr; padding: 18px; min-height: auto; } }
+  .scene-anim { animation: sceneEnter 0.35s cubic-bezier(0.22,1,0.36,1); }
+  .tr-scene-badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px;
+    background: rgba(250,204,21,0.15); border: 1px solid rgba(250,204,21,0.5);
+    color: var(--gold-300); font-size: 11.5px; font-weight: 800; margin-bottom: 10px;
+  }
+  .tr-scene-title { font-size: clamp(21px, 2.7vw, 29px); font-weight: 900; line-height: 1.2; margin-bottom: 10px; }
+  .tr-scene-desc { font-size: 14.5px; color: #cbd5e1; margin-bottom: 14px; }
+  .tr-vs-box {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; font-size: 12px;
+  }
+  .tr-vs-old {
+    background: rgba(225,29,72,0.12); border: 1px solid rgba(225,29,72,0.35);
+    border-radius: 12px; padding: 9px 11px; color: #fecdd3;
+  }
+  .tr-vs-new {
+    background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.42);
+    border-radius: 12px; padding: 9px 11px; color: #a7f3d0;
+  }
+  .tr-action-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+  /* Visual Mockup Frame inside Theater Right Column */
+  .sim-frame {
+    background: linear-gradient(160deg, #0b1633, #071024);
+    border: 1.5px solid rgba(212,175,55,0.38);
+    border-radius: 20px; padding: 18px; position: relative; overflow: hidden;
+    box-shadow: inset 0 0 30px rgba(212,175,55,0.08), 0 18px 40px rgba(0,0,0,0.45);
+    min-height: 290px; display: flex; flex-direction: column; justify-content: center;
+  }
+  .sim-header {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; color: #94a3b8; font-weight: 700; margin-bottom: 12px;
+    padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .live-dot {
+    display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #10b981;
+    margin-right: 5px; animation: pulseDot 1.5s infinite;
+  }
+
+  /* Scene 2 Laser Bill */
+  .bill-scan-box {
+    position: relative; background: #fff; color: #0f172a; border-radius: 12px; padding: 12px;
+    font-family: monospace; font-size: 12px; overflow: hidden;
+  }
+  .laser-line {
+    position: absolute; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, transparent, #facc15, #ef4444, #facc15, transparent);
+    box-shadow: 0 0 14px #facc15; animation: laserScan 2.2s ease-in-out infinite;
+  }
+
+  /* Scene 3 3D Folding U-Loop Tag */
+  .fold-wrap { perspective: 800px; display: flex; flex-direction: column; align-items: center; }
+  .fold-card {
+    width: 210px; background: #fff; color: #0f172a; border-radius: 10px;
+    border: 2px dashed #334155; padding: 10px; text-align: center;
+    transition: transform 0.65s cubic-bezier(0.22,1,0.36,1); transform-style: preserve-3d;
+  }
+  .fold-card.folded { transform: rotateX(22deg) scaleY(0.86); box-shadow: 0 18px 30px rgba(0,0,0,0.5); }
+  .fold-flap {
+    transition: transform 0.65s cubic-bezier(0.22,1,0.36,1), opacity 0.4s;
+    transform-origin: top center;
+  }
+  .fold-card.folded .fold-flap { transform: rotateX(-165deg); opacity: 0.35; }
+  .cloth-ribbon {
+    background: linear-gradient(90deg, #991b1b, #dc2626, #b91c1c);
+    color: #fde68a; font-size: 10px; font-weight: 800; padding: 5px 8px; border-radius: 6px;
+    margin: 7px 0; letter-spacing: 0.4px;
+  }
+
+  /* Scene 6 Sync Track */
+  .sync-track {
+    position: relative; display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 10px; background: rgba(255,255,255,0.05); border-radius: 14px; margin-bottom: 12px;
+  }
+  .sync-node {
+    background: #0f1d42; border: 1.5px solid var(--gold-500); border-radius: 12px;
+    padding: 10px 12px; text-align: center; font-size: 11.5px; font-weight: 800; z-index: 2; width: 105px;
+  }
+  .sync-wire {
+    position: absolute; left: 105px; right: 105px; top: 50%; height: 2px;
+    background: rgba(212,175,55,0.35); z-index: 1;
+  }
+  .sync-dot {
+    position: absolute; top: 50%; transform: translateY(-50%); width: 12px; height: 12px;
+    border-radius: 50%; background: #fde047; box-shadow: 0 0 14px #fde047; z-index: 3;
+    animation: syncPacket 1.8s linear infinite;
+  }
+
+
+  /* 60fps Cinema Canvas Viewport */
+  .cinema-viewport {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 490px;
+    min-height: 280px;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1.5px solid rgba(212,175,55,0.45);
+    background: #030816;
+    box-shadow: inset 0 0 40px rgba(212,175,55,0.12), 0 20px 50px rgba(0,0,0,0.55);
+  }
+  .cinema-viewport canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: pointer;
+  }
+  .cinema-hud-top {
+    position: absolute; top: 12px; left: 14px; right: 14px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    pointer-events: none; z-index: 4;
+  }
+  .cinema-live-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(4,10,26,0.78); backdrop-filter: blur(8px);
+    border: 1px solid rgba(250,204,21,0.45); color: var(--gold-300);
+    padding: 4px 11px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.4px;
+  }
+  .cinema-live-badge .rec-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: #ef4444;
+    animation: pulseDot 1.2s infinite;
+  }
+  
+  .vo-unlock-btn {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    z-index: 6; display: none; align-items: center; gap: 8px;
+    background: linear-gradient(135deg, #fde68a, #d4af37); color: #040a1a;
+    border: 2px solid #fff; border-radius: 999px;
+    padding: 11px 20px; font-size: 13.5px; font-weight: 900; cursor: pointer;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.6), 0 0 28px rgba(250,204,21,0.55);
+    animation: floatBob 2.4s ease-in-out infinite;
+  }
+  .vo-unlock-btn.show { display: inline-flex; }
+
+  .cinema-hud-bottom {
+    position: absolute; bottom: 12px; left: 14px; right: 14px;
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; flex-wrap: wrap;
+    z-index: 4; pointer-events: none;
+  }
+  .cinema-caption {
+    background: rgba(4,10,26,0.84); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.16); border-left: 3px solid var(--gold-400);
+    color: #f8fafc; padding: 8px 14px; border-radius: 10px;
+    font-size: 13px; font-weight: 600; max-width: 680px; line-height: 1.4;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+  }
+  .cinema-cta-float {
+    pointer-events: auto;
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  @media (max-width: 680px) {
+    .cinema-viewport { aspect-ratio: 4 / 3; min-height: 300px; }
+    .cinema-caption { font-size: 11.5px; padding: 6px 10px; }
+  }
+
+  /* Theater Controls */
+  .theater-controls {
+    margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .tr-chapters { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; margin-top: 12px; }
+  .tr-chap {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.14);
+    color: #cbd5e1; padding: 8px 10px; border-radius: 10px; font-size: 11.5px; font-weight: 700;
+    cursor: pointer; text-align: left; display: flex; justify-content: space-between; align-items: center; transition: all 0.2s;
+  }
+  .tr-chap:hover { border-color: rgba(250,204,21,0.5); color: #fff; }
+  .tr-chap.active { background: rgba(212,175,55,0.22); border-color: var(--gold-400); color: #fff; }
+  .tr-chap .done-check { color: #34d399; font-weight: 900; }
+
+  /* 3. 5-STEP JOURNEY */
+  .dark-band {
+    background: #040a1a; padding: 60px 20px;
+    border-bottom: 1px solid rgba(212,175,55,0.2);
+  }
+  .steps-5 {
+    max-width: 1200px; margin: 0 auto 28px;
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px;
+  }
+  @media (max-width: 1050px) { .steps-5 { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); } }
+  .step-card {
+    background: linear-gradient(180deg, rgba(16, 30, 68, 0.72), rgba(7, 15, 38, 0.94));
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 18px 15px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    cursor: pointer; transition: transform 0.22s, border-color 0.22s, box-shadow 0.22s; min-height: 295px;
+  }
+  .step-card:hover { transform: translateY(-5px); border-color: var(--gold-400); box-shadow: 0 18px 40px rgba(212,175,55,0.18); }
+  .step-num { font-size: 18px; font-weight: 800; color: var(--gold-300); margin-bottom: 10px; }
+  .step-card h3 { font-size: 17px; font-weight: 800; color: #fff; line-height: 1.25; margin-bottom: 8px; }
+  .step-card p { font-size: 12.5px; color: #94a3b8; line-height: 1.45; margin-bottom: 14px; }
+  .step-thumb {
+    background: rgba(4, 10, 26, 0.85); border: 1px solid rgba(212,175,55,0.28);
+    border-radius: 12px; padding: 10px; text-align: center; font-size: 11.5px; color: #e2e8f0;
+  }
+
+
+  /* 3B. STAFF MODE VS OWNER COCKPIT DUAL-PHONE SHOWCASE */
+  .roles-band {
+    background: linear-gradient(180deg, #061029 0%, #040a1a 100%);
+    padding: 64px 20px;
+    border-bottom: 1px solid rgba(212,175,55,0.22);
+  }
+  .roles-grid {
+    max-width: 1120px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: stretch;
+  }
+  @media (max-width: 860px) { .roles-grid { grid-template-columns: 1fr; } }
+  .role-phone {
+    background: linear-gradient(165deg, #0c1b42, #050d22);
+    border: 2px solid rgba(255,255,255,0.16); border-radius: 26px; padding: 22px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    box-shadow: 0 22px 54px rgba(0,0,0,0.45);
+  }
+  .role-phone.owner { border-color: rgba(212,175,55,0.65); }
+  .role-phone.staff { border-color: rgba(56,189,248,0.5); }
+  .role-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.12);
+  }
+  .role-pill {
+    font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; letter-spacing: 0.4px;
+  }
+  .role-pill.staff { background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.45); }
+  .role-pill.owner { background: rgba(250,204,21,0.18); color: var(--gold-300); border: 1px solid rgba(250,204,21,0.5); }
+  .staff-4tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .s-tile {
+    background: rgba(255,255,255,0.06); border: 1.5px solid rgba(255,255,255,0.14);
+    border-radius: 14px; padding: 12px 10px; text-align: center; cursor: pointer;
+    color: #e2e8f0; font-size: 12.5px; font-weight: 800; transition: all 0.2s;
+  }
+  .s-tile:hover { border-color: #7dd3fc; transform: translateY(-2px); }
+  .s-tile.active { background: rgba(56,189,248,0.18); border-color: #38bdf8; color: #fff; }
+  .s-tile-ico { font-size: 22px; display: block; margin-bottom: 4px; }
+  .phone-screen-box {
+    background: rgba(4,10,26,0.85); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 16px; padding: 14px; min-height: 175px; margin-bottom: 14px;
+    position: relative; overflow: hidden;
+  }
+  .cam-viewfinder {
+    border: 2px dashed #38bdf8; border-radius: 12px; padding: 12px;
+    background: radial-gradient(circle at 50% 45%, rgba(56,189,248,0.12), rgba(4,10,26,0.95));
+    text-align: center; position: relative;
+  }
+  .cam-flash {
+    position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .cam-flash.boom { opacity: 0.85; }
+  .blackout-bar {
+    background: rgba(225,29,72,0.14); border: 1px solid rgba(225,29,72,0.38);
+    border-radius: 12px; padding: 10px 12px; font-size: 11.5px; color: #fecdd3; font-weight: 700;
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+  }
+  .owner-kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .owner-kpi {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(212,175,55,0.28);
+    border-radius: 12px; padding: 9px; text-align: center;
+  }
+  .owner-kpi-lbl { font-size: 10px; color: #94a3b8; font-weight: 700; }
+  .owner-kpi-val { font-size: 14.5px; font-weight: 900; color: var(--gold-300); margin-top: 2px; }
+  .audit-card {
+    background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.4);
+    border-radius: 12px; padding: 11px 12px; font-size: 12px; color: #d1fae5; margin-bottom: 12px;
+  }
+
+  /* 4. LIGHT SECTIONS (Playground + ROI + Pricing) */
+  .light-band { background: var(--ivory); color: var(--ink); }
+
+  .explorer {
+    background: linear-gradient(160deg, var(--royal-950), var(--royal-800));
+    border-radius: 24px; border: 2px solid rgba(212,175,55,0.45);
+    padding: 24px; color: #fff; box-shadow: 0 24px 60px rgba(7,20,52,0.2);
+  }
+  .explorer.flash { animation: stageFlash 1.1s ease-out; }
+  .exp-tabs { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; }
+  .exp-tab {
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.18);
+    color: #e2e8f0; padding: 8px 13px; border-radius: 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .exp-tab.active { background: linear-gradient(135deg, #fde047, #d4af37); color: var(--royal-950); border-color: #fde047; }
+  .exp-stage {
+    display: grid; grid-template-columns: 1fr 1.05fr; gap: 24px; align-items: center;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 18px; padding: 22px; min-height: 320px;
+  }
+  @media (max-width: 820px) { .exp-stage { grid-template-columns: 1fr; } }
+  .exp-info h3 { font-size: 21px; font-weight: 900; color: var(--gold-300); margin-bottom: 8px; }
+  .exp-info p { color: #cbd5e1; font-size: 14px; margin-bottom: 14px; }
+  .exp-bullets { list-style: none; display: grid; gap: 7px; margin-bottom: 16px; font-size: 13px; color: #f1f5f9; }
+  .exp-bullets li::before { content: "✦ "; color: var(--gold-400); font-weight: 900; }
+  .stage-card { background: #fff; color: var(--ink); border-radius: 16px; padding: 18px; box-shadow: 0 14px 36px rgba(0,0,0,0.28); }
+  .ctrl-row { margin-bottom: 12px; }
+  .ctrl-row label { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 800; color: var(--royal-800); margin-bottom: 4px; }
+  .ctrl-row input[type=range] { width: 100%; accent-color: var(--royal-700); }
+  .u-tag { max-width: 240px; margin: 10px auto 0; border: 2px dashed #334155; border-radius: 12px; padding: 11px; text-align: center; background: #fff; }
+  .staple-band {
+    background: repeating-linear-gradient(45deg, #f8fafc, #f8fafc 6px, #e2e8f0 6px, #e2e8f0 12px);
+    border: 1px dashed #94a3b8; border-radius: 6px; padding: 4px; font-size: 10px; font-weight: 800; color: #475569; margin-bottom: 8px;
+  }
+  .upi-ring {
+    width: 66px; height: 66px; border-radius: 50%; margin: 8px auto;
+    border: 5px solid #e2e8f0; border-top-color: var(--royal-700);
+    display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; color: var(--royal-800);
+  }
+  .upi-ring.spinning { animation: spinRing 0.9s linear infinite; }
+  .wa-bill-anim {
+    background: linear-gradient(135deg, #071434, #0b1f4d);
+    color: #fff; border: 2px solid var(--gold-500); border-radius: 14px; padding: 15px; position: relative; overflow: hidden;
+  }
+  .wa-bill-anim::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(110deg, transparent 30%, rgba(253,224,71,0.2) 50%, transparent 70%);
+    background-size: 200% 100%; animation: shimmerSweep 2.4s infinite; pointer-events: none;
+  }
+
+  /* ROI Calculator */
+  .roi-grid {
+    display: grid; grid-template-columns: 1fr 1.1fr; gap: 22px; align-items: stretch;
+    background: #fff; border: 1.5px solid #e2e8f0; border-radius: 24px; padding: 26px;
+    box-shadow: 0 16px 40px rgba(7,20,52,0.08);
+  }
+  @media (max-width: 820px) { .roi-grid { grid-template-columns: 1fr; } }
+  .roi-result-panel {
+    background: linear-gradient(155deg, #040a1a, #0b1f4d); color: #fff;
+    border: 2px solid var(--gold-500); border-radius: 18px; padding: 22px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .roi-big { font-size: clamp(32px, 4vw, 44px); font-weight: 900; color: var(--gold-300); line-height: 1.1; margin: 6px 0; }
+  .roi-breakdown { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
+  .roi-tile { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 11px; }
+  .roi-tile-lbl { font-size: 11px; color: #cbd5e1; }
+  .roi-tile-val { font-size: 16px; font-weight: 900; color: #fff; margin-top: 2px; }
+
+  /* Pricing & Downloads */
+  .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; max-width: 880px; margin: 0 auto; }
+  .p-card { background: #fff; border: 1.5px solid var(--border); border-radius: 20px; padding: 26px; position: relative; }
+  .p-card.featured { border: 2px solid var(--gold-500); box-shadow: 0 16px 38px rgba(11,31,77,0.12); }
+  .p-badge {
+    position: absolute; top: -13px; right: 18px;
+    background: linear-gradient(135deg, #fde047, #d4af37); color: var(--royal-950);
+    font-size: 11.5px; font-weight: 900; padding: 4px 12px; border-radius: 999px;
+  }
+  .p-price { font-size: 34px; font-weight: 900; color: var(--royal-900); margin: 10px 0 4px; }
+  .p-list { list-style: none; margin: 16px 0 22px; display: grid; gap: 8px; font-size: 13.5px; color: #334155; }
+  .dl-box {
+    max-width: 880px; margin: 34px auto 0;
+    background: linear-gradient(145deg, var(--royal-950), var(--royal-800));
+    color: #fff; border-radius: 22px; padding: 26px; border: 1.5px solid rgba(212,175,55,0.45);
+    text-align: center;
+  }
+
+  /* Onboarding */
+  .onboard-stage {
+    background: radial-gradient(circle at 50% 50%, rgba(212,175,55,0.2), rgba(5,13,34,0.96) 55%), #040a1a;
+    padding: 68px 20px; display: flex; justify-content: center; align-items: center;
+  }
+  .ambient-card {
+    width: 100%; max-width: 480px;
+    background: rgba(17, 27, 54, 0.9); backdrop-filter: blur(18px);
+    border: 1px solid rgba(253, 224, 71, 0.35); border-radius: 26px; padding: 34px 26px; text-align: center;
+    box-shadow: 0 0 80px rgba(212,175,55,0.15), 0 24px 60px rgba(0,0,0,0.55);
+  }
+  .ambient-card h2 {
+    font-family: "Playfair Display", Georgia, serif; font-style: italic; font-weight: 600;
+    font-size: 30px; color: #fff; margin-bottom: 8px;
+  }
+  .ambient-card p { font-size: 13.5px; color: #cbd5e1; margin-bottom: 20px; }
+  .ambient-input {
+    width: 100%; background: rgba(4, 10, 26, 0.78);
+    border: 1px solid rgba(255,255,255,0.22); border-radius: 12px;
+    padding: 12px 15px; color: #fff; font-size: 14.5px; margin-bottom: 11px; outline: none;
+  }
+  .ambient-input:focus { border-color: var(--gold-400); }
+  .ambient-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+
+  /* Modal & Toast */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; z-index: 100;
+    background: rgba(4, 10, 26, 0.78); backdrop-filter: blur(8px);
+    padding: 18px; align-items: center; justify-content: center;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: #0b1633; border: 1.5px solid var(--gold-500); border-radius: 22px;
+    max-width: 520px; width: 100%; padding: 24px; color: #fff; box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+  }
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(90px);
+    background: #065f46; border: 1px solid #34d399; color: #fff;
+    padding: 11px 18px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.45); z-index: 120; opacity: 0;
+    transition: all 0.3s cubic-bezier(0.22,1,0.36,1); pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  footer {
+    text-align: center; padding: 26px 16px; background: var(--royal-950); color: #94a3b8;
+    font-size: 12.5px; border-top: 1px solid rgba(212,175,55,0.28);
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="#top" class="nav-brand">
+    <img src="chitkriti_logo.png" alt="ChitKriti Crest" />
+    <span class="nav-brand-txt">चित्कृति · ChitKriti</span>
+  </a>
+
+  <div class="nav-links">
+    <a href="#trailer" class="btn btn-ghost btn-sm" id="navTrailerLink" data-i18n="navTrailer">▶ 30s Interactive Trailer</a>
+    <a href="#journey" class="btn btn-ghost btn-sm" data-i18n="navSteps">5 Steps</a>
+    <a href="#roles" class="btn btn-ghost btn-sm" data-i18n="navRoles">Staff vs Owner</a>
+    <a href="#explorer" class="btn btn-ghost btn-sm" data-i18n="navDemo">Playground</a>
+    <a href="#roi" class="btn btn-ghost btn-sm" data-i18n="navRoi">Savings Calc</a>
+    <a href="#pricing" class="btn btn-ghost btn-sm" data-i18n="navPricing">Pricing</a>
+  </div>
+
+  <div class="nav-right">
+    <div class="lang-switch" role="group" aria-label="Language Switcher">
+      <button class="lang-btn active" id="btnEn" type="button">EN</button>
+      <button class="lang-btn" id="btnHi" type="button">हिन्दी</button>
+    </div>
+    <button class="btn btn-gold btn-sm" id="btnOpenPortal" type="button" data-i18n="navLogin">Shop Login →</button>
+    <button class="nav-menu-btn" id="btnMobileMenu" type="button" aria-label="Menu">☰</button>
+  </div>
+</nav>
+
+<div class="mobile-drawer" id="mobileDrawer">
+  <a href="#trailer" class="btn btn-ghost btn-sm" data-close-drawer data-i18n="navTrailer">▶ 30s Interactive Trailer</a>
+  <a href="#journey" class="btn btn-ghost btn-sm" data-close-drawer data-i18n="navSteps">5 Steps</a>
+  <a href="#roles" class="btn btn-ghost btn-sm" data-close-drawer data-i18n="navRoles">Staff vs Owner</a>
+  <a href="#explorer" class="btn btn-ghost btn-sm" data-close-drawer data-i18n="navDemo">Playground</a>
+  <a href="#roi" class="btn btn-ghost btn-sm" data-close-drawer data-i18n="navRoi">Savings Calc</a>
+  <a href="#pricing" class="btn btn-ghost btn-sm" data-close-drawer data-i18n="navPricing">Pricing</a>
+</div>
+
+<!-- 1. HERO -->
+<section class="hero" id="top">
+  <div class="floater fl-1" data-fly="1">
+    <div style="font-size:20px;">🏷️</div>
+    <div style="font-size:11.5px;font-weight:900;line-height:1.15;" data-i18n="fl1t">U-Loop Tags</div>
+    <div style="font-size:10px;font-weight:700;color:#78350f;">₹0.10 / tag</div>
+  </div>
+  <div class="floater fl-2 glass-card" data-fly="0">
+    <div class="swatch-row">
+      <div class="swatch-dot" style="background:#0b1f4d;"></div>
+      <div class="swatch-dot" style="background:#d4af37;"></div>
+      <div class="swatch-dot" style="background:#059669;"></div>
+    </div>
+    <div style="font-family:monospace;font-size:13px;font-weight:800;color:var(--gold-300);">S-K7-2K901 · ₹1,499</div>
+    <div style="font-size:11px;color:#cbd5e1;" data-i18n="fl2t">Secret Owner Part Code</div>
+  </div>
+  <div class="floater fl-3 glass-card" data-fly="2">
+    <div class="pill-grid">
+      <span class="mini-pill" data-i18n="fl3a">₹0 Hardware</span>
+      <span class="mini-pill" data-i18n="fl3b">Offline-First</span>
+      <span class="mini-pill" data-i18n="fl3c">1-Tap Scan</span>
+      <span class="mini-pill" data-i18n="fl3d">Loyalty Credits</span>
+    </div>
+  </div>
+  <div class="floater fl-4 glass-card" data-fly="5">
+    <div style="font-family:Georgia,serif;font-size:28px;color:var(--gold-300);line-height:1;">Aa · क</div>
+    <div style="font-size:12px;font-weight:700;margin-top:4px;" data-i18n="fl4t">44AD Tax &amp; Live Sync</div>
+    <div style="font-size:10.5px;color:#94a3b8;" data-i18n="fl4s">6% Digital · 8% Cash</div>
+  </div>
+  <div class="floater fl-5" data-fly="3">
+    <div style="font-size:20px;">⚡</div>
+    <div style="font-size:12px;font-weight:900;line-height:1.15;" data-i18n="fl5t">15s Auto-UPI</div>
+    <div style="font-size:10px;color:#d1fae5;" data-i18n="fl5s">Never Blocks Queue</div>
+  </div>
+  <div class="floater fl-6" data-fly="4">
+    <div style="font-size:10px;color:var(--gold-300);font-weight:800;letter-spacing:0.5px;">✨ 1080p WHATSAPP BILL</div>
+    <div style="font-size:14.5px;font-weight:900;margin:4px 0;" data-i18n="fl6t">Animated GIF + Print</div>
+    <div style="font-size:11px;color:#cbd5e1;" data-i18n="fl6s">Owner Name &amp; UPI Hidden</div>
+  </div>
+
+  <div class="hero-center">
+    <div class="hero-crest-badge"><img src="chitkriti_logo.png" alt="चित्कृति · ChitKriti Crest" /></div>
+    <h1 class="editorial-title">
+      <span class="editorial-hi">चित्कृति</span>
+      ChitKriti
+    </h1>
+    <p class="editorial-sub" data-i18n="heroSub">Run your entire saree &amp; garment showroom from one phone—from secret cost tags to sparkling WhatsApp bills.</p>
+    <div class="hero-trust-strip">
+      <span class="hero-trust-pill" data-i18n="trust1">✓ ₹0 Hardware Required</span>
+      <span class="hero-trust-pill" data-i18n="trust2">✓ Separate Staff &amp; Owner Modes</span>
+      <span class="hero-trust-pill" data-i18n="trust4">✓ Mobile Camera Bill &amp; Tag Scan</span>
+      <span class="hero-trust-pill" data-i18n="trust3">✓ Works Offline + Live Sync</span>
+    </div>
+    <div class="hero-actions">
+      <a href="#trailer" class="btn btn-gold" id="heroTrailerBtn" data-i18n="ctaTrailer">▶ Experience Interactive 30s Trailer</a>
+      <a href="#onboarding" class="btn btn-ghost" data-i18n="ctaStart">Start 14-Day Free Trial →</a>
+    </div>
+  </div>
+
+  <div class="mobile-float-tray">
+    <button class="m-chip" type="button" data-fly="0" data-i18n="orb0">🔐 Secret Part Codes</button>
+    <button class="m-chip" type="button" data-fly="1" data-i18n="orb1">🏷️ U-Loop Tags</button>
+    <button class="m-chip" type="button" data-fly="2" data-i18n="orb2">📷 1-Tap Scan</button>
+    <button class="m-chip" type="button" data-fly="3" data-i18n="orb3">⚡ 15s Auto-UPI</button>
+    <button class="m-chip" type="button" data-fly="4" data-i18n="orb4">🎉 Animated Bills</button>
+    <button class="m-chip" type="button" data-fly="5" data-i18n="orb5">📊 44AD Tax &amp; Sync</button>
+  </div>
+</section>
+
+<!-- 2. UPGRADED INTERACTIVE 30-SECOND CINEMATIC THEATER -->
+<section class="theater-band" id="trailer">
+  <div class="section-tight">
+    <div class="sec-head">
+      <span class="sec-tag-gold" data-i18n="trTag">Interactive 30-Second Showroom Simulator</span>
+      <h2 class="sec-title-light" data-i18n="trHeadTitle">See Your Own Shop Inside ChitKriti — In 30 Seconds</h2>
+      <p class="sec-sub-light" data-i18n="trHeadSub">Type your shop name below and interact with every 5-second scene—flip secret codes, fold a 3D U-loop tag, test 15s UPI, and fire a branded bill.</p>
+    </div>
+
+    <div class="theater-shell">
+      <div class="theater-topbar">
+        <div class="shop-personalize">
+          <label for="trailerShopInput" data-i18n="trShopLbl">Your Shop Name:</label>
+          <input id="trailerShopInput" type="text" value="Mayuri Silk House" maxlength="32" placeholder="Mayuri Silk House" />
+        </div>
+        <div class="theater-metrics">
+          <span class="metric-pill" id="trScorePill">✨ 0 / 6 Scenes Watched</span>
+          <button class="sound-btn on" id="btnSoundToggle" type="button">🔊 Hindi Voice On</button>
+        </div>
+      </div>
+
+      <!-- 6-Segment Story Progress Bar -->
+      <div class="story-bars" id="storyBars"></div>
+
+      <!-- 60fps Auto-Playing Animated Video Cinema -->
+      <div class="cinema-viewport" id="cinemaViewport">
+        <canvas id="trailerCanvas" aria-label="ChitKriti animated product film with Hindi female voiceover"></canvas>
+        <audio id="trailerVoAudio" preload="auto" src="chitkriti_vo_hi.mp3"></audio>
+        <button type="button" id="btnUnlockVo" class="vo-unlock-btn">🔊 हिन्दी वॉइसओवर सुनें · Tap for Hindi Voiceover</button>
+        <div class="cinema-hud-top">
+          <div class="cinema-live-badge"><span class="rec-dot"></span><span id="hudSceneBadge">ACT 1 · ₹0 HARDWARE</span></div>
+          <div class="cinema-live-badge" style="border-color:rgba(16,185,129,0.5);color:#a7f3d0;" id="hudShopTag">Mayuri Silk House · App + Web</div>
+        </div>
+        <div class="cinema-hud-bottom">
+          <div class="cinema-caption" id="cinemaCaption">Loading animated showroom film...</div>
+          <div class="cinema-cta-float">
+            <button type="button" class="btn btn-gold btn-sm" id="btnCinemaTryLive">⚡ Try This Feature Live</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Playback Controls -->
+      <div class="theater-controls">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button class="btn btn-gold btn-sm" id="trPlayBtn" type="button">▶ Play 30s</button>
+          <button class="btn btn-ghost btn-sm" id="trPrevBtn" type="button">← Prev</button>
+          <button class="btn btn-ghost btn-sm" id="trNextBtn" type="button">Next →</button>
+          <button class="btn btn-ghost btn-sm" id="trRestartBtn" type="button" data-i18n="trRestart">↺ Restart</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span id="trTimer" style="font-family:monospace;font-size:13px;font-weight:800;color:var(--gold-300);">00:00 / 00:45</span>
+          <a href="#onboarding" class="btn btn-emerald btn-sm" data-i18n="trClaimCta">Claim Free Trial →</a>
+        </div>
+      </div>
+
+      <!-- 6 Interactive Chapter Pills -->
+      <div class="tr-chapters" id="trChapters"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. 5-STEP SHOWROOM JOURNEY -->
+<section class="dark-band" id="journey">
+  <div class="sec-head">
+    <span class="sec-tag-gold" data-i18n="wTag">Complete Daily Workflow</span>
+    <h2 class="sec-title-light" data-i18n="wTitle">Welcome to ChitKriti</h2>
+    <p class="sec-sub-light" data-i18n="wSub">Five effortless steps from wholesaler parcel to CA-ready books—tap any card to test it live below.</p>
+  </div>
+
+  <div class="steps-5">
+    <div class="step-card" data-fly="0">
+      <div>
+        <div class="step-num">01</div>
+        <h3 data-i18n="s1t">Snap Bill &amp; Hide Cost</h3>
+        <p data-i18n="s1d">Snap your wholesaler bill once. Raw photos auto-delete while ChitKriti builds owner-secret Part Codes &amp; 49/95/99 charm MRPs.</p>
+      </div>
+      <div class="step-thumb">
+        <div style="font-family:monospace;color:var(--gold-300);font-weight:800;">S-K7-2K901</div>
+        <div style="font-size:15px;font-weight:900;margin-top:2px;">₹1,499</div>
+      </div>
+    </div>
+
+    <div class="step-card" data-fly="1">
+      <div>
+        <div class="step-num">02</div>
+        <h3 data-i18n="s2t">Print U-Loop MRP Tags</h3>
+        <p data-i18n="s2d">Print 15 hairline B&amp;W tags per A4 sheet (₹0.10/tag) or ₹0-ink thermal rolls with 12 mm overlapping staple bands.</p>
+      </div>
+      <div class="step-thumb">
+        <div style="font-size:10px;color:#94a3b8;border-bottom:1px dashed #334155;padding-bottom:4px;">12 mm Staple Overlap</div>
+        <div style="margin-top:5px;font-weight:800;color:#fde68a;">QR + 180° Flipped MRP</div>
+      </div>
+    </div>
+
+    <div class="step-card" data-fly="2">
+      <div>
+        <div class="step-num">03</div>
+        <h3 data-i18n="s3t">1-Tap Scan &amp; Loyalty</h3>
+        <p data-i18n="s3d">Scan QR or handwritten tags at the counter. Staff stay locked at 0% discount unless owner-approved, with live credit redemption.</p>
+      </div>
+      <div class="step-thumb">
+        <div style="color:#a7f3d0;font-weight:800;">📷 QR · -₹150 Loyalty</div>
+        <div style="font-size:10px;color:#94a3b8;margin-top:2px;">0% Staff Discount Cap</div>
+      </div>
+    </div>
+
+    <div class="step-card" data-fly="3">
+      <div>
+        <div class="step-num">04</div>
+        <h3 data-i18n="s4t">15s UPI &amp; GIF Bills</h3>
+        <p data-i18n="s4d">Auto-captures UTR in 15s (non-blocking if &gt;20s). Send 1080p animated WhatsApp GIF bills or B&amp;W thermal prints—owner UPI hidden.</p>
+      </div>
+      <div class="step-thumb">
+        <div style="color:var(--gold-300);font-weight:800;">⚡ UTR Verified · GIF Sent</div>
+        <div style="font-size:10px;color:#94a3b8;margin-top:2px;">Strict Owner Privacy</div>
+      </div>
+    </div>
+
+    <div class="step-card" data-fly="5">
+      <div>
+        <div class="step-num">05</div>
+        <h3 data-i18n="s5t">Live Sync &amp; CA Backup</h3>
+        <p data-i18n="s5d">Phone &amp; browser sync in real time. Track Section 44AD (6%/8%) &amp; GST estimates and download a full CA CSV/JSON pack anytime.</p>
+      </div>
+      <div class="step-thumb">
+        <div style="color:#93c5fd;font-weight:800;">🔄 Phone ↔ Web Sync</div>
+        <div style="font-size:10px;color:#94a3b8;margin-top:2px;">44AD + 1-Click Export</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- 3B. SEPARATE STAFF MODE VS OWNER COCKPIT + MOBILE CAMERA CAPTURE -->
+<section class="roles-band" id="roles">
+  <div class="sec-head">
+    <span class="sec-tag-gold" data-i18n="rolesTag">Separate Staff Mode · Mobile Camera Capture</span>
+    <h2 class="sec-title-light" data-i18n="rolesTitle">Staff Phone vs. Owner Cockpit — Built for Total Control</h2>
+    <p class="sec-sub-light" data-i18n="rolesSub">Staff get a simple 4-tile mobile counter with camera capture for paper bills &amp; saree tags—while costs, margins, and bank balances stay strictly locked to the Owner.</p>
+  </div>
+
+  <div class="roles-grid">
+    <!-- LEFT PHONE: DOOR 2A STAFF COUNTER MODE -->
+    <div class="role-phone staff">
+      <div>
+        <div class="role-head">
+          <div>
+            <div style="font-size:17px;font-weight:900;color:#fff;" data-i18n="stHead">📱 Door 2A · Staff Counter Mode</div>
+            <div style="font-size:12px;color:#94a3b8;" data-i18n="stSub">6-Digit Activation Code · Low-Literacy 4-Tile UI</div>
+          </div>
+          <span class="role-pill staff" data-i18n="stBadge">RESTRICTED</span>
+        </div>
+
+        <div class="staff-4tiles" id="staffDemoTiles">
+          <button type="button" class="s-tile active" data-stile="photo"><span class="s-tile-ico">📷</span><span data-i18n="stT1">Paper Bill Photo</span></button>
+          <button type="button" class="s-tile" data-stile="bill"><span class="s-tile-ico">🧾</span><span data-i18n="stT2">New Bill &amp; Tag Cam</span></button>
+          <button type="button" class="s-tile" data-stile="expense"><span class="s-tile-ico">☕</span><span data-i18n="stT3">Chai / Expense</span></button>
+          <button type="button" class="s-tile" data-stile="galla"><span class="s-tile-ico">💵</span><span data-i18n="stT4">Galla Note Counter</span></button>
+        </div>
+
+        <div class="phone-screen-box" id="staffScreenBox"></div>
+      </div>
+
+      <div class="blackout-bar" data-i18n="stBlackout">
+        <span>🚫 Wholesale Cost: HIDDEN</span>
+        <span>🚫 Net Profit: HIDDEN</span>
+        <span>🚫 Bank Balance: HIDDEN</span>
+        <span>🔒 Self-Discount: 0%</span>
+      </div>
+    </div>
+
+    <!-- RIGHT PHONE: DOOR 2B OWNER COMMAND COCKPIT -->
+    <div class="role-phone owner">
+      <div>
+        <div class="role-head">
+          <div>
+            <div style="font-size:17px;font-weight:900;color:var(--gold-300);" data-i18n="owHead">👑 Door 2B · Owner Command Cockpit</div>
+            <div style="font-size:12px;color:#cbd5e1;" data-i18n="owSub">Full Margins, Photo Audit &amp; Owner UPI Sync APK</div>
+          </div>
+          <span class="role-pill owner" data-i18n="owBadge">OWNER ONLY</span>
+        </div>
+
+        <div class="owner-kpi-row">
+          <div class="owner-kpi">
+            <div class="owner-kpi-lbl" data-i18n="owK1">Today's Margin</div>
+            <div class="owner-kpi-val" id="ownerMarginVal">₹14,820</div>
+          </div>
+          <div class="owner-kpi">
+            <div class="owner-kpi-lbl" data-i18n="owK2">Bank + UPI Sync</div>
+            <div class="owner-kpi-val">₹4,82,500</div>
+          </div>
+          <div class="owner-kpi">
+            <div class="owner-kpi-lbl" data-i18n="owK3">Photos Audited</div>
+            <div class="owner-kpi-val" id="ownerAuditCount">12 / 12</div>
+          </div>
+        </div>
+
+        <div class="audit-card" id="ownerAuditFeed">
+          <div style="font-weight:800;color:#6ee7b7;margin-bottom:4px;">✓ Live Photo Audit Feed</div>
+          <div>Snap a Paper Bill Photo on the Staff Phone (left) to watch it compress and appear here instantly for 1-tap Owner verification.</div>
+        </div>
+
+        <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:12px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:11.5px;color:var(--gold-300);font-weight:800;" data-i18n="owCodeLbl">6-Digit Staff Activation Code</div>
+              <div style="font-family:monospace;font-size:20px;font-weight:900;letter-spacing:3px;color:#fff;" id="ownerGenCode">482915</div>
+            </div>
+            <button type="button" class="btn btn-gold btn-sm" id="btnGenStaffCode" data-i18n="owGenBtn">🔑 Generate New Code</button>
+          </div>
+          <div style="font-size:11px;color:#94a3b8;margin-top:6px;" data-i18n="owCodeHint">Revoke or regenerate any staff phone's code in 1 tap—no email or password needed.</div>
+        </div>
+      </div>
+
+      <div style="font-size:11.5px;color:#a7f3d0;text-align:center;font-weight:700;" data-i18n="owFooter">
+        ✓ Staff shift logs auto-clear at midnight · Owner retains 100% Drive Photo Vault &amp; CA history
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. LIGHT SHOWCASE: LIVE PLAYGROUND + ROI CALCULATOR + PRICING -->
+<div class="light-band">
+  <!-- LIVE PLAYGROUND -->
+  <section class="section" id="explorer">
+    <div class="sec-head">
+      <span class="sec-tag" data-i18n="expTag">Interactive Playground</span>
+      <h2 class="sec-title" data-i18n="expTitle">Test Every ChitKriti Engine Live</h2>
+      <p class="sec-sub" data-i18n="expSub">Powered by the real VastraEngine business logic—slide costs, decode secret codes, scan tags, and simulate rush-hour UPI.</p>
+    </div>
+
+    <div class="explorer" id="explorerBox">
+      <div class="exp-tabs" id="expTabs">
+        <button class="exp-tab active" type="button" data-tab="0" data-i18n="tab0">🔐 Secret Code &amp; Charm MRP</button>
+        <button class="exp-tab" type="button" data-tab="1" data-i18n="tab1">🏷️ U-Loop Tag Studio</button>
+        <button class="exp-tab" type="button" data-tab="2" data-i18n="tab2">📷 Tag-Scan &amp; Loyalty</button>
+        <button class="exp-tab" type="button" data-tab="3" data-i18n="tab3">⚡ 20s Non-Blocking UPI</button>
+        <button class="exp-tab" type="button" data-tab="4" data-i18n="tab4">🎉 Animated Bill vs Print</button>
+        <button class="exp-tab" type="button" data-tab="5" data-i18n="tab5">📊 44AD Tax &amp; Sync</button>
+      </div>
+
+      <div class="exp-stage">
+        <div class="exp-info">
+          <h3 id="stageTitle"></h3>
+          <p id="stageDesc"></p>
+          <ul class="exp-bullets" id="stageBullets"></ul>
+          <a href="#onboarding" class="btn btn-gold" data-i18n="stageCta">Start Free 14-Day Trial →</a>
+        </div>
+        <div class="stage-card" id="stageInteractive"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEW: SHOWROOM SAVINGS & ROI CALCULATOR -->
+  <section class="section" id="roi" style="padding-top:10px;">
+    <div class="sec-head">
+      <span class="sec-tag" data-i18n="roiTag">Showroom ROI Calculator</span>
+      <h2 class="sec-title" data-i18n="roiTitle">How Much Does ChitKriti Save Your Showroom?</h2>
+      <p class="sec-sub" data-i18n="roiSub">Move the sliders to match your shop size and see your annual savings on hardware, tags, and discount leakage.</p>
+    </div>
+
+    <div class="roi-grid">
+      <div>
+        <div class="ctrl-row">
+          <label><span data-i18n="roiLblBills">Monthly Customer Bills</span><span id="roiValBills">300 bills/mo</span></label>
+          <input id="roiBills" type="range" min="50" max="1500" step="25" value="300" />
+        </div>
+        <div class="ctrl-row">
+          <label><span data-i18n="roiLblAvg">Average Bill Value (₹)</span><span id="roiValAvg">₹2,200</span></label>
+          <input id="roiAvg" type="range" min="500" max="10000" step="100" value="2200" />
+        </div>
+        <div class="ctrl-row">
+          <label><span data-i18n="roiLblTags">New Stock Tags Printed / Month</span><span id="roiValTags">400 tags/mo</span></label>
+          <input id="roiTags" type="range" min="100" max="3000" step="50" value="400" />
+        </div>
+        <div class="ctrl-row" style="margin-bottom:0;">
+          <label><span data-i18n="roiLblStaff">Counter Staff Count</span><span id="roiValStaff">3 staff</span></label>
+          <input id="roiStaff" type="range" min="1" max="15" step="1" value="3" />
+        </div>
+        <div style="margin-top:16px;padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;font-size:12.5px;color:#475569;" data-i18n="roiNote">
+          Estimates assume avoiding a ₹35,000 PC/POS setup, switching from ₹1.20 pre-printed tags to ₹0.10 A4 U-loop tags, and stopping ~1% unauthorized counter discount leakage.
+        </div>
+      </div>
+
+      <div class="roi-result-panel">
+        <div>
+          <div style="font-size:12px;font-weight:800;color:var(--gold-300);letter-spacing:0.5px;" data-i18n="roiYrLbl">ESTIMATED YEAR-1 SHOWROOM BENEFIT</div>
+          <div class="roi-big" id="roiTotalBenefit">₹1,19,480</div>
+          <div style="font-size:13px;color:#a7f3d0;font-weight:700;" id="roiPayback">Annual Plan (₹2,999) pays for itself in ~9 days</div>
+          <div class="roi-breakdown">
+            <div class="roi-tile">
+              <div class="roi-tile-lbl" data-i18n="roiT1">POS Hardware Saved</div>
+              <div class="roi-tile-val" id="roiHw">₹35,000</div>
+            </div>
+            <div class="roi-tile">
+              <div class="roi-tile-lbl" data-i18n="roiT2">Annual Tag Savings</div>
+              <div class="roi-tile-val" id="roiTagSave">₹5,280</div>
+            </div>
+            <div class="roi-tile">
+              <div class="roi-tile-lbl" data-i18n="roiT3">Discount Leakage Stopped</div>
+              <div class="roi-tile-val" id="roiLeak">₹79,200</div>
+            </div>
+            <div class="roi-tile">
+              <div class="roi-tile-lbl" data-i18n="roiT4">Net ROI Multiple</div>
+              <div class="roi-tile-val" id="roiMultiple">39.8×</div>
+            </div>
+          </div>
+        </div>
+        <a href="#onboarding" class="btn btn-gold" style="width:100%;" data-i18n="roiCta">Lock In Your 14-Day Free Trial →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING & APKs -->
+  <section class="section" id="pricing" style="padding-top:10px;">
+    <div class="sec-head">
+      <span class="sec-tag" data-i18n="prTag">Transparent Pricing</span>
+      <h2 class="sec-title" data-i18n="prTitle">Start Free for 14 Days. Grow Without Limits.</h2>
+      <p class="sec-sub" data-i18n="prSub">No hidden per-bill fees. Full ownership of your customer list and sales history.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="p-card">
+        <h3 data-i18n="p1t">Monthly Starter</h3>
+        <div class="p-price">₹399 <span style="font-size:14px;font-weight:600;color:var(--muted);" data-i18n="perMo">/ month</span></div>
+        <ul class="p-list">
+          <li data-i18n="p1a">✓ Unlimited Bills &amp; U-Loop Tags</li>
+          <li data-i18n="p1b">✓ Website + Android App Sync</li>
+          <li data-i18n="p1c">✓ Thermal &amp; A4 B&amp;W Printing</li>
+          <li data-i18n="p1d">✓ Animated WhatsApp GIF Bills</li>
+        </ul>
+        <a href="#onboarding" class="btn btn-outline-dark" style="width:100%;" data-i18n="p1btn">Start 14-Day Free Trial</a>
+      </div>
+      <div class="p-card featured">
+        <span class="p-badge" data-i18n="pBadge">Most Popular · Save 37%</span>
+        <h3 data-i18n="p2t">Annual Showroom Plan</h3>
+        <div class="p-price">₹2,999 <span style="font-size:14px;font-weight:600;color:var(--muted);" data-i18n="perYr">/ year</span></div>
+        <ul class="p-list">
+          <li data-i18n="p2a">✓ Everything in Monthly + Custom Shop Logo</li>
+          <li data-i18n="p2b">✓ Secret Part Code &amp; Charm Pricing</li>
+          <li data-i18n="p2c">✓ Owner UPI/SMS Auto-Verify APK</li>
+          <li data-i18n="p2d">✓ Loyalty Credits &amp; Section 44AD CA Pack</li>
+        </ul>
+        <a href="#onboarding" class="btn btn-gold" style="width:100%;" data-i18n="p2btn">Claim Annual Plan Trial</a>
+      </div>
+    </div>
+
+    <div class="dl-box" id="download">
+      <span class="sec-tag-gold" data-i18n="dlPill">Direct Website Install · No Play Store</span>
+      <h2 style="font-size:24px;font-weight:900;margin-bottom:8px;" data-i18n="dlTitle">Download Official Android APKs</h2>
+      <p style="font-size:14px;color:#cbd5e1;max-width:600px;margin:0 auto 20px;" data-i18n="dlSub">Install directly on your counter phone and owner phone. Future updates install cleanly inside Settings → Check for Updates without losing logins or data.</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <a href="https://github.com/n4492223-web/bhabhi-saree-sync/releases/latest/download/BhabhiSarees-Staff-APK.apk" target="_blank" rel="noopener" class="btn btn-gold" data-i18n="dlBtn1">⬇ Download Main Shop App (.apk)</a>
+        <a href="https://github.com/n4492223-web/bhabhi-saree-sync/releases/latest/download/BhabhiSarees-Father-UPI-APK.apk" target="_blank" rel="noopener" class="btn btn-ghost" data-i18n="dlBtn2">⬇ Download Owner UPI Sync (.apk)</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- 5. ONBOARDING CARD -->
+<section class="onboard-stage" id="onboarding">
+  <div class="ambient-card">
+    <h2 data-i18n="obTitle">Enter your shop name</h2>
+    <p data-i18n="obSub">We'll set up your custom ChitKriti showroom profile and 14-day free trial via WhatsApp (+91 62040 03259) or Email (cheragstudent@gmail.com).</p>
+    <input id="trShop" class="ambient-input" type="text" placeholder="Mayuri Silk House" />
+    <input id="trCity" class="ambient-input" type="text" placeholder="Jaipur, Rajasthan" />
+    <div class="ambient-btns">
+      <button type="button" id="btnSendTrial" class="btn btn-gold" style="font-size:12.5px;padding:11px 14px;" data-i18n="obCont">WhatsApp (+91 62040 03259) →</button>
+      <button type="button" id="btnSendEmail" class="btn btn-ghost" style="font-size:12.5px;padding:11px 14px;" data-i18n="obEmail">Email Support →</button>
+    </div>
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.12);display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px;font-size:12px;color:#cbd5e1;">
+      <a href="https://wa.me/916204003259" target="_blank" rel="noopener" style="color:var(--gold-300);font-weight:700;text-decoration:none;">💬 +91 62040 03259</a>
+      <a href="mailto:cheragstudent@gmail.com" style="color:var(--gold-300);font-weight:700;text-decoration:none;">✉️ cheragstudent@gmail.com</a>
+      <button type="button" id="btnPortalFromOb" style="background:none;border:none;color:#94a3b8;font-weight:700;cursor:pointer;font-size:12px;text-decoration:underline;" data-i18n="obNoShop">Open Shop Portal</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 14px;">
+    <span data-i18n="footerCopy">© 2026 चित्कृति · ChitKriti Retail Suite · Crafted in India</span>
+    <span style="opacity:0.4;">·</span>
+    <a href="https://wa.me/916204003259" target="_blank" rel="noopener" style="color:var(--gold-300);font-weight:700;text-decoration:none;">WhatsApp: +91 62040 03259</a>
+    <span style="opacity:0.4;">·</span>
+    <a href="mailto:cheragstudent@gmail.com" style="color:var(--gold-300);font-weight:700;text-decoration:none;">cheragstudent@gmail.com</a>
+    <span style="opacity:0.4;">·</span>
+    <button type="button" id="btnFooterPortal" style="background:none;border:none;color:var(--gold-300);font-weight:800;cursor:pointer;font-size:12.5px;" data-i18n="footerLogin">Open Shop Login</button>
+  </div>
+</footer>
+
+<!-- SHOP PORTAL PREVIEW MODAL -->
+<div class="modal-backdrop" id="portalModal" role="dialog" aria-modal="true" aria-labelledby="portalModalTitle">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <img src="chitkriti_logo.png" alt="Crest" style="width:36px;height:36px;border-radius:8px;border:1px solid var(--gold-500);" />
+        <div>
+          <div id="portalModalTitle" style="font-weight:900;font-size:16px;color:var(--gold-300);">ChitKriti Shop Portal</div>
+          <div style="font-size:11.5px;color:#94a3b8;" id="portalShopSubtitle">Showroom: Mayuri Silk House</div>
+        </div>
+      </div>
+      <button type="button" id="btnClosePortal" style="background:rgba(255,255,255,0.1);border:none;color:#fff;border-radius:8px;padding:6px 10px;font-weight:800;cursor:pointer;">✕</button>
+    </div>
+    <p style="font-size:13px;color:#cbd5e1;margin-bottom:14px;">In your deployed GitHub Pages site, this button opens <code>index.html</code> (the Staff &amp; Owner Portal) with your 6-digit Activation Code login. Test a simulated 6-digit code below:</p>
+    <div style="display:flex;gap:8px;margin-bottom:12px;">
+      <input id="portalCodeInput" class="ambient-input" style="margin-bottom:0;letter-spacing:4px;font-family:monospace;font-weight:800;" maxlength="6" placeholder="6-digit code (e.g. 123456)" />
+      <button type="button" id="btnVerifyCode" class="btn btn-gold btn-sm">Verify</button>
+    </div>
+    <div id="portalVerifyResult" style="font-size:12.5px;min-height:20px;color:#a7f3d0;"></div>
+  </div>
+</div>
+
+<div class="toast" id="toastBox"></div>
+
+<script>
+/* =========================================================
+   INLINED VASTRA ENGINE (Deterministic V2 Business Logic)
+   ========================================================= */
+const VastraEngine = (function () {
+  "use strict";
+  const EPOCH_MS = Date.UTC(2020, 0, 1);
+  const DAY_MS = 86400000;
+  const CATEGORY_MAP = { saree: "S", lehenga: "L", kurti: "K", dupatta: "D", blouse: "B", fabric: "F", suit: "U", other: "X" };
+  const CATEGORY_REV = Object.keys(CATEGORY_MAP).reduce((a, k) => { a[CATEGORY_MAP[k]] = k; return a; }, {});
+  function round2(n) { return Math.round((Number(n) + Number.EPSILON) * 100) / 100; }
+
+  function encodePartCode(opts) {
+    const o = opts || {};
+    const catChar = CATEGORY_MAP[String(o.category || "saree").toLowerCase().trim()] || "X";
+    const ws = String(o.wholesalerCode || "M4").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 2).padEnd(2, "0");
+    const parts = String(o.purchaseDate || "2026-12-15").slice(0, 10).split("-");
+    let dayNum = 0;
+    if (parts.length === 3) {
+      const utc = Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      if (!Number.isNaN(utc)) dayNum = Math.max(0, Math.round((utc - EPOCH_MS) / DAY_MS));
+    }
+    const dateToken = dayNum.toString(36).toUpperCase().padStart(3, "0").slice(-3);
+    const lotNum = Math.max(0, Math.min(1295, Math.floor(Number(o.lotSeq || 1))));
+    const lotToken = lotNum.toString(36).toUpperCase().padStart(2, "0");
+    return `${catChar}-${ws}-${dateToken}${lotToken}`;
+  }
+
+  function decodePartCode(code) {
+    const m = String(code || "").toUpperCase().trim().match(/^([A-Z])-([A-Z0-9]{2})-([A-Z0-9]{3})([A-Z0-9]{2})$/);
+    if (!m) return null;
+    const dayNum = parseInt(m[3], 36), lotSeq = parseInt(m[4], 36);
+    if (Number.isNaN(dayNum) || Number.isNaN(lotSeq)) return null;
+    const d = new Date(EPOCH_MS + dayNum * DAY_MS);
+    return {
+      category: CATEGORY_REV[m[1]] || "other",
+      wholesalerCode: m[2],
+      purchaseDate: `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,"0")}-${String(d.getUTCDate()).padStart(2,"0")}`,
+      lotSeq
+    };
+  }
+
+  function computeCharmPrice(costPrice, marginPct) {
+    const cost = Math.max(1, Number(costPrice || 0));
+    const margin = Math.max(0, Number(marginPct || 0));
+    const raw = Math.ceil(cost * (1 + margin / 100));
+    if (raw < 100) {
+      if (raw <= 49) return 49;
+      if (raw <= 95) return 95;
+      return 99;
+    }
+    const hundreds = Math.floor(raw / 100) * 100;
+    const rem = raw % 100;
+    if (rem === 0 || rem <= 49) return hundreds + 49;
+    if (rem <= 95) return hundreds + 95;
+    return hundreds + 99;
+  }
+
+  return { encodePartCode, decodePartCode, computeCharmPrice, round2 };
+})();
+
+/* =========================================================
+   LIGHTWEIGHT WEB AUDIO SOUND FX (Zero External Audio Files)
+   ========================================================= */
+let soundEnabled = true;
+let audioCtx = null;
+function playTone(freq, duration, type) {
+  if (!soundEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type || "sine";
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (duration || 0.14));
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + (duration || 0.14));
+  } catch (_) {}
+}
+function playChime() { playTone(587.3, 0.1, "triangle"); setTimeout(() => playTone(880, 0.18, "triangle"), 70); }
+
+/* =========================================================
+   I18N DICTIONARY (EN + HI)
+   ========================================================= */
+const I18N = {
+  en: {
+    navSteps: "5 Steps",
+    navRoles: "Staff vs Owner", trust4: "✓ Mobile Camera Bill & Tag Scan",
+    rolesTag: "Separate Staff Mode · Mobile Camera Capture",
+    rolesTitle: "Staff Phone vs. Owner Cockpit — Built for Total Control",
+    rolesSub: "Staff get a simple 4-tile mobile counter with camera capture for paper bills & saree tags—while costs, margins, and bank balances stay strictly locked to the Owner.",
+    stHead: "📱 Door 2A · Staff Counter Mode", stSub: "6-Digit Activation Code · Low-Literacy 4-Tile UI", stBadge: "RESTRICTED",
+    stT1: "Paper Bill Photo", stT2: "New Bill & Tag Cam", stT3: "Chai / Expense", stT4: "Galla Note Counter",
+    stBlackout: "🚫 Wholesale Cost: HIDDEN · 🚫 Net Profit: HIDDEN · 🚫 Bank Balance: HIDDEN · 🔒 Self-Discount: 0%",
+    owHead: "👑 Door 2B · Owner Command Cockpit", owSub: "Full Margins, Photo Audit & Owner UPI Sync APK", owBadge: "OWNER ONLY",
+    owK1: "Today's Margin", owK2: "Bank + UPI Sync", owK3: "Photos Audited",
+    owCodeLbl: "6-Digit Staff Activation Code", owGenBtn: "🔑 Generate New Code",
+    owCodeHint: "Revoke or regenerate any staff phone's code in 1 tap—no email or password needed.",
+    owFooter: "✓ Staff shift logs auto-clear at midnight · Owner retains 100% Drive Photo Vault & CA history", navTrailer: "▶ 30s Trailer", navDemo: "Playground", navRoi: "Savings Calc", navPricing: "Pricing", navLogin: "Shop Login →",
+    heroSub: "Run your entire saree & garment showroom from one phone—from secret cost tags to sparkling WhatsApp bills.",
+    trust1: "✓ ₹0 Hardware Required", trust2: "✓ 100% Cost Secrecy", trust3: "✓ Works Offline + Live Sync",
+    ctaStart: "Start 14-Day Free Trial →", ctaTrailer: "▶ Experience Interactive 30s Trailer",
+    fl1t: "U-Loop Tags", fl2t: "Secret Owner Part Code",
+    fl3a: "₹0 Hardware", fl3b: "Offline-First", fl3c: "1-Tap Scan", fl3d: "Loyalty Credits",
+    fl4t: "44AD Tax & Live Sync", fl4s: "6% Digital · 8% Cash",
+    fl5t: "15s Auto-UPI", fl5s: "Never Blocks Queue",
+    fl6t: "Animated GIF + Print", fl6s: "Owner Name & UPI Hidden",
+    orb0: "🔐 Secret Part Codes", orb1: "🏷️ U-Loop Tags", orb2: "📷 1-Tap Scan",
+    orb3: "⚡ 15s Auto-UPI", orb4: "🎉 Animated Bills", orb5: "📊 44AD Tax & Sync",
+    trTag: "Interactive 30-Second Showroom Simulator",
+    trHeadTitle: "See Your Own Shop Inside ChitKriti — In 30 Seconds",
+    trHeadSub: "Type your shop name below and interact with every 5-second scene—flip secret codes, fold a 3D U-loop tag, test 15s UPI, and fire a branded bill.",
+    trShopLbl: "Your Shop Name:", trRestart: "↺ Restart", trClaimCta: "Claim Free Trial →",
+    wTag: "Complete Daily Workflow", wTitle: "Welcome to ChitKriti",
+    wSub: "Five effortless steps from wholesaler parcel to CA-ready books—tap any card to test it live below.",
+    s1t: "Snap Bill & Hide Cost", s1d: "Snap your wholesaler bill once. Raw photos auto-delete while ChitKriti builds owner-secret Part Codes & 49/95/99 charm MRPs.",
+    s2t: "Print U-Loop MRP Tags", s2d: "Print 15 hairline B&W tags per A4 sheet (₹0.10/tag) or ₹0-ink thermal rolls with 12 mm overlapping staple bands.",
+    s3t: "1-Tap Scan & Loyalty", s3d: "Scan QR or handwritten tags at the counter. Staff stay locked at 0% discount unless owner-approved, with live credit redemption.",
+    s4t: "15s UPI & GIF Bills", s4d: "Auto-captures UTR in 15s (non-blocking if >20s). Send 1080p animated WhatsApp GIF bills or B&W thermal prints—owner UPI hidden.",
+    s5t: "Live Sync & CA Backup", s5d: "Phone & browser sync in real time. Track Section 44AD (6%/8%) & GST estimates and download a full CA CSV/JSON pack anytime.",
+    expTag: "Interactive Playground", expTitle: "Test Every ChitKriti Engine Live",
+    expSub: "Powered by the real VastraEngine business logic—slide costs, decode secret codes, scan tags, and simulate rush-hour UPI.",
+    tab0: "🔐 Secret Code & Charm MRP", tab1: "🏷️ U-Loop Tag Studio", tab2: "📷 Tag-Scan & Loyalty",
+    tab3: "⚡ 20s Non-Blocking UPI", tab4: "🎉 Animated Bill vs Print", tab5: "📊 44AD Tax & Sync",
+    stageCta: "Start Free 14-Day Trial →",
+    roiTag: "Showroom ROI Calculator", roiTitle: "How Much Does ChitKriti Save Your Showroom?",
+    roiSub: "Move the sliders to match your shop size and see your annual savings on hardware, tags, and discount leakage.",
+    roiLblBills: "Monthly Customer Bills", roiLblAvg: "Average Bill Value (₹)", roiLblTags: "New Stock Tags Printed / Month", roiLblStaff: "Counter Staff Count",
+    roiNote: "Estimates assume avoiding a ₹35,000 PC/POS setup, switching from ₹1.20 pre-printed tags to ₹0.10 A4 U-loop tags, and stopping ~1% unauthorized counter discount leakage.",
+    roiYrLbl: "ESTIMATED YEAR-1 SHOWROOM BENEFIT", roiT1: "POS Hardware Saved", roiT2: "Annual Tag Savings", roiT3: "Discount Leakage Stopped", roiT4: "Net ROI Multiple",
+    roiCta: "Lock In Your 14-Day Free Trial →",
+    prTag: "Transparent Pricing", prTitle: "Start Free for 14 Days. Grow Without Limits.",
+    prSub: "No hidden per-bill fees. Full ownership of your customer list and sales history.",
+    p1t: "Monthly Starter", perMo: "/ month", p1a: "✓ Unlimited Bills & U-Loop Tags", p1b: "✓ Website + Android App Sync", p1c: "✓ Thermal & A4 B&W Printing", p1d: "✓ Animated WhatsApp GIF Bills", p1btn: "Start 14-Day Free Trial",
+    pBadge: "Most Popular · Save 37%", p2t: "Annual Showroom Plan", perYr: "/ year", p2a: "✓ Everything in Monthly + Custom Shop Logo", p2b: "✓ Secret Part Code & Charm Pricing", p2c: "✓ Owner UPI/SMS Auto-Verify APK", p2d: "✓ Loyalty Credits & Section 44AD CA Pack", p2btn: "Claim Annual Plan Trial",
+    dlPill: "Direct Website Install · No Play Store", dlTitle: "Download Official Android APKs",
+    dlSub: "Install directly on your counter phone and owner phone. Future updates install cleanly inside Settings → Check for Updates without losing logins or data.",
+    dlBtn1: "⬇ Download Main Shop App (.apk)", dlBtn2: "⬇ Download Owner UPI Sync (.apk)",
+    obTitle: "Enter your shop name", obSub: "We'll set up your custom ChitKriti showroom profile and 14-day free trial via WhatsApp (+91 62040 03259) or Email (cheragstudent@gmail.com).",
+    obNoShop: "Open Shop Portal", obCont: "WhatsApp (+91 62040 03259) →", obEmail: "Email Support →",
+    footerCopy: "© 2026 चित्कृति · ChitKriti Retail Suite · Crafted in India", footerLogin: "Open Shop Login"
+  },
+  hi: {
+    navSteps: "5 कदम",
+    navRoles: "स्टाफ बनाम मालिक", trust4: "✓ मोबाइल कैमरा बिल व टैग स्कैन",
+    rolesTag: "अलग स्टाफ मोड · मोबाइल कैमरा कैप्चर",
+    rolesTitle: "स्टाफ फोन बनाम मालिक कॉकपिट — पूरा नियंत्रण आपके हाथ में",
+    rolesSub: "स्टाफ को मिलता है आसान 4-टाइल मोबाइल काउंटर (पर्ची फोटो और टैग कैमरा स्कैन के साथ) — जबकि खरीद रेट, मुनाफा और बैंक बैलेंस सिर्फ मालिक को दिखते हैं।",
+    stHead: "📱 डोर 2A · स्टाफ काउंटर मोड", stSub: "6-अंकीय एक्टिवेशन कोड · आसान 4-टाइल स्क्रीन", stBadge: "सीमित एक्सेस",
+    stT1: "पर्ची की फोटो", stT2: "नया बिल व टैग कैमरा", stT3: "चाय / खर्च", stT4: "गल्ला नोट गिनती",
+    stBlackout: "🚫 खरीद लागत: छिपी · 🚫 कुल मुनाफा: छिपा · 🚫 बैंक बैलेंस: छिपा · 🔒 स्टाफ छूट: 0%",
+    owHead: "👑 डोर 2B · मालिक कमांड कॉकपिट", owSub: "पूरा मार्जिन, फोटो ऑडिट और ओनर UPI सिंक APK", owBadge: "केवल मालिक",
+    owK1: "आज का मुनाफा", owK2: "बैंक + UPI सिंक", owK3: "ऑडिट की गई फोटो",
+    owCodeLbl: "6-अंकीय स्टाफ एक्टिवेशन कोड", owGenBtn: "🔑 नया कोड बनाएं",
+    owCodeHint: "किसी भी स्टाफ का एक्सेस 1 टैप में बदलें या बंद करें — कोई ईमेल या पासवर्ड नहीं।",
+    owFooter: "✓ स्टाफ का डेटा आधी रात को ऑटो-क्लियर · मालिक के Drive वॉल्ट में 100% सुरक्षित", navTrailer: "▶ 30s ट्रेलर", navDemo: "लाइव डेमो", navRoi: "बचत कैलकुलेटर", navPricing: "प्लान", navLogin: "शॉप लॉगिन →",
+    heroSub: "एक ही फोन से चलाएं अपना पूरा साड़ी व गारमेंट शोरूम—गुप्त लागत टैग से चमकते WhatsApp बिल तक।",
+    trust1: "✓ ₹0 हार्डवेयर खर्च", trust2: "✓ 100% लागत गोपनीयता", trust3: "✓ ऑफलाइन + लाइव सिंक",
+    ctaStart: "14 दिन फ्री ट्रायल शुरू करें →", ctaTrailer: "▶ 30s इंटरैक्टिव ट्रेलर चलाएं",
+    fl1t: "U-लूप टैग", fl2t: "मालिक का गुप्त कोड",
+    fl3a: "₹0 मशीन", fl3b: "ऑफलाइन चले", fl3c: "1-टैप स्कैन", fl3d: "लॉयल्टी पॉइंट्स",
+    fl4t: "44AD टैक्स व सिंक", fl4s: "6% डिजिटल · 8% कैश",
+    fl5t: "15s ऑटो-UPI", fl5s: "भीड़ कभी न रुके",
+    fl6t: "एनिमेटेड GIF + प्रिंट", fl6s: "मालिक नाम व UPI गुप्त",
+    orb0: "🔐 गुप्त पार्ट कोड", orb1: "🏷️ U-लूप टैग", orb2: "📷 1-टैप स्कैन",
+    orb3: "⚡ 15s ऑटो-UPI", orb4: "🎉 एनिमेटेड बिल", orb5: "📊 44AD टैक्स व सिंक",
+    trTag: "30-सेकंड इंटरैक्टिव शोरूम सिम्युलेटर",
+    trHeadTitle: "30 सेकंड में अपनी दुकान को चित्कृति में लाइव देखें",
+    trHeadSub: "नीचे अपनी दुकान का नाम लिखें और हर 5-सेकंड सीन को खुद चलाएं—गुप्त कोड खोलें, 3D U-लूप टैग मोड़ें, 15s UPI परखें और बिल भेजें।",
+    trShopLbl: "आपकी दुकान का नाम:", trRestart: "↺ फिर से देखें", trClaimCta: "फ्री ट्रायल लें →",
+    wTag: "रोज़ का आसान वर्कफ़्लो", wTitle: "चित्कृति में आपका स्वागत है",
+    wSub: "होलसेलर पार्सल से लेकर CA-रेडी खातों तक 5 आसान कदम—लाइव टेस्ट करने के लिए किसी भी कार्ड पर टैप करें।",
+    s1t: "बिल स्नैप व गुप्त कोड", s1d: "होलसेलर बिल की फोटो लें—कच्ची फोटो तुरंत डिलीट और गुप्त पार्ट कोड व 49/95/99 चार्म MRP तैयार।",
+    s2t: "U-लूप टैग प्रिंट करें", s2d: "A4 पर 15 B&W टैग (₹0.10/टैग) या ₹0-स्याही थर्मल रोल पर 12 mm स्टेपल पट्टी के साथ प्रिंट करें।",
+    s3t: "1-टैप स्कैन व लॉयल्टी", s3d: "काउंटर पर QR या हाथ से लिखा टैग स्कैन करें। मालिक की अनुमति बिना स्टाफ छूट 0% लॉक रहेगी।",
+    s4t: "15s UPI व GIF बिल", s4d: "15 सेकंड में UTR रिकॉर्ड (देरी पर नॉन-ब्लॉकिंग प्रिंट)। 1080p WhatsApp GIF बिल या B&W प्रिंट भेजें।",
+    s5t: "लाइव सिंक व CA बैकअप", s5d: "फोन और वेबसाइट पलक झपकते सिंक रहते हैं। Section 44AD (6%/8%) टैक्स व 1-क्लिक CA डेटा पाएं।",
+    expTag: "लाइव इंटरैक्टिव डेमो", expTitle: "चित्कृति के हर इंजन को खुद परखें",
+    expSub: "असली VastraEngine पर आधारित—लागत बदलें, गुप्त कोड डिकोड करें, टैग स्कैन करें और भीड़-भाड़ वाला UPI टेस्ट करें।",
+    tab0: "🔐 गुप्त कोड और चार्म रेट", tab1: "🏷️ U-लूप टैग स्टूडियो", tab2: "📷 टैग स्कैन और लॉयल्टी",
+    tab3: "⚡ 20 सेकंड नॉन-स्टॉप UPI", tab4: "🎉 एनिमेटेड बिल व प्रिंट", tab5: "📊 44AD टैक्स और सिंक",
+    stageCta: "14 दिन फ्री ट्रायल शुरू करें →",
+    roiTag: "शोरूम बचत कैलकुलेटर", roiTitle: "चित्कृति आपके शोरूम की कितनी बचत करेगा?",
+    roiSub: "अपनी दुकान के हिसाब से स्लाइडर सेट करें और हार्डवेयर, टैग व छूट रिसाव पर सालाना बचत देखें।",
+    roiLblBills: "मासिक ग्राहक बिल", roiLblAvg: "औसत बिल राशि (₹)", roiLblTags: "मासिक नए स्टॉक टैग", roiLblStaff: "काउंटर स्टाफ संख्या",
+    roiNote: "अनुमान में ₹35,000 POS कंप्यूटर की बचत, ₹1.20 टैग की जगह ₹0.10 A4 U-लूप टैग, और ~1% अनधिकृत स्टाफ छूट की रोकथाम शामिल है।",
+    roiYrLbl: "अनुमानित पहले साल का कुल लाभ", roiT1: "POS हार्डवेयर बचत", roiT2: "सालाना टैग बचत", roiT3: "छूट रिसाव की रोकथाम", roiT4: "नेट ROI लाभ",
+    roiCta: "14-दिन का फ्री ट्रायल लॉक करें →",
+    prTag: "सरल और किफायती प्लान", prTitle: "14 दिन फ्री चलाएं। बिना रुकावट आगे बढ़ें।",
+    prSub: "प्रति बिल कोई छुपा चार्ज नहीं। आपके ग्राहकों और बिक्री डेटा पर 100% आपका अधिकार।",
+    p1t: "मंथली स्टार्टर", perMo: "/ माह", p1a: "✓ अनलिमिटेड बिल और U-लूप टैग", p1b: "✓ वेबसाइट + एंड्रॉइड ऐप सिंक", p1c: "✓ थर्मल व A4 B&W प्रिंटिंग", p1d: "✓ एनिमेटेड WhatsApp GIF बिल", p1btn: "14 दिन फ्री ट्रायल शुरू करें",
+    pBadge: "सबसे लोकप्रिय · 37% बचत", p2t: "वार्षिक शोरूम प्लान", perYr: "/ वर्ष", p2a: "✓ मंथली के सभी फीचर्स + शॉप लोगो", p2b: "✓ गुप्त पार्ट कोड व चार्म प्राइसिंग", p2c: "✓ ओनर UPI/SMS ऑटो-वेरिफाई APK", p2d: "✓ लॉयल्टी क्रेडिट और Section 44AD पैक", p2btn: "वार्षिक प्लान ट्रायल लें",
+    dlPill: "सीधे वेबसाइट से इंस्टॉल · Play Store की ज़रूरत नहीं", dlTitle: "आधिकारिक Android APK डाउनलोड करें",
+    dlSub: "काउंटर और मालिक के फोन में सीधे इंस्टॉल करें। भविष्य के सभी अपडेट Settings → Check for Updates से बिना डेटा खोए हो जाएंगे।",
+    dlBtn1: "⬇ मुख्य शॉप ऐप डाउनलोड (.apk)", dlBtn2: "⬇ ओनर UPI सिंक ऐप डाउनलोड (.apk)",
+    obTitle: "अपनी दुकान का नाम लिखें", obSub: "हम WhatsApp (+91 62040 03259) या ईमेल (cheragstudent@gmail.com) पर आपका कस्टम चित्कृति शोरूम प्रोफाइल और 14-दिन का फ्री ट्रायल शुरू करेंगे।",
+    obNoShop: "शॉप पोर्टल खोलें", obCont: "WhatsApp (+91 62040 03259) →", obEmail: "ईमेल भेजें →",
+    footerCopy: "© 2026 चित्कृति · ChitKriti रिटेल सूट · भारत में निर्मित", footerLogin: "शॉप लॉगिन खोलें"
+  }
+};
+
+/* =========================================================
+   STATE
+   ========================================================= */
+let currentLang = "en";
+try { currentLang = localStorage.getItem("ck_lang") || "en"; } catch (_) {}
+let userShopName = "Mayuri Silk House";
+let currentTab = 0;
+
+// Trailer interactive state
+let trSec = 0;
+let trPlaying = false;
+let trTimerId = null;
+const testedScenes = new Set();
+const sceneState = {
+  s0Switched: false,
+  s1OwnerView: false,
+  s2Folded: false,
+  s3Mode: "verified", // "verified" | "delayed"
+  s4BillSent: false,
+  s5SyncedCount: 42
+};
+
+// Playground state
+let demoCost = 950;
+let demoMargin = 55;
+let showOwnerDecode = false;
+let tagMode = "a4";
+let cartCount = 2;
+let redeemLoyalty = true;
+let ownerPinUnlocked = false;
+let upiState = "idle";
+let upiTimerId = null;
+let billMode = "wa";
+let digitalShare = 65;
+
+/* =========================================================
+   UTILITIES
+   ========================================================= */
+function escapeHtml(str) {
+  return String(str || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const box = document.getElementById("toastBox");
+  box.textContent = msg;
+  box.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => box.classList.remove("show"), 2600);
+}
+
+function markSceneTested(idx) {
+  testedScenes.add(idx);
+  const pill = document.getElementById("trScorePill");
+  const isHi = currentLang === "hi";
+  pill.textContent = testedScenes.size === 6
+    ? (isHi ? "🏆 सभी 6 सीन देखे! ट्रायल के लिए तैयार" : "🏆 6 / 6 Scenes Watched — Ready for Free Trial!")
+    : (isHi ? `✨ ${testedScenes.size} / 6 सीन देखे` : `✨ ${testedScenes.size} / 6 Scenes Watched`);
+}
+
+/* =========================================================
+   60FPS AUTO-PLAYING ANIMATED PRODUCT FILM ENGINE
+   ========================================================= */
+const TRAILER_DURATION = 44.8;
+const ACT_SEC = TRAILER_DURATION / 6;
+let trLoop = true;
+let trLastFrameMs = 0;
+let trRafId = null;
+let trLastSceneIdx = -1;
+const bgParticles = Array.from({ length: 42 }, (_, i) => ({
+  x: (i * 73) % 100 / 100,
+  y: (i * 41) % 100 / 100,
+  r: 1.2 + (i % 4) * 0.85,
+  vx: ((i % 2 === 0 ? 1 : -1) * (0.004 + (i % 5) * 0.002)),
+  vy: -(0.006 + (i % 4) * 0.003),
+  a: 0.22 + (i % 5) * 0.1
+}));
+
+function easeOutCubic(t) { return 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3); }
+function easeOutBack(t) {
+  const x = Math.max(0, Math.min(1, t));
+  const c1 = 1.70158, c3 = c1 + 1;
+  return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+}
+
+function getTrailerMeta() {
+  const hi = currentLang === "hi";
+  const shop = userShopName || "Mayuri Silk House";
+  return [
+    {
+      chap: hi ? "0-5s · ₹0 मशीन" : "0-5s · ₹0 Hardware",
+      badge: hi ? "सीन 1 · ₹0 हार्डवेयर" : "ACT 1 · ₹0 HARDWARE",
+      caption: hi
+        ? `₹35,000 के भारी POS कंप्यूटर को अलविदा — ${shop} अब एक Android फोन और ब्राउज़र से ही ऑफलाइन + लाइव चलता है।`
+        : `Ditch ₹35,000 bulky POS hardware — ${shop} runs on one Android phone + web browser, offline-first.`
+    },
+    {
+      chap: hi ? "5-10s · गुप्त कोड" : "5-10s · Secret Cipher",
+      badge: hi ? "सीन 2 · गुप्त पार्ट कोड" : "ACT 2 · SECRET CIPHER",
+      caption: hi
+        ? "होलसेलर बिल स्कैन करते ही कच्ची फोटो डिलीट! गुप्त कोड S-K7-2K901 व चार्म MRP ₹1,499 — स्टाफ से लागत 100% गुप्त।"
+        : "Snap wholesaler bill → raw photo auto-deletes → secret code S-K7-2K901 & ₹1,499 Charm MRP hide your cost from staff."
+    },
+    {
+      chap: hi ? "10-15s · 3D U-टैग" : "10-15s · U-Loop Tags",
+      badge: hi ? "सीन 3 · 3D U-लूप टैग" : "ACT 3 · U-LOOP TAGS",
+      caption: hi
+        ? "A4 शीट पर 15 टैग (₹0.10/टैग) — 12mm स्टेपल पट्टी के साथ साड़ी के किनारे फोल्ड करें, कपड़े में कभी छेद नहीं होगा।"
+        : "Print 15 tags/A4 at ₹0.10/tag — fold around silk edge and staple on 12mm blank bands with zero pin holes in cloth."
+    },
+    {
+      chap: hi ? "15-20s · 15s UPI" : "15-20s · 15s Auto-UPI",
+      badge: hi ? "सीन 4 · 15s ऑटो-UPI" : "ACT 4 · 15s AUTO-UPI",
+      caption: hi
+        ? "ओनर APK 15 सेकंड में UTR वेरिफाई करता है — बैंक देरी (>20s) पर भी बिल प्रिंट रुकता नहीं और मालिक को अलर्ट मिलता है।"
+        : "Owner APK auto-verifies UPI UTR in 15s — if bank SMS lags >20s, printing unlocks immediately and alerts the owner."
+    },
+    {
+      chap: hi ? "20-25s · GIF बिल" : "20-25s · WhatsApp Bill",
+      badge: hi ? "सीन 5 · 1080p WhatsApp बिल" : "ACT 5 · WHATSAPP BILL",
+      caption: hi
+        ? `${shop} का चमकता 1080p सुनहरा WhatsApp बिल + लॉयल्टी पॉइंट्स भेजें — मालिक का नाम व UPI ID पूरी तरह छिपा रहता है।`
+        : `Send ${shop}'s sparkling 1080p golden WhatsApp bill + loyalty credits — Owner Name & UPI ID stay 100% hidden.`
+    },
+    {
+      chap: hi ? "25-30s · सिंक + 44AD" : "25-30s · Sync & 44AD",
+      badge: hi ? "सीन 6 · लाइव सिंक व CA पैक" : "ACT 6 · SYNC & 44AD",
+      caption: hi
+        ? "फोन और वेबसाइट पलक झपकते सिंक — 6% डिजिटल / 8% कैश Section 44AD टैक्स और 1-क्लिक CA CSV बैकअप के साथ।"
+        : "Phone App & Web Portal sync in real time — with live Section 44AD (6% digital / 8% cash) tax & 1-click CA CSV."
+    }
+  ];
+}
+
+function roundRectPath(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function drawTrailerFrame() {
+  const canvas = document.getElementById("trailerCanvas");
+  if (!canvas) return;
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const targetW = Math.round(rect.width * dpr);
+  const targetH = Math.round(rect.height * dpr);
+  if (canvas.width !== targetW || canvas.height !== targetH) {
+    canvas.width = targetW;
+    canvas.height = targetH;
+  }
+
+  const ctx = canvas.getContext("2d");
+  // Normalize drawing coordinate space to 960 x 540 (16:9 virtual cinema canvas)
+  const VW = 960, VH = 540;
+  ctx.save();
+  ctx.scale(canvas.width / VW, canvas.height / VH);
+
+  const sceneIdx = Math.min(5, Math.floor(Math.min(TRAILER_DURATION - 0.01, trSec) / ACT_SEC));
+  const localT = Math.max(0, Math.min(1, (trSec - sceneIdx * ACT_SEC) / ACT_SEC)); // 0.0 -> 1.0 within current 5s act
+  const enter = easeOutCubic(Math.min(1, localT / 0.16));
+  const shop = (userShopName || "Mayuri Silk House").slice(0, 26);
+  const hi = currentLang === "hi";
+
+  // 1. Rich animated Royal Navy + Gold Spotlight Background
+  const bg = ctx.createRadialGradient(VW * (0.5 + 0.12 * Math.sin(trSec * 0.7)), VH * 0.42, 30, VW * 0.5, VH * 0.5, VW * 0.75);
+  bg.addColorStop(0, sceneIdx === 3 ? "#0c2d3a" : sceneIdx === 4 ? "#1c1a3e" : "#10285e");
+  bg.addColorStop(0.55, "#071434");
+  bg.addColorStop(1, "#030816");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, VW, VH);
+
+  // Subtle architectural grid lines
+  ctx.strokeStyle = "rgba(212,175,55,0.06)";
+  ctx.lineWidth = 1;
+  for (let gx = 0; gx < VW; gx += 60) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, VH); ctx.stroke(); }
+  for (let gy = 0; gy < VH; gy += 60) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(VW, gy); ctx.stroke(); }
+
+  // Floating golden dust particles
+  for (let i = 0; i < bgParticles.length; i++) {
+    const p = bgParticles[i];
+    const px = ((p.x + trSec * p.vx + 10) % 1) * VW;
+    const py = ((p.y + trSec * p.vy + 10) % 1) * VH;
+    ctx.fillStyle = `rgba(253,230,138,${p.a})`;
+    ctx.beginPath();
+    ctx.arc(px, py, p.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // =======================================================
+  // ACT 1 (0-5s): ₹35,000 BULKY POS DISSOLVES -> ₹0 PHONE+WEB
+  // =======================================================
+  if (sceneIdx === 0) {
+    const morph = easeOutCubic(Math.max(0, Math.min(1, (localT - 0.34) / 0.28)));
+    const shake = localT < 0.34 ? Math.sin(localT * 95) * 4 * (1 - morph) : 0;
+
+    // Left: Big kinetic headline
+    ctx.save();
+    ctx.globalAlpha = enter;
+    ctx.fillStyle = "#fde68a";
+    ctx.font = "800 18px Inter, sans-serif";
+    ctx.fillText(hi ? "एक फोन = पूरा शोरूम" : "ONE PHONE = ENTIRE SHOWROOM", 56, 132);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 44px Inter, sans-serif";
+    ctx.fillText(morph > 0.5 ? (hi ? "₹35,000 की बचत!" : "₹35,000 Saved.") : (hi ? "महंगी POS मशीन?" : "Bulky ₹35,000 POS?"), 56, 186);
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "600 20px Inter, sans-serif";
+    ctx.fillText(morph > 0.5 ? (hi ? "₹0 हार्डवेयर · Android ऐप + वेब पोर्टल" : "₹0 Hardware · Android App + Web Portal") : (hi ? "कंप्यूटर + बारकोड गन + AMC खर्च" : "PC + Barcode Gun + Windows + AMC"), 56, 224);
+
+    // Animated savings counter pill
+    const savedAmt = Math.round(35000 * morph);
+    roundRectPath(ctx, 56, 258, 320, 68, 16);
+    ctx.fillStyle = morph > 0.5 ? "rgba(16,185,129,0.2)" : "rgba(225,29,72,0.18)";
+    ctx.fill();
+    ctx.strokeStyle = morph > 0.5 ? "#34d399" : "#fb7185";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = morph > 0.5 ? "#6ee7b7" : "#fda4af";
+    ctx.font = "800 13px Inter, sans-serif";
+    ctx.fillText(morph > 0.5 ? "INSTANT HARDWARE SAVINGS" : "LEGACY POS UPFRONT COST", 76, 282);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 26px Inter, sans-serif";
+    ctx.fillText(morph > 0.5 ? `₹${savedAmt.toLocaleString("en-IN")} SAVED` : "₹35,000+ WASTED", 76, 312);
+    ctx.restore();
+
+    // Right: Animated Old PC dissolving into Phone + Web
+    const cx = 690, cy = 245;
+    if (morph < 0.95) {
+      ctx.save();
+      ctx.globalAlpha = (1 - morph) * enter;
+      ctx.translate(cx + shake, cy);
+      roundRectPath(ctx, -120, -90, 240, 148, 14);
+      ctx.fillStyle = "#1e293b"; ctx.fill();
+      ctx.strokeStyle = "#f43f5e"; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = "#fda4af"; ctx.font = "800 19px monospace"; ctx.textAlign = "center";
+      ctx.fillText("OLD POS PC", 0, -20);
+      ctx.fillStyle = "#ef4444"; ctx.font = "900 30px Inter, sans-serif";
+      ctx.fillText("₹35,000", 0, 22);
+      // Monitor stand
+      ctx.fillStyle = "#475569"; ctx.fillRect(-26, 58, 52, 22); ctx.fillRect(-65, 80, 130, 12);
+      ctx.restore();
+    }
+    // Golden shockwave ring during transition
+    if (morph > 0.05 && morph < 0.95) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(250,204,21,${1 - morph})`;
+      ctx.lineWidth = 5 * (1 - morph);
+      ctx.beginPath(); ctx.arc(cx, cy, 40 + morph * 180, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+    if (morph > 0.15) {
+      const pop = easeOutBack(Math.min(1, (morph - 0.15) / 0.85));
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, morph * 1.3);
+      ctx.translate(cx, cy);
+      ctx.scale(pop, pop);
+      // Glowing Web Browser behind phone
+      roundRectPath(ctx, -145, -105, 250, 165, 16);
+      ctx.fillStyle = "#0b1f4d"; ctx.fill();
+      ctx.strokeStyle = "#d4af37"; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.fillStyle = "#fde68a"; ctx.font = "800 13px Inter, sans-serif"; ctx.textAlign = "left";
+      ctx.fillText("🌐 " + shop + " Web", -128, -78);
+      ctx.fillStyle = "rgba(16,185,129,0.22)"; roundRectPath(ctx, -128, -62, 210, 36, 8); ctx.fill();
+      ctx.fillStyle = "#6ee7b7"; ctx.font = "700 13px Inter, sans-serif"; ctx.fillText("● Live Sales · Offline-First", -116, -39);
+      // Sleek Android Phone in front
+      roundRectPath(ctx, 25, -65, 126, 215, 20);
+      ctx.fillStyle = "#040a1a"; ctx.fill();
+      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = "#fde68a"; ctx.font = "900 13px Inter, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("CHITKRITI APK", 88, -32);
+      ctx.fillStyle = "#10b981"; roundRectPath(ctx, 41, -14, 94, 34, 8); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = "800 13px Inter, sans-serif"; ctx.fillText("₹0 SETUP", 88, 8);
+      ctx.fillStyle = "#cbd5e1"; ctx.font = "600 11px Inter, sans-serif";
+      ctx.fillText("📷 Bill Photo · Tag", 88, 52);
+      ctx.fillText("🔒 Staff vs Owner", 88, 74);
+      ctx.restore();
+    }
+  }
+
+  // =======================================================
+  // ACT 2 (5-10s): LASER SCAN -> AUTO-DELETE -> SECRET CIPHER
+  // =======================================================
+  else if (sceneIdx === 1) {
+    const scanDone = localT > 0.42;
+    const reveal = easeOutBack(Math.max(0, Math.min(1, (localT - 0.42) / 0.25)));
+
+    // Left: Wholesaler Bill being laser-scanned
+    ctx.save();
+    ctx.globalAlpha = enter * (scanDone ? Math.max(0.35, 1 - (localT - 0.42) * 1.4) : 1);
+    roundRectPath(ctx, 64, 110, 320, 275, 16);
+    ctx.fillStyle = "#fffdf8"; ctx.fill();
+    ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = "#0f172a"; ctx.font = "900 16px monospace"; ctx.fillText("VARANASI WHOLESALE BILL", 86, 146);
+    ctx.fillStyle = "#475569"; ctx.font = "600 13px monospace";
+    ctx.fillText("Supplier: Kashi Weavers (K7)", 86, 180);
+    ctx.fillText("Item: Kanjeevaram Zari Saree", 86, 206);
+    ctx.fillStyle = "#e11d48"; ctx.font = "900 22px monospace";
+    ctx.fillText("COST: ₹950 / pc", 86, 248);
+    ctx.fillStyle = "#64748b"; ctx.font = "600 13px monospace";
+    ctx.fillText("Qty: 15 pcs · Date: 15 Dec", 86, 282);
+    // Laser beam sweeping
+    const laserY = 122 + ((localT * 2.4) % 1) * 245;
+    if (!scanDone) {
+      const lg = ctx.createLinearGradient(64, laserY - 12, 64, laserY + 12);
+      lg.addColorStop(0, "rgba(250,204,21,0)");
+      lg.addColorStop(0.5, "rgba(250,204,21,0.95)");
+      lg.addColorStop(1, "rgba(250,204,21,0)");
+      ctx.fillStyle = lg; ctx.fillRect(64, laserY - 12, 320, 24);
+    } else {
+      ctx.fillStyle = "rgba(225,29,72,0.9)";
+      roundRectPath(ctx, 100, 224, 248, 42, 10); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = "900 14px Inter, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("🗑️ RAW PHOTO AUTO-DELETED", 224, 250);
+    }
+    ctx.restore();
+
+    // Animated golden arrow
+    ctx.save();
+    ctx.strokeStyle = "#facc15"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(405, 245); ctx.lineTo(475, 245); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(462, 233); ctx.lineTo(478, 245); ctx.lineTo(462, 257); ctx.stroke();
+    ctx.restore();
+
+    // Right: Secret Owner Cipher + Charm MRP Card
+    ctx.save();
+    const sc = scanDone ? reveal : 0.88 + 0.04 * Math.sin(localT * 12);
+    ctx.translate(700, 248); ctx.scale(sc, sc);
+    roundRectPath(ctx, -195, -135, 390, 270, 20);
+    ctx.fillStyle = "#0b1f4d"; ctx.fill();
+    ctx.strokeStyle = "#facc15"; ctx.lineWidth = 3; ctx.stroke();
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#fde68a"; ctx.font = "800 13px Inter, sans-serif";
+    ctx.fillText("🔐 OWNER-SECRET PART CODE", 0, -96);
+    // Scrambling cipher before lock
+    const codeText = scanDone ? "S-K7-2K901" : `S-${["X9","K2","M4","P7"][Math.floor(localT*24)%4]}-${Math.floor(10000+localT*89999)}`;
+    roundRectPath(ctx, -145, -78, 290, 56, 12);
+    ctx.fillStyle = "#040a1a"; ctx.fill();
+    ctx.fillStyle = "#34d399"; ctx.font = "900 30px monospace";
+    ctx.fillText(codeText, 0, -40);
+    ctx.fillStyle = "#ffffff"; ctx.font = "900 44px Inter, sans-serif";
+    ctx.fillText(scanDone ? "MRP ₹1,499" : `₹${Math.round(1350 + localT * 300)}`, 0, 28);
+    roundRectPath(ctx, -155, 52, 310, 44, 999);
+    ctx.fillStyle = "rgba(16,185,129,0.2)"; ctx.fill();
+    ctx.fillStyle = "#a7f3d0"; ctx.font = "800 13.5px Inter, sans-serif";
+    ctx.fillText("✓ Auto Charm Pricing (49 / 95 / 99)", 0, 79);
+    ctx.fillStyle = "#cbd5e1"; ctx.font = "600 12px Inter, sans-serif";
+    ctx.fillText("Staff NEVER sees ₹950 cost or supplier K7", 0, 118);
+    ctx.restore();
+  }
+
+  // =======================================================
+  // ACT 3 (10-15s): 3D FOLD & STAPLE U-LOOP TAG AT ₹0.10
+  // =======================================================
+  else if (sceneIdx === 2) {
+    const foldP = easeOutCubic(Math.max(0, Math.min(1, (localT - 0.25) / 0.45)));
+    const stapled = localT > 0.72;
+
+    // Left: Value stats
+    ctx.save(); ctx.globalAlpha = enter;
+    ctx.fillStyle = "#fde68a"; ctx.font = "800 16px Inter, sans-serif";
+    ctx.fillText("A4 HAIRLINE B&W OR 58mm THERMAL", 56, 130);
+    ctx.fillStyle = "#fff"; ctx.font = "900 40px Inter, sans-serif";
+    ctx.fillText("U-Loop Tags", 56, 180);
+    ctx.fillStyle = "#34d399"; ctx.font = "900 32px Inter, sans-serif";
+    ctx.fillText("Only ₹0.10 / tag", 56, 224);
+
+    const pills = ["15 Tags per A4 Sheet", "12 mm Blank Staple Overlap", "Back Auto-Flipped 180°", "Zero Holes in Silk Saree"];
+    pills.forEach((txt, i) => {
+      roundRectPath(ctx, 56, 250 + i * 38, 305, 30, 8);
+      ctx.fillStyle = "rgba(255,255,255,0.08)"; ctx.fill();
+      ctx.fillStyle = "#e2e8f0"; ctx.font = "700 13.5px Inter, sans-serif";
+      ctx.fillText("✦  " + txt, 70, 270 + i * 38);
+    });
+    ctx.restore();
+
+    // Right: Animated Folding Tag wrapping around Crimson Silk Saree
+    const tx = 655, ty = 248;
+    ctx.save();
+    // Crimson silk saree ribbon in middle
+    const silkGrad = ctx.createLinearGradient(460, ty - 24, 860, ty + 24);
+    silkGrad.addColorStop(0, "#7f1d1d"); silkGrad.addColorStop(0.5, "#dc2626"); silkGrad.addColorStop(1, "#991b1b");
+    roundRectPath(ctx, 455, ty - 24, 410, 48, 12);
+    ctx.fillStyle = silkGrad; ctx.fill();
+    ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = "#fde68a"; ctx.font = "800 13px Inter, sans-serif"; ctx.textAlign = "right";
+    ctx.fillText("SILK SAREE EDGE", 848, ty + 5);
+
+    // Top half of tag (Front side)
+    const topH = 128;
+    ctx.fillStyle = "#ffffff";
+    roundRectPath(ctx, tx - 110, ty - topH, 220, topH, 10);
+    ctx.fill(); ctx.strokeStyle = "#334155"; ctx.lineWidth = 2; ctx.stroke();
+    // 12mm top staple band
+    ctx.fillStyle = "#e2e8f0"; ctx.fillRect(tx - 108, ty - topH + 2, 216, 24);
+    ctx.fillStyle = "#475569"; ctx.font = "800 10px Inter, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("12 mm BLANK STAPLE BAND", tx, ty - topH + 17);
+    ctx.fillStyle = "#0b1f4d"; ctx.font = "900 14px Inter, sans-serif"; ctx.textAlign = "left";
+    ctx.fillText(shop.slice(0, 16), tx - 96, ty - 68);
+    ctx.fillStyle = "#0f172a"; ctx.font = "900 22px Inter, sans-serif";
+    ctx.fillText("₹1,499", tx - 96, ty - 40);
+    // Mini QR box
+    ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2.5;
+    ctx.strokeRect(tx + 46, ty - 92, 48, 48);
+    ctx.fillStyle = "#0f172a"; ctx.fillRect(tx + 53, ty - 85, 14, 14); ctx.fillRect(tx + 73, ty - 85, 14, 14); ctx.fillRect(tx + 53, ty - 65, 14, 14); ctx.fillRect(tx + 73, ty - 65, 10, 10);
+
+    // Bottom flap folding upward around the silk!
+    const flapScaleY = 1 - foldP * 1.92; // folds from +1 down through 0 up to -0.92 overlapping behind!
+    ctx.save();
+    ctx.translate(tx, ty);
+    ctx.scale(1, flapScaleY);
+    roundRectPath(ctx, -110, 0, 220, topH, 10);
+    ctx.fillStyle = foldP > 0.5 ? "rgba(241,245,249,0.72)" : "#f8fafc"; ctx.fill();
+    ctx.strokeStyle = "#475569"; ctx.lineWidth = 2; ctx.stroke();
+    if (foldP < 0.5) {
+      ctx.fillStyle = "#0f172a"; ctx.font = "800 13px monospace"; ctx.textAlign = "center";
+      ctx.fillText("S-K7-2K901 · 180° FLIP", 0, 48);
+      ctx.fillStyle = "#64748b"; ctx.font = "700 11px Inter, sans-serif";
+      ctx.fillText("7-Day Exchange · Intact Tag", 0, 74);
+      ctx.fillStyle = "#e2e8f0"; ctx.fillRect(-108, topH - 26, 216, 24);
+    }
+    ctx.restore();
+
+    // Metallic Staple Snap Animation at top!
+    if (stapled) {
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillRect(tx - 24, ty - topH + 10, 48, 6);
+      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(tx, ty - topH + 13, 18 + (localT - 0.72) * 60, 0, Math.PI * 2); ctx.stroke();
+      roundRectPath(ctx, tx - 125, ty + 46, 250, 38, 999);
+      ctx.fillStyle = "#059669"; ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = "900 13px Inter, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("✓ STAPLED! ZERO CLOTH DAMAGE", tx, ty + 70);
+    }
+    ctx.restore();
+  }
+
+  // =======================================================
+  // ACT 4 (15-20s): 15s NON-BLOCKING UPI + OWNER APK UTR
+  // =======================================================
+  else if (sceneIdx === 3) {
+    const verified = localT > 0.55;
+    const secCount = Math.min(14, Math.floor(localT * 26));
+
+    // Left: Dynamic QR + Radial 15s Ring
+    ctx.save(); ctx.globalAlpha = enter;
+    roundRectPath(ctx, 64, 108, 360, 290, 20);
+    ctx.fillStyle = "#ffffff"; ctx.fill();
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#0b1f4d"; ctx.font = "900 16px Inter, sans-serif";
+    ctx.fillText(`${shop} · Dynamic UPI QR`, 244, 142);
+    ctx.fillStyle = "#0f172a"; ctx.font = "900 28px Inter, sans-serif";
+    ctx.fillText("₹2,848", 244, 176);
+
+    // Radial ring
+    const rx = 244, ry = 262, rad = 52;
+    ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 10;
+    ctx.beginPath(); ctx.arc(rx, ry, rad, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = verified ? "#059669" : "#153275"; ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.arc(rx, ry, rad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, localT / 0.55));
+    ctx.stroke();
+    ctx.fillStyle = verified ? "#059669" : "#0b1f4d";
+    ctx.font = "900 26px Inter, sans-serif";
+    ctx.fillText(verified ? "✓" : `${secCount}s`, rx, ry + 9);
+
+    ctx.fillStyle = verified ? "#059669" : "#475569";
+    ctx.font = "800 13.5px Inter, sans-serif";
+    ctx.fillText(verified ? "UTR 748291035624 VERIFIED!" : "Auto-matching bank SMS via Owner APK...", 244, 355);
+    ctx.restore();
+
+    // Right: Animated Queue + Non-Blocking Guarantee
+    ctx.save(); ctx.globalAlpha = enter;
+    ctx.fillStyle = "#fde68a"; ctx.font = "800 15px Inter, sans-serif";
+    ctx.fillText("RUSH-HOUR NON-BLOCKING ENGINE", 476, 134);
+    ctx.fillStyle = "#fff"; ctx.font = "900 34px Inter, sans-serif";
+    ctx.fillText("Queues Never Stall", 476, 178);
+
+    // Animated signal pulse from Owner Phone to Counter
+    roundRectPath(ctx, 476, 206, 420, 86, 16);
+    ctx.fillStyle = "rgba(16,185,129,0.14)"; ctx.fill();
+    ctx.strokeStyle = "#34d399"; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = "#a7f3d0"; ctx.font = "800 14px Inter, sans-serif";
+    ctx.fillText("📱 Owner UPI APK  ───▶  ⚡ Counter Auto-Match", 498, 238);
+    ctx.fillStyle = "#e2e8f0"; ctx.font = "600 13px Inter, sans-serif";
+    ctx.fillText("Captures exact UTR & timestamp in 14 seconds.", 498, 266);
+
+    roundRectPath(ctx, 476, 308, 420, 88, 16);
+    ctx.fillStyle = "rgba(250,204,21,0.12)"; ctx.fill();
+    ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = "#fde68a"; ctx.font = "800 14px Inter, sans-serif";
+    ctx.fillText("⏱ What if Bank SMS Lags > 20 Seconds?", 498, 340);
+    ctx.fillStyle = "#e2e8f0"; ctx.font = "600 13px Inter, sans-serif";
+    ctx.fillText("Printing unlocks automatically + Owner Dashboard alerted.", 498, 368);
+    ctx.restore();
+  }
+
+  // =======================================================
+  // ACT 5 (20-25s): SPARKLING 1080p WHATSAPP BILL + PRIVACY
+  // =======================================================
+  else if (sceneIdx === 4) {
+    const pop = easeOutBack(Math.min(1, localT / 0.25));
+
+    // Left: Shimmering 1080p Golden WhatsApp Bill Card
+    ctx.save();
+    ctx.translate(290, 248); ctx.scale(pop, pop);
+    roundRectPath(ctx, -210, -145, 420, 290, 20);
+    const cg = ctx.createLinearGradient(-210, -145, 210, 145);
+    cg.addColorStop(0, "#0b1f4d"); cg.addColorStop(1, "#040a1a");
+    ctx.fillStyle = cg; ctx.fill();
+    ctx.strokeStyle = "#d4af37"; ctx.lineWidth = 3; ctx.stroke();
+
+    // Diagonal golden shimmer sweep
+    const swX = -260 + ((localT * 1.6) % 1.3) * 520;
+    ctx.save();
+    roundRectPath(ctx, -210, -145, 420, 290, 20); ctx.clip();
+    const sh = ctx.createLinearGradient(swX - 60, -145, swX + 60, 145);
+    sh.addColorStop(0, "rgba(253,224,71,0)");
+    sh.addColorStop(0.5, "rgba(253,224,71,0.22)");
+    sh.addColorStop(1, "rgba(253,224,71,0)");
+    ctx.fillStyle = sh; ctx.fillRect(-210, -145, 420, 290);
+    ctx.restore();
+
+    ctx.fillStyle = "#fde68a"; ctx.font = "800 12px Inter, sans-serif"; ctx.textAlign = "left";
+    ctx.fillText("✨ 1080×1520 ANIMATED WHATSAPP BILL", -185, -110);
+    ctx.fillStyle = "#ffffff"; ctx.font = "900 24px Inter, sans-serif";
+    ctx.fillText(shop.toUpperCase(), -185, -76);
+    ctx.fillStyle = "#cbd5e1"; ctx.font = "600 13px Inter, sans-serif";
+    ctx.fillText("Customer: Ananya Verma · Bill #CK-4812", -185, -50);
+
+    roundRectPath(ctx, -185, -30, 370, 68, 12);
+    ctx.fillStyle = "rgba(255,255,255,0.08)"; ctx.fill();
+    ctx.fillStyle = "#ffffff"; ctx.font = "900 22px Inter, sans-serif"; ctx.fillText("₹2,848 PAID", -168, 4);
+    ctx.fillStyle = "#6ee7b7"; ctx.font = "800 14px Inter, sans-serif"; ctx.fillText("+599 Loyalty Credits Earned!", -168, 27);
+
+    // Privacy Redaction Bar animating across Owner Name/UPI
+    roundRectPath(ctx, -185, 54, 370, 56, 12);
+    ctx.fillStyle = "rgba(16,185,129,0.16)"; ctx.fill();
+    ctx.strokeStyle = "#34d399"; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = "#a7f3d0"; ctx.font = "800 13px Inter, sans-serif";
+    ctx.fillText("🔒 STRICT OWNER PRIVACY SHIELD", -168, 78);
+    ctx.fillStyle = "#e2e8f0"; ctx.font = "600 12px Inter, sans-serif";
+    ctx.fillText("Personal Owner Name & UPI ID: 100% HIDDEN", -168, 99);
+    ctx.restore();
+
+    // Right: Ink-Saver B&W Thermal Receipt companion
+    ctx.save(); ctx.globalAlpha = enter;
+    roundRectPath(ctx, 560, 112, 320, 272, 16);
+    ctx.fillStyle = "#ffffff"; ctx.fill();
+    ctx.fillStyle = "#0f172a"; ctx.font = "900 15px monospace"; ctx.textAlign = "center";
+    ctx.fillText(shop.toUpperCase(), 720, 148);
+    ctx.fillStyle = "#475569"; ctx.font = "700 11px monospace";
+    ctx.fillText("B&W THERMAL · 90% INK SAVED", 720, 168);
+    ctx.textAlign = "left"; ctx.fillStyle = "#0f172a"; ctx.font = "700 13px monospace";
+    ctx.fillText("1x Kanjeevaram Silk ..... ₹1,499", 584, 212);
+    ctx.fillText("1x Chanderi Bridal .... ₹1,499", 584, 238);
+    ctx.fillStyle = "#059669";
+    ctx.fillText("Loyalty Redeemed ..... -₹150", 584, 264);
+    ctx.fillStyle = "#0f172a"; ctx.font = "900 16px monospace";
+    ctx.fillText("TOTAL PAID: ₹2,848 (UPI)", 584, 306);
+    roundRectPath(ctx, 584, 326, 272, 36, 999);
+    ctx.fillStyle = "#0b1f4d"; ctx.fill();
+    ctx.fillStyle = "#fde68a"; ctx.font = "800 12px Inter, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("🖨️ Bluetooth 58/80mm · Wi-Fi · USB", 720, 349);
+    ctx.restore();
+  }
+
+  // =======================================================
+  // ACT 6 (25-30s): LIVE SYNC + 44AD TAX + GRAND FINALE
+  // =======================================================
+  else {
+    const finale = easeOutCubic(Math.max(0, Math.min(1, (localT - 0.55) / 0.3)));
+    ctx.save(); ctx.globalAlpha = enter;
+
+    // Animated Phone <-> Web Sync Bridge at top
+    roundRectPath(ctx, 76, 108, 220, 118, 16);
+    ctx.fillStyle = "#0b1f4d"; ctx.fill(); ctx.strokeStyle = "#d4af37"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.font = "900 16px Inter, sans-serif";
+    ctx.fillText("📱 Android App", 186, 152);
+    ctx.fillStyle = "#a7f3d0"; ctx.font = "700 12px Inter, sans-serif";
+    ctx.fillText("Staff & Owner APKs", 186, 178);
+
+    roundRectPath(ctx, 664, 108, 220, 118, 16);
+    ctx.fillStyle = "#0b1f4d"; ctx.fill(); ctx.strokeStyle = "#d4af37"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = "#fff"; ctx.font = "900 16px Inter, sans-serif";
+    ctx.fillText("💻 Web Portal", 774, 152);
+    ctx.fillStyle = "#93c5fd"; ctx.font = "700 12px Inter, sans-serif";
+    ctx.fillText(shop + " Live", 774, 178);
+
+    // Streaming glowing data packets between Phone & Web
+    ctx.strokeStyle = "rgba(250,204,21,0.38)"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(298, 167); ctx.lineTo(662, 167); ctx.stroke();
+    for (let k = 0; k < 3; k++) {
+      const p = ((localT * 1.8 + k * 0.33) % 1);
+      const px = 305 + p * 350;
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath(); ctx.arc(px, 167, 7, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = "#fde68a"; ctx.font = "800 12px Inter, sans-serif";
+    ctx.fillText("⚡ REAL-TIME FIRESTORE SYNC", 480, 146);
+
+    // Bottom: Section 44AD + CA Export + Finale Banner
+    roundRectPath(ctx, 76, 252, 808, 148, 20);
+    ctx.fillStyle = "rgba(16,185,129,0.14)"; ctx.fill();
+    ctx.strokeStyle = "#d4af37"; ctx.lineWidth = 2; ctx.stroke();
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#fde68a"; ctx.font = "800 14px Inter, sans-serif";
+    ctx.fillText("SECTION 44AD (6% DIGITAL · 8% CASH)  ·  1-CLICK CA CSV & JSON BACKUP", 480, 290);
+    ctx.fillStyle = "#ffffff"; ctx.font = `900 ${Math.round(30 + finale * 6)}px Inter, sans-serif`;
+    ctx.fillText(`Start ${shop}'s 14-Day Free Trial Today`, 480, 338);
+    ctx.fillStyle = "#a7f3d0"; ctx.font = "700 15px Inter, sans-serif";
+    ctx.fillText("चित्कृति · ChitKriti — ₹399/mo or ₹2,999/yr · Zero Hardware Required", 480, 374);
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+function updateTrailerHud() {
+  const scenes = getTrailerMeta();
+  const sceneIdx = Math.min(5, Math.floor(Math.min(TRAILER_DURATION - 0.01, trSec) / ACT_SEC));
+  const sc = scenes[sceneIdx];
+
+  // Update Story Progress Segments
+  const bars = document.getElementById("storyBars");
+  if (!bars.children.length) {
+    bars.innerHTML = scenes.map((_, i) => `<div class="story-seg" data-seek-scene="${i}"><div class="story-seg-fill" style="width:0%"></div></div>`).join("");
+    bars.querySelectorAll("[data-seek-scene]").forEach(el => {
+      el.addEventListener("click", () => startTrailer(Number(el.dataset.seekScene) * ACT_SEC));
+    });
+  }
+  const fills = bars.querySelectorAll(".story-seg-fill");
+  for (let i = 0; i < fills.length; i++) {
+    let pct = 0;
+    if (i < sceneIdx) pct = 100;
+    else if (i === sceneIdx) pct = Math.min(100, ((trSec - i * ACT_SEC) / ACT_SEC) * 100);
+    fills[i].style.width = `${pct}%`;
+  }
+
+  // Update HUD text on scene change or language/shop change
+  document.getElementById("hudSceneBadge").textContent = sc.badge;
+  document.getElementById("hudShopTag").textContent = `${userShopName || "Mayuri Silk House"} · App + Web`;
+  document.getElementById("cinemaCaption").textContent = sc.caption;
+  document.getElementById("trTimer").textContent = `00:${String(Math.floor(trSec)).padStart(2, "0")} / 00:45`;
+  document.getElementById("trPlayBtn").textContent = trPlaying
+    ? (currentLang === "hi" ? "⏸ रोकें" : "⏸ Pause")
+    : (currentLang === "hi" ? "▶ 30s चलाएं" : "▶ Play 30s");
+
+  // Update Chapter Pills
+  if (sceneIdx !== trLastSceneIdx) {
+    trLastSceneIdx = sceneIdx;
+    markSceneTested(sceneIdx);
+    if (trPlaying) playTone(440 + sceneIdx * 55, 0.09, "triangle");
+    document.getElementById("trChapters").innerHTML = scenes.map((c, i) => `
+      <button type="button" class="tr-chap ${i === sceneIdx ? 'active' : ''}" data-chap="${i}">
+        <span>${c.chap}</span>
+        ${testedScenes.has(i) ? '<span class="done-check">✓</span>' : ''}
+      </button>
+    `).join("");
+    document.querySelectorAll("[data-chap]").forEach(el => {
+      el.addEventListener("click", () => startTrailer(Number(el.dataset.chap) * ACT_SEC));
+    });
+  }
+}
+
+function renderTrailer() {
+  trLastSceneIdx = -1; // force HUD & chapters refresh
+  updateTrailerHud();
+  drawTrailerFrame();
+}
+
+function trailerLoop(ts) {
+  if (!trLastFrameMs) trLastFrameMs = ts;
+  const dt = Math.min(0.1, (ts - trLastFrameMs) / 1000);
+  trLastFrameMs = ts;
+
+  if (trPlaying) {
+    const vo = document.getElementById("trailerVoAudio");
+    if (vo && soundEnabled && !vo.paused && !vo.ended && vo.readyState >= 2) {
+      trSec = vo.currentTime;
+    } else {
+      trSec += dt;
+    }
+    if (trSec >= TRAILER_DURATION) {
+      if (trLoop) {
+        trSec = 0;
+        syncVoAudio(true);
+      } else {
+        trSec = TRAILER_DURATION;
+        trPlaying = false;
+        syncVoAudio(false);
+      }
+    }
+  }
+  updateTrailerHud();
+  drawTrailerFrame();
+  trRafId = requestAnimationFrame(trailerLoop);
+}
+
+function syncVoAudio(forceSeek) {
+  const vo = document.getElementById("trailerVoAudio");
+  const unlockBtn = document.getElementById("btnUnlockVo");
+  if (!vo) return;
+  vo.muted = !soundEnabled;
+  if (forceSeek) {
+    try { vo.currentTime = Math.max(0, Math.min(TRAILER_DURATION - 0.1, trSec)); } catch (_) {}
+  }
+  if (trPlaying && soundEnabled) {
+    const p = vo.play();
+    if (p && typeof p.then === "function") {
+      p.then(() => {
+        if (unlockBtn) unlockBtn.classList.remove("show");
+      }).catch(() => {
+        if (unlockBtn) unlockBtn.classList.add("show");
+      });
+    }
+  } else {
+    try { vo.pause(); } catch (_) {}
+    if (unlockBtn && !soundEnabled) unlockBtn.classList.remove("show");
+  }
+}
+
+function startTrailer(startAtSec) {
+  if (typeof startAtSec === "number") trSec = startAtSec;
+  trPlaying = true;
+  trLastFrameMs = 0;
+  trLastSceneIdx = -1;
+  syncVoAudio(true);
+  if (trRafId) cancelAnimationFrame(trRafId);
+  trRafId = requestAnimationFrame(trailerLoop);
+}
+
+function toggleTrailer() {
+  trPlaying = !trPlaying;
+  if (trPlaying && trSec >= TRAILER_DURATION) trSec = 0;
+  trLastFrameMs = 0;
+  syncVoAudio(true);
+  updateTrailerHud();
+}
+
+document.getElementById("btnUnlockVo").addEventListener("click", e => {
+  e.stopPropagation();
+  soundEnabled = true;
+  const btn = document.getElementById("btnSoundToggle");
+  btn.classList.add("on");
+  btn.textContent = "🔊 Hindi Voice On";
+  syncVoAudio(true);
+});
+
+// Click canvas to pause/play, or click floating CTA to jump straight to that feature in Playground
+document.getElementById("trailerCanvas").addEventListener("click", toggleTrailer);
+document.getElementById("btnCinemaTryLive").addEventListener("click", () => {
+  const sceneIdx = Math.min(5, Math.floor(Math.min(TRAILER_DURATION - 0.01, trSec) / ACT_SEC));
+  playChime();
+  flyToFeature(sceneIdx);
+});
+window.addEventListener("resize", drawTrailerFrame);
+
+/* =========================================================
+   PLAYGROUND (6 LIVE TABS POWERED BY VASTRA ENGINE)
+   ========================================================= */
+const TABS = {
+  en: [
+    { title: "Owner-Secret Part Code & Charm Pricing", desc: "Turn wholesale cost into an encrypted Part Code only you can decode, and snap MRP automatically to high-converting 49/95/99 charm endings.", bullets: ["Hides supplier, purchase date & real cost from staff", "Auto-snaps to ₹1,499 / ₹1,995 style retail psychology", "Raw wholesaler bill photo is immediately discarded"] },
+    { title: "Fold & Staple U-Loop MRP Tag Studio", desc: "Generate razor-sharp hairline B&W tags for A4 sheets (15 tags/page) or ₹0-ink 58mm thermal rolls with 12 mm overlapping staple bands.", bullets: ["Cloth stays 100% inside the folded U-loop bottom edge", "Front shows Logo + QR; Back auto-flips 180° with MRP", "Choose Tag Qty (0 to skip, bill qty, or custom)"] },
+    { title: "1-Tap Tag-Scan & Loyalty Checkout", desc: "Scan any QR or handwritten tag at the counter. Preview the complete bill with loyalty points and owner-approved discount caps before payment.", bullets: ["Staff locked to 0% discount unless Owner PIN/approval", "Customers earn & redeem loyalty credits in 1 tap", "Saves only tightly cropped tag + bill records"] },
+    { title: "Non-Blocking 20s UPI / UTR Auto-Verify", desc: "Generate dynamic UPI QR, capture Payment Time + UTR automatically in 15 seconds—and never stall the counter queue if bank SMS lags.", bullets: ["Auto-verifies within 15–20 seconds via Owner APK", "If >20s, unlocks Print/Share & alerts Owner Dashboard", "Zero false payment anxiety during rush hours"] },
+    { title: "1080p Animated WhatsApp Bill + B&W Print", desc: "Two separate output buttons give customers a festive digital keepsake on WhatsApp while saving 90% ink on counter thermal/A4 printouts.", bullets: ["Sparkling 1080×1520 animated bill card branded with your shop", "Strict privacy: Owner name & UPI ID never printed on bills", "Supports Bluetooth 58/80mm, Wi-Fi & USB-OTG printers"] },
+    { title: "Real-Time Sync, Section 44AD & Fort Backup", desc: "Every sale on Android appears instantly on your browser. Track Section 44AD (6% digital / 8% cash) tax estimates and export CA packs in 1 click.", bullets: ["Simultaneous Website ↔ Android App Firestore sync", "1-Click full CA CSV & JSON backup anytime", "In-app Settings → Check for Updates keeps all logins"] }
+  ],
+  hi: [
+    { title: "गुप्त पार्ट कोड और चार्म प्राइसिंग", desc: "होलसेल लागत को ऐसे गुप्त कोड में बदलें जिसे सिर्फ मालिक समझ सके, और MRP को अपने-आप 49/95/99 जैसे आकर्षक रेट पर सेट करें।", bullets: ["स्टाफ को सप्लायर, तारीख और खरीद रेट कभी नहीं दिखता", "₹1,499 या ₹1,995 जैसे ग्राहक-आकर्षक रेट अपने-आप बनते हैं", "होलसेलर बिल की कच्ची फोटो तुरंत हट जाती है"] },
+    { title: "फोल्ड और स्टेपल U-लूप MRP टैग स्टूडियो", desc: "A4 पेपर पर 15 B&W टैग या बिना स्याही वाले 58mm थर्मल रोल पर 12 mm स्टेपल पट्टी के साथ एकदम साफ B&W टैग प्रिंट करें।", bullets: ["साड़ी का कपड़ा U-फोल्ड के अंदर पूरी तरह सुरक्षित रहता है", "आगे लोगो व QR; पीछे 180° उल्टा पार्ट कोड, MRP व एक्सचेंज", "हर आइटम के लिए मनचाही टैग संख्या चुनें"] },
+    { title: "1-टैप टैग स्कैन और लॉयल्टी चेकआउट", desc: "काउंटर पर QR या हाथ से लिखा टैग स्कैन करें। पेमेंट से पहले लॉयल्टी पॉइंट्स और छूट के साथ पूरा लाइव बिल देखें।", bullets: ["बिना मालिक की अनुमति के स्टाफ 0% छूट दे सकता है", "ग्राहक 1 टैप में लॉयल्टी क्रेडिट कमाएं और भुनाएं", "सिर्फ साफ क्रॉप किया टैग और बिल रिकॉर्ड सेव होता है"] },
+    { title: "बिना रुके 20 सेकंड UPI / UTR ऑटो-जांच", desc: "डायनामिक UPI QR दिखाएं और 15 सेकंड में UTR व समय रिकॉर्ड करें—नेटवर्क धीमा होने पर भी काउंटर की लाइन कभी नहीं रुकेगी।", bullets: ["ओनर APK से 15–20 सेकंड में ऑटो-वेरिफाई", "20 सेकंड से अधिक देरी पर तुरंत प्रिंट अनलॉक व मालिक को अलर्ट", "त्योहारी भीड़ में भी तेज़ और सुरक्षित बिलिंग"] },
+    { title: "1080p एनिमेटेड WhatsApp बिल और B&W प्रिंट", desc: "ग्राहक को WhatsApp पर शाही चमकता बिल भेजें, या काउंटर पर बिना स्याही बर्बाद किए B&W थर्मल/A4 रसीद प्रिंट करें।", bullets: ["1080×1520 एनिमेटेड बिल कार्ड + शॉप विज़िटिंग कार्ड", "पूरी प्राइवेसी: बिल पर मालिक का नाम या UPI ID कभी नहीं छपता", "ब्लूटूथ 58/80mm, Wi-Fi और USB प्रिंटर सपोर्ट"] },
+    { title: "लाइव सिंक, Section 44AD टैक्स और बैकअप", desc: "फोन पर बना हर बिल तुरंत वेबसाइट पर दिखता है। Section 44AD (6% डिजिटल / 8% कैश) टैक्स देखें और 1 क्लिक में CA बैकअप पाएं।", bullets: ["वेबसाइट ↔ एंड्रॉइड ऐप के बीच तुरंत रियल-टाइम सिंक", "1-क्लिक में पूरा CA CSV और JSON डेटा एक्सपोर्ट", "ऐप के अंदर से ही बिना डेटा खोए आसान अपडेट"] }
+  ]
+};
+
+function selectTab(idx) {
+  currentTab = idx;
+  document.querySelectorAll(".exp-tab").forEach((b, i) => b.classList.toggle("active", i === idx));
+  const data = TABS[currentLang][idx];
+  document.getElementById("stageTitle").textContent = data.title;
+  document.getElementById("stageDesc").textContent = data.desc;
+  document.getElementById("stageBullets").innerHTML = data.bullets.map(b => `<li>${b}</li>`).join("");
+  renderStage(idx);
+}
+
+function flyToFeature(idx) {
+  selectTab(idx);
+  const box = document.getElementById("explorerBox");
+  box.classList.remove("flash");
+  void box.offsetWidth;
+  box.classList.add("flash");
+  document.getElementById("explorer").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function renderStage(idx) {
+  const el = document.getElementById("stageInteractive");
+  const isHi = currentLang === "hi";
+  const shopSafe = escapeHtml(userShopName || "Mayuri Silk House");
+
+  if (idx === 0) {
+    const mrp = VastraEngine.computeCharmPrice(demoCost, demoMargin);
+    const code = VastraEngine.encodePartCode({ category: "saree", wholesalerCode: "K7", purchaseDate: "2026-12-15", lotSeq: 1 });
+    const decoded = VastraEngine.decodePartCode(code);
+    el.innerHTML = `
+      <div class="ctrl-row"><label><span>${isHi ? "खरीद लागत (Cost)" : "Wholesale Cost"}</span><span>₹${demoCost}</span></label><input id="pgCost" type="range" min="300" max="5000" step="50" value="${demoCost}" /></div>
+      <div class="ctrl-row"><label><span>${isHi ? "टारगेट मार्जिन (%)" : "Target Margin (%)"}</span><span>${demoMargin}%</span></label><input id="pgMargin" type="range" min="15" max="120" step="5" value="${demoMargin}" /></div>
+      <div class="u-tag">
+        <div class="staple-band">${isHi ? "गुप्त मालिक कोड · स्टाफ से छिपा" : "Owner-Secret Cipher · Staff Hidden"}</div>
+        <div style="font-family:monospace;font-size:16px;font-weight:900;color:#0b1f4d;">${code}</div>
+        <div style="font-size:12px;color:#475569;margin-top:2px;">${shopSafe} · Kanjeevaram Silk</div>
+        <div style="font-size:29px;font-weight:900;color:#0f172a;margin:4px 0;">₹${mrp.toLocaleString("en-IN")}</div>
+        <button type="button" id="pgDecodeBtn" class="btn btn-outline-dark btn-sm" style="margin-top:4px;">${showOwnerDecode ? "🔒 Hide Owner Decode" : "🔓 Decode as Owner"}</button>
+        ${showOwnerDecode && decoded ? `<div style="margin-top:8px;font-size:11px;background:#fef3c7;padding:6px;border-radius:8px;color:#78350f;font-weight:700;">Cat: ${decoded.category.toUpperCase()} · Wholesaler: ${decoded.wholesalerCode} · Date: ${decoded.purchaseDate} · Lot #${decoded.lotSeq}</div>` : ""}
+      </div>`;
+    document.getElementById("pgCost").addEventListener("input", e => { demoCost = +e.target.value; renderStage(0); });
+    document.getElementById("pgMargin").addEventListener("input", e => { demoMargin = +e.target.value; renderStage(0); });
+    document.getElementById("pgDecodeBtn").addEventListener("click", () => { showOwnerDecode = !showOwnerDecode; renderStage(0); });
+  } else if (idx === 1) {
+    el.innerHTML = `
+      <div style="display:flex;gap:8px;justify-content:center;margin-bottom:12px;">
+        <button type="button" id="pgA4" class="btn btn-sm ${tagMode==='a4'?'btn-royal':'btn-outline-dark'}">${isHi ? "A4 शीट (15 टैग)" : "A4 Sheet (15 Tags)"}</button>
+        <button type="button" id="pgTh" class="btn btn-sm ${tagMode==='thermal'?'btn-royal':'btn-outline-dark'}">${isHi ? "58mm थर्मल रोल" : "58mm Thermal Roll"}</button>
+      </div>
+      <div class="u-tag" style="max-width:255px;">
+        <div class="staple-band">12 mm ${isHi ? "खाली स्टेपल ओवरलैप पट्टी" : "Blank Staple Overlap Band"}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 4px;border-bottom:1px dashed #cbd5e1;">
+          <div style="text-align:left;"><div style="font-size:11px;font-weight:800;color:#0b1f4d;">${shopSafe}</div><div style="font-size:10px;color:#64748b;">${tagMode === "a4" ? "A4 Hairline B&W (₹0.10)" : "58mm ₹0-Ink Thermal"}</div></div>
+          <div style="width:40px;height:40px;border:2px solid #0f172a;display:grid;place-items:center;font-size:9px;font-weight:900;">QR</div>
+        </div>
+        <div style="padding:7px 0;font-size:10px;color:#b4860b;font-weight:800;">⤴ ${isHi ? "साड़ी का कपड़ा U-फोल्ड के अंदर" : "Cloth Pressed Inside U-Fold"} ⤵</div>
+        <div style="border-top:1px dashed #cbd5e1;padding-top:8px;">
+          <div style="font-family:monospace;font-weight:900;font-size:13px;">S-K7-2K901 · ₹1,499</div>
+          <div style="font-size:10px;color:#64748b;">7-Day Exchange · Intact Tag</div>
+        </div>
+        <div class="staple-band" style="margin-top:8px;margin-bottom:0;">12 mm ${isHi ? "मैचिंग बैक स्टेपल" : "Matching Back Staple"}</div>
+      </div>`;
+    document.getElementById("pgA4").addEventListener("click", () => { tagMode = "a4"; renderStage(1); });
+    document.getElementById("pgTh").addEventListener("click", () => { tagMode = "thermal"; renderStage(1); });
+  } else if (idx === 2) {
+    const subtotal = cartCount * 1499;
+    const ownerDisc = ownerPinUnlocked ? Math.round(subtotal * 0.05) : 0;
+    const loyalty = redeemLoyalty ? 150 : 0;
+    const total = Math.max(0, subtotal - ownerDisc - loyalty);
+    el.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:6px;flex-wrap:wrap;">
+        <button type="button" id="pgAddCart" class="btn btn-royal btn-sm">📷 ${isHi ? "+ साड़ी टैग स्कैन करें" : "+ Scan Saree Tag"}</button>
+        <button type="button" id="pgOwnerPin" class="btn btn-outline-dark btn-sm">${ownerPinUnlocked ? "🔓 Owner 5% Active" : "🔒 Staff Cap: 0%"}</button>
+        <button type="button" id="pgResetCart" class="btn btn-outline-dark btn-sm">${isHi ? "रीसेट" : "Reset"}</button>
+      </div>
+      <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:12px;font-size:13px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span>${cartCount} × Kanjeevaram Saree (₹1,499)</span><strong>₹${subtotal.toLocaleString("en-IN")}</strong></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;color:#b4860b;"><span>${isHi ? "छूट स्थिति" : "Discount Policy"}</span><strong>${ownerPinUnlocked ? "-₹" + ownerDisc + " (Owner 5%)" : "0% Locked 🔒"}</strong></div>
+        <label style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;padding:6px 0;border-top:1px dashed #cbd5e1;">
+          <span><input id="pgRedeem" type="checkbox" ${redeemLoyalty ? "checked" : ""} /> ${isHi ? "लॉयल्टी क्रेडिट घटाएं" : "Redeem Loyalty Credits"}</span>
+          <strong style="color:#059669;">-₹${loyalty}</strong>
+        </label>
+        <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:900;border-top:1.5px solid #0f172a;padding-top:8px;margin-top:4px;">
+          <span>${isHi ? "कुल देय राशि" : "Payable Total"}</span><span>₹${total.toLocaleString("en-IN")}</span>
+        </div>
+      </div>`;
+    document.getElementById("pgAddCart").addEventListener("click", () => { cartCount = Math.min(9, cartCount + 1); playTone(740, 0.08, "sine"); renderStage(2); });
+    document.getElementById("pgOwnerPin").addEventListener("click", () => { ownerPinUnlocked = !ownerPinUnlocked; renderStage(2); });
+    document.getElementById("pgResetCart").addEventListener("click", () => { cartCount = 1; ownerPinUnlocked = false; renderStage(2); });
+    document.getElementById("pgRedeem").addEventListener("change", e => { redeemLoyalty = e.target.checked; renderStage(2); });
+  } else if (idx === 3) {
+    let statusHtml = "";
+    if (upiState === "idle") statusHtml = `<div class="upi-ring">UPI</div><div style="font-size:12.5px;color:#475569;">${isHi ? "डायनामिक UPI QR तैयार है" : "Dynamic UPI QR ready to verify"}</div>`;
+    else if (upiState === "verifying") statusHtml = `<div class="upi-ring spinning">15s</div><div style="font-size:12.5px;color:#153275;font-weight:700;">${isHi ? "ओनर APK से UTR जांचा जा रहा है..." : "Matching UTR via Owner APK..."}</div>`;
+    else if (upiState === "verified") statusHtml = `<div class="upi-ring" style="border-color:#059669;color:#059669;">✓</div><div style="font-size:12.5px;color:#059669;font-weight:800;">UTR: 748291035624 · ${isHi ? "वेरिफाइड! प्रिंट तैयार" : "VERIFIED! Ready to Print"}</div>`;
+    else statusHtml = `<div class="upi-ring" style="border-color:#d97706;color:#d97706;">!</div><div style="font-size:12.5px;color:#b45309;font-weight:800;">PENDING_VERIFICATION · ${isHi ? "प्रिंट अनलॉक! मालिक को अलर्ट भेजा गया" : "Print Unlocked! Owner Alerted"}</div>`;
+    el.innerHTML = `
+      <div style="text-align:center;">
+        ${statusHtml}
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap;">
+          <button type="button" id="pgSimUpi" class="btn btn-emerald btn-sm">${isHi ? "⚡ 15s ऑटो-वेरिफाई चलाएं" : "⚡ Simulate 15s Verify"}</button>
+          <button type="button" id="pgSimDelay" class="btn btn-outline-dark btn-sm">${isHi ? ">20s देरी टेस्ट करें" : "Test >20s Delay"}</button>
+        </div>
+      </div>`;
+    document.getElementById("pgSimUpi").addEventListener("click", () => {
+      clearTimeout(upiTimerId);
+      upiState = "verifying";
+      renderStage(3);
+      upiTimerId = setTimeout(() => {
+        upiState = "verified";
+        playChime();
+        if (currentTab === 3) renderStage(3);
+      }, 1000);
+    });
+    document.getElementById("pgSimDelay").addEventListener("click", () => {
+      clearTimeout(upiTimerId);
+      upiState = "delayed";
+      renderStage(3);
+    });
+  } else if (idx === 4) {
+    el.innerHTML = `
+      <div style="display:flex;gap:8px;justify-content:center;margin-bottom:12px;">
+        <button type="button" id="pgBillWa" class="btn btn-sm ${billMode==='wa'?'btn-emerald':'btn-outline-dark'}">🎉 ${isHi ? "WhatsApp GIF बिल" : "WhatsApp GIF Bill"}</button>
+        <button type="button" id="pgBillBw" class="btn btn-sm ${billMode==='bw'?'btn-royal':'btn-outline-dark'}">🖨️ ${isHi ? "B&W थर्मल प्रिंट" : "B&W Thermal Print"}</button>
+      </div>
+      ${billMode === "wa" ? `
+        <div class="wa-bill-anim">
+          <div style="font-size:11px;color:#fde68a;font-weight:800;">✨ 1080×1520 ANIMATED BILL CARD</div>
+          <div style="font-size:16px;font-weight:900;margin:4px 0;">${shopSafe.toUpperCase()}</div>
+          <div style="font-size:12px;color:#cbd5e1;">Bill #CK-4812 · ₹2,848 Paid via UPI</div>
+          <div style="margin-top:8px;font-size:11px;background:rgba(255,255,255,0.1);padding:6px 8px;border-radius:8px;">🔒 ${isHi ? "गोपनीयता: मालिक का नाम व UPI ID बिल पर नहीं" : "Privacy: Owner name & UPI ID hidden"}</div>
+        </div>
+      ` : `
+        <div style="background:#fff;border:1.5px solid #0f172a;padding:12px;font-family:monospace;font-size:11.5px;border-radius:8px;">
+          <div style="text-align:center;font-weight:900;border-bottom:1px dashed #0f172a;padding-bottom:4px;">${shopSafe.toUpperCase()}</div>
+          <div style="margin:6px 0;">1x Kanjeevaram Silk ..... ₹1,499<br>1x Chanderi Bridal ..... ₹1,499<br>Loyalty Credit ....... -₹150</div>
+          <div style="border-top:1px dashed #0f172a;padding-top:4px;font-weight:900;">TOTAL PAID: ₹2,848 (B&amp;W Ink-Saver)</div>
+        </div>
+      `}`;
+    document.getElementById("pgBillWa").addEventListener("click", () => { billMode = "wa"; renderStage(4); });
+    document.getElementById("pgBillBw").addEventListener("click", () => { billMode = "bw"; renderStage(4); });
+  } else {
+    const totalSales = 1000000;
+    const digAmt = Math.round(totalSales * digitalShare / 100);
+    const cashAmt = totalSales - digAmt;
+    const profit44ad = Math.round(digAmt * 0.06 + cashAmt * 0.08);
+    el.innerHTML = `
+      <div class="ctrl-row"><label><span>${isHi ? "डिजिटल (UPI/Card) बिक्री हिस्सा" : "Digital (UPI/Card) Sales Share"}</span><span>${digitalShare}%</span></label><input id="pgDigShare" type="range" min="0" max="100" step="5" value="${digitalShare}" /></div>
+      <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:12px;font-size:12.5px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span>${isHi ? "कुल वार्षिक टर्नओवर (उदाहरण)" : "Sample Annual Turnover"}</span><strong>₹10,00,000</strong></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px;color:#059669;"><span>${isHi ? "6% डिजिटल + 8% कैश अनुमानित आय (44AD)" : "Sec 44AD Profit (6% Dig / 8% Cash)"}</span><strong>₹${profit44ad.toLocaleString("en-IN")}</strong></div>
+        <div style="margin-top:8px;padding-top:8px;border-top:1px dashed #cbd5e1;color:#153275;font-weight:800;">🔄 ${isHi ? "फोन ↔ वेबसाइट लाइव सिंक चालू · 1-क्लिक CA CSV तैयार" : "Phone ↔ Web Live Sync Active · 1-Click CA CSV Ready"}</div>
+      </div>`;
+    document.getElementById("pgDigShare").addEventListener("input", e => { digitalShare = +e.target.value; renderStage(5); });
+  }
+}
+
+/* =========================================================
+   ROI CALCULATOR
+   ========================================================= */
+function updateRoi() {
+  const bills = Number(document.getElementById("roiBills").value);
+  const avg = Number(document.getElementById("roiAvg").value);
+  const tags = Number(document.getElementById("roiTags").value);
+  const staff = Number(document.getElementById("roiStaff").value);
+
+  document.getElementById("roiValBills").textContent = `${bills.toLocaleString("en-IN")} / mo`;
+  document.getElementById("roiValAvg").textContent = `₹${avg.toLocaleString("en-IN")}`;
+  document.getElementById("roiValTags").textContent = `${tags.toLocaleString("en-IN")} / mo`;
+  document.getElementById("roiValStaff").textContent = `${staff} staff`;
+
+  const hwSaved = 35000;
+  const tagSaved = Math.round(tags * 12 * 1.1); // ₹1.20 - ₹0.10 = ₹1.10/tag
+  const annualSales = bills * avg * 12;
+  const leakRate = Math.min(0.018, 0.006 + staff * 0.0015);
+  const leakSaved = Math.round(annualSales * leakRate);
+  const totalBenefit = hwSaved + tagSaved + leakSaved;
+  const paybackDays = Math.max(1, Math.round((2999 / totalBenefit) * 365));
+  const multiple = (totalBenefit / 2999).toFixed(1);
+
+  document.getElementById("roiTotalBenefit").textContent = `₹${totalBenefit.toLocaleString("en-IN")}`;
+  document.getElementById("roiHw").textContent = `₹${hwSaved.toLocaleString("en-IN")}`;
+  document.getElementById("roiTagSave").textContent = `₹${tagSaved.toLocaleString("en-IN")}`;
+  document.getElementById("roiLeak").textContent = `₹${leakSaved.toLocaleString("en-IN")}`;
+  document.getElementById("roiMultiple").textContent = `${multiple}×`;
+  document.getElementById("roiPayback").textContent = currentLang === "hi"
+    ? `वार्षिक प्लान (₹2,999) की वसूली ~${paybackDays} दिनों में हो जाती है`
+    : `Annual Plan (₹2,999) pays for itself in ~${paybackDays} days`;
+}
+
+/* =========================================================
+   LANGUAGE, MODALS & EVENT WIRING
+   ========================================================= */
+function setLang(lang) {
+  currentLang = lang;
+  try { localStorage.setItem("ck_lang", lang); } catch (_) {}
+  document.getElementById("btnEn").classList.toggle("active", lang === "en");
+  document.getElementById("btnHi").classList.toggle("active", lang === "hi");
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const k = el.getAttribute("data-i18n");
+    if (I18N[lang][k]) el.textContent = I18N[lang][k];
+  });
+  markSceneTested(-1); // refresh pill language without adding -1
+  testedScenes.delete(-1);
+  const pill = document.getElementById("trScorePill");
+  pill.textContent = testedScenes.size === 6
+    ? (lang === "hi" ? "🏆 सभी 6 सीन देखे! ट्रायल के लिए तैयार" : "🏆 6 / 6 Scenes Watched — Ready for Free Trial!")
+    : (lang === "hi" ? `✨ ${testedScenes.size} / 6 सीन देखे` : `✨ ${testedScenes.size} / 6 Scenes Watched`);
+  renderTrailer();
+  selectTab(currentTab);
+  updateRoi();
+  if (typeof renderStaffScreen === 'function') renderStaffScreen();
+}
+
+function openPortalModal() {
+  document.getElementById("portalShopSubtitle").textContent = `Showroom: ${userShopName || "Mayuri Silk House"}`;
+  document.getElementById("portalVerifyResult").textContent = "";
+  document.getElementById("portalModal").classList.add("open");
+}
+
+function closePortalModal() {
+  document.getElementById("portalModal").classList.remove("open");
+}
+
+function sendTrialWhatsApp() {
+  const shop = document.getElementById("trShop").value.trim() || userShopName || (currentLang === "hi" ? "मेरा शोरूम" : "My Showroom");
+  const city = document.getElementById("trCity").value.trim() || "India";
+  const msg = currentLang === "hi"
+    ? `नमस्ते चित्कृति टीम, मैं "${shop}" (${city}) के लिए चित्कृति (ChitKriti) का 14-दिन का फ्री ट्रायल शुरू करना चाहता/चाहती हूँ।`
+    : `Hi Team ChitKriti, I want to start the 14-day free trial of ChitKriti for "${shop}" (${city}).`;
+  showToast(currentLang === "hi" ? `WhatsApp ट्रायल संदेश "${shop}" के लिए तैयार!` : `Opening WhatsApp trial setup for "${shop}"...`);
+  window.open("https://wa.me/916204003259?text=" + encodeURIComponent(msg), "_blank", "noopener");
+}
+
+function sendTrialEmail() {
+  const shop = document.getElementById("trShop").value.trim() || userShopName || (currentLang === "hi" ? "मेरा शोरूम" : "My Showroom");
+  const city = document.getElementById("trCity").value.trim() || "India";
+  const subject = currentLang === "hi"
+    ? `चित्कृति (ChitKriti) 14-दिन फ्री ट्रायल — ${shop} (${city})`
+    : `ChitKriti 14-Day Free Trial Request — ${shop} (${city})`;
+  const body = currentLang === "hi"
+    ? `नमस्ते चित्कृति टीम,\n\nमैं "${shop}" (${city}) के लिए चित्कृति (ChitKriti) का 14-दिन का फ्री ट्रायल शुरू करना चाहता/चाहती हूँ।\n\nकृपया मुझे सेटअप की जानकारी भेजें।`
+    : `Hi Team ChitKriti,\n\nI want to start the 14-day free trial of ChitKriti for "${shop}" (${city}).\n\nPlease share the onboarding setup details.`;
+  showToast(currentLang === "hi" ? `ईमेल (cheragstudent@gmail.com) खुल रहा है...` : `Opening email to cheragstudent@gmail.com...`);
+  window.location.href = "mailto:cheragstudent@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+}
+
+// Wire all static controls
+document.getElementById("btnEn").addEventListener("click", () => setLang("en"));
+document.getElementById("btnHi").addEventListener("click", () => setLang("hi"));
+document.getElementById("btnMobileMenu").addEventListener("click", () => {
+  document.getElementById("mobileDrawer").classList.toggle("open");
+});
+document.querySelectorAll("[data-close-drawer]").forEach(a => {
+  a.addEventListener("click", () => document.getElementById("mobileDrawer").classList.remove("open"));
+});
+
+document.querySelectorAll("[data-fly]").forEach(el => {
+  el.addEventListener("click", () => flyToFeature(Number(el.dataset.fly)));
+});
+document.querySelectorAll(".exp-tab").forEach(btn => {
+  btn.addEventListener("click", () => selectTab(Number(btn.dataset.tab)));
+});
+
+document.getElementById("trailerShopInput").addEventListener("input", e => {
+  userShopName = e.target.value.trim() || "Mayuri Silk House";
+  document.getElementById("trShop").value = e.target.value;
+  renderTrailer();
+  renderStage(currentTab);
+});
+
+document.getElementById("btnSoundToggle").addEventListener("click", () => {
+  soundEnabled = !soundEnabled;
+  const btn = document.getElementById("btnSoundToggle");
+  btn.classList.toggle("on", soundEnabled);
+  btn.textContent = soundEnabled ? "🔊 Hindi Voice On" : "🔇 Voice Muted";
+  syncVoAudio(true);
+});
+
+document.getElementById("trPlayBtn").addEventListener("click", toggleTrailer);
+document.getElementById("trRestartBtn").addEventListener("click", () => startTrailer(0));
+document.getElementById("trPrevBtn").addEventListener("click", () => {
+  const cur = Math.min(5, Math.floor(Math.min(TRAILER_DURATION - 0.01, trSec) / ACT_SEC));
+  startTrailer(Math.max(0, cur - 1) * ACT_SEC);
+});
+document.getElementById("trNextBtn").addEventListener("click", () => {
+  const cur = Math.min(5, Math.floor(Math.min(TRAILER_DURATION - 0.01, trSec) / ACT_SEC));
+  startTrailer(Math.min(5, cur + 1) * ACT_SEC);
+});
+document.getElementById("heroTrailerBtn").addEventListener("click", () => startTrailer(0));
+document.getElementById("navTrailerLink").addEventListener("click", () => startTrailer(0));
+
+["roiBills", "roiAvg", "roiTags", "roiStaff"].forEach(id => {
+  document.getElementById(id).addEventListener("input", updateRoi);
+});
+
+document.getElementById("btnOpenPortal").addEventListener("click", () => { window.location.href = "./index.html"; });
+document.getElementById("btnPortalFromOb").addEventListener("click", () => { window.location.href = "./index.html"; });
+document.getElementById("btnFooterPortal").addEventListener("click", () => { window.location.href = "./index.html"; });
+document.getElementById("btnClosePortal").addEventListener("click", closePortalModal);
+document.getElementById("portalModal").addEventListener("click", e => {
+  if (e.target.id === "portalModal") closePortalModal();
+});
+document.getElementById("btnVerifyCode").addEventListener("click", () => {
+  const code = document.getElementById("portalCodeInput").value.trim();
+  const res = document.getElementById("portalVerifyResult");
+  if (/^\d{6}$/.test(code)) {
+    playChime();
+    res.style.color = "#34d399";
+    res.textContent = `✓ Code ${code} accepted! On your live site, this unlocks ${userShopName}'s synced counter dashboard.`;
+  } else {
+    res.style.color = "#fda4af";
+    res.textContent = "Please enter any 6-digit numeric activation code to test.";
+  }
+});
+
+document.getElementById("btnSendTrial").addEventListener("click", sendTrialWhatsApp);
+document.getElementById("btnSendEmail").addEventListener("click", sendTrialEmail);
+
+
+/* =========================================================
+   STAFF MODE (MOBILE CAMERA CAPTURE) <-> OWNER COCKPIT SYNC
+   ========================================================= */
+let activeStaffTile = "photo";
+let snappedPhotoCount = 12;
+let ownerMarginTotal = 14820;
+
+function renderStaffScreen() {
+  const box = document.getElementById("staffScreenBox");
+  if (!box) return;
+  const hi = currentLang === "hi";
+  const shopSafe = escapeHtml(userShopName || "Mayuri Silk House");
+
+  if (activeStaffTile === "photo") {
+    box.innerHTML = `
+      <div class="cam-viewfinder">
+        <div class="cam-flash" id="staffCamFlash"></div>
+        <div style="font-size:11px;color:#7dd3fc;font-weight:800;margin-bottom:6px;">📷 ${hi ? "मोबाइल रियर कैमरा (capture=environment)" : "MOBILE REAR CAMERA (capture=environment)"}</div>
+        <div style="background:#fff;color:#0f172a;border-radius:8px;padding:8px;font-family:monospace;font-size:11px;max-width:220px;margin:0 auto 10px;">
+          <strong>${shopSafe} · Parchi #108</strong><br>
+          1x Kanjeevaram Saree — ₹1,499<br>
+          Customer: 98XXXXXX10
+        </div>
+        <button type="button" id="btnSnapPaperBill" class="btn btn-gold btn-sm">📸 ${hi ? "पर्ची फोटो खींचें व सिंक करें" : "Snap Paper Bill & Sync to Owner"}</button>
+      </div>`;
+    document.getElementById("btnSnapPaperBill").addEventListener("click", () => {
+      const fl = document.getElementById("staffCamFlash");
+      if (fl) { fl.classList.add("boom"); setTimeout(() => fl.classList.remove("boom"), 220); }
+      playChime();
+      snappedPhotoCount += 1;
+      ownerMarginTotal += 549;
+      document.getElementById("ownerAuditCount").textContent = `${snappedPhotoCount} / ${snappedPhotoCount}`;
+      document.getElementById("ownerMarginVal").textContent = `₹${ownerMarginTotal.toLocaleString("en-IN")}`;
+      const feed = document.getElementById("ownerAuditFeed");
+      feed.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <span style="font-weight:900;color:#fde68a;">🔔 NEW MOBILE PHOTO SYNCED!</span>
+          <span style="font-size:10.5px;background:#059669;color:#fff;padding:2px 8px;border-radius:999px;font-weight:800;">18 KB WebP</span>
+        </div>
+        <div><strong>Parchi #${100 + snappedPhotoCount}</strong> captured from Staff Phone · Total ₹1,499 · <strong style="color:#6ee7b7;">Owner Margin: +₹549 (58%)</strong> · Synced to Google Drive Vault.</div>`;
+      showToast(hi ? "📸 पर्ची फोटो मालिक के कॉकपिट में सिंक हो गई!" : "📸 Mobile bill photo synced live to Owner Audit Cockpit!");
+    });
+  } else if (activeStaffTile === "bill") {
+    box.innerHTML = `
+      <div style="font-size:12px;color:#e2e8f0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong>🧾 ${hi ? "स्टाफ काउंटर बिलिंग" : "Staff Counter Billing"}</strong>
+          <button type="button" id="btnStaffTagCam" class="btn btn-royal btn-sm" style="padding:4px 10px;font-size:11px;">📷 ${hi ? "टैग स्कैन" : "Scan Tag Cam"}</button>
+        </div>
+        <div style="background:rgba(255,255,255,0.06);border-radius:10px;padding:10px;margin-bottom:8px;font-family:monospace;">
+          Code: <strong style="color:var(--gold-300);">S-K7-2K901</strong> · MRP: <strong>₹1,499</strong><br>
+          <span style="color:#fda4af;">Self-Discount: 0% Locked 🔒</span>
+        </div>
+        <div id="staffTagCamMsg" style="font-size:11.5px;color:#7dd3fc;">${hi ? "साड़ी टैग स्कैन करने के लिए ऊपर टैप करें — खरीद रेट कभी नहीं दिखता।" : "Tap Scan Tag Cam above — wholesale cost stays 100% invisible to staff."}</div>
+      </div>`;
+    document.getElementById("btnStaffTagCam").addEventListener("click", () => {
+      playTone(760, 0.1, "sine");
+      document.getElementById("staffTagCamMsg").innerHTML = `<strong style="color:#6ee7b7;">✓ Mobile camera read S-K7-2K901 · MRP ₹1,499 added to bill!</strong>`;
+    });
+  } else if (activeStaffTile === "expense") {
+    box.innerHTML = `
+      <div style="font-size:12.5px;color:#e2e8f0;">
+        <div style="font-weight:800;margin-bottom:8px;">☕ ${hi ? "दुकान के छोटे खर्च (Petty Cash)" : "Shop Petty Cash / Chai Expense"}</div>
+        <div style="background:rgba(255,255,255,0.06);border-radius:10px;padding:10px;margin-bottom:8px;">
+          <div style="display:flex;justify-content:space-between;"><span>Customer Tea &amp; Water</span><strong>₹120</strong></div>
+          <div style="display:flex;justify-content:space-between;margin-top:4px;"><span>Parcel Auto Fare</span><strong>₹80</strong></div>
+        </div>
+        <div style="font-size:11px;color:#94a3b8;">${hi ? "सीधे मालिक के कैश-बुक में जुड़ता है — स्टाफ को कुल लाभ नहीं दिखता।" : "Logs straight to Owner cashbook without exposing shop profit or bank totals."}</div>
+      </div>`;
+  } else {
+    box.innerHTML = `
+      <div style="font-size:12.5px;color:#e2e8f0;">
+        <div style="font-weight:800;margin-bottom:8px;">💵 ${hi ? "विजुअल गल्ला नोट काउंटर" : "Visual Galla Note Counter"}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-family:monospace;font-size:12px;margin-bottom:8px;">
+          <div style="background:rgba(255,255,255,0.06);padding:7px;border-radius:8px;">₹500 × 8 = ₹4,000</div>
+          <div style="background:rgba(255,255,255,0.06);padding:7px;border-radius:8px;">₹200 × 5 = ₹1,000</div>
+        </div>
+        <div style="font-size:11.5px;color:#6ee7b7;font-weight:700;">✓ Shift Galla: ₹5,000 · Auto-clears on Staff phone at midnight</div>
+      </div>`;
+  }
+}
+
+document.querySelectorAll("#staffDemoTiles .s-tile").forEach(btn => {
+  btn.addEventListener("click", () => {
+    activeStaffTile = btn.dataset.stile;
+    document.querySelectorAll("#staffDemoTiles .s-tile").forEach(b => b.classList.toggle("active", b === btn));
+    playTone(540, 0.07, "sine");
+    renderStaffScreen();
+  });
+});
+
+document.getElementById("btnGenStaffCode").addEventListener("click", () => {
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  document.getElementById("ownerGenCode").textContent = code;
+  playChime();
+  showToast(currentLang === "hi" ? `🔑 नया स्टाफ कोड ${code} तैयार!` : `🔑 Generated 6-digit Staff Activation Code: ${code}`);
+});
+
+// Initialize & Auto-Play 60fps Animated Trailer Immediately
+setLang(currentLang);
+startTrailer(0);
+</script>
+</body>
+</html>
