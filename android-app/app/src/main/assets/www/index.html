@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" href="icon.svg" type="image/svg+xml" />
-  <meta name="theme-color" content="#1d4ed8" />
+  <link rel="icon" href="logo.png" type="image/png" />
+  <meta name="theme-color" content="#7f1d1d" />
   <title>Bhabhi Sarees — Ramgarh Showroom &amp; Shop Sync</title>
   <style>
     :root {
@@ -172,6 +172,7 @@
   </style>
 
   <!-- Live Firebase SDK v10 (Compat for zero-build GitHub Pages & Android WebView) -->
+  <script src="qrcode.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -303,24 +304,43 @@
     <div class="row">
       <div class="field">
         <label>Short Code (e.g., SR-104)</label>
-        <input id="bCode" class="input" placeholder="SR-104" oninput="lookupStaffCode()" />
+        <div class="row" style="gap:6px;">
+          <input id="bCode" class="input" placeholder="SR-104" oninput="lookupStaffCode()" />
+          <button class="btn btn-sm" type="button" onclick="openTagScanner()" title="Scan Tag Camera">📷 Tag</button>
+        </div>
       </div>
       <div class="field">
         <label>Item Description</label>
         <input id="bDesc" class="input" placeholder="Banarasi Saree / Suit" />
       </div>
+      <div class="field" style="max-width:90px;">
+        <label>Qty</label>
+        <input id="bQty" class="input" type="number" value="1" min="1" oninput="recalcStaffBill()" />
+      </div>
       <div class="field">
-        <label>Tag MRP / Price (₹) *</label>
-        <input id="bMrp" class="input" type="number" placeholder="2750" oninput="recalcStaffBill()" />
+        <label>Tag MRP (₹) *</label>
+        <div class="row" style="gap:6px;">
+          <input id="bMrp" class="input" type="number" placeholder="2750" oninput="recalcStaffBill()" />
+          <button class="btn btn-sm btn-primary" type="button" onclick="addCartItem()">+ Add</button>
+        </div>
       </div>
     </div>
+    <input id="tagScanFile" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleTagPhotoScan(this)" />
+    <div id="tagPhotoPreviewBox" class="hidden" style="margin-bottom:10px; padding:8px; background:var(--surface-2); border-radius:8px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+        <span style="font-size:12px; font-weight:700;" id="tagScanStatus">Tag Photo</span>
+        <button class="btn btn-sm" type="button" onclick="document.getElementById('tagPhotoPreviewBox').classList.add('hidden')">✕</button>
+      </div>
+      <img id="tagScanImg" style="max-height:130px; border-radius:6px;" />
+    </div>
+    <div id="billCartBox" style="margin-bottom:12px;"></div>
 
     <div class="row">
       <div class="field">
-        <label>Manual Discount (₹ or %)</label>
+        <label>Discount (₹ or %) <span id="staffCapHint" style="font-size:11px; color:var(--muted);"></span></label>
         <div class="row" style="gap:6px;">
-          <input id="bDiscVal" class="input" type="number" value="0" oninput="recalcStaffBill()" />
-          <select id="bDiscType" class="input" style="max-width:85px;" onchange="recalcStaffBill()">
+          <input id="bDiscVal" class="input" type="number" value="0" oninput="onStaffDiscChanged()" />
+          <select id="bDiscType" class="input" style="max-width:85px;" onchange="onStaffDiscChanged()">
             <option value="rs">₹</option>
             <option value="pct">%</option>
           </select>
@@ -335,11 +355,16 @@
       </div>
       <div class="field">
         <label>Exchange Old Bill # / Deduct (₹)</label>
-        <input id="bExch" class="input" type="number" value="0" placeholder="0" oninput="recalcStaffBill()" />
+        <div class="row" style="gap:6px;">
+          <input id="bExch" class="input" type="number" value="0" placeholder="0" oninput="recalcStaffBill()" />
+          <button class="btn btn-sm" type="button" onclick="openExchangeScanner()">📷 Bill QR</button>
+        </div>
       </div>
     </div>
 
-    <div class="card" style="background:var(--surface-2); margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+    <div id="staffApprovalBanner" class="card hidden" style="margin-bottom:12px;"></div>
+
+    <div class="card" style="background:var(--surface-2); margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
       <div>
         <div style="font-size:12px; color:var(--muted);">Customer Payable Total</div>
         <div style="font-size:24px; font-weight:800; color:var(--blue);" id="bTotalLbl">₹0</div>
@@ -349,9 +374,22 @@
 
     <div class="row">
       <div class="field"><label>Cash ₹</label><input id="pCash" class="input" type="number" value="0" /></div>
-      <div class="field"><label>UPI ₹</label><input id="pUpi" class="input" type="number" value="0" /></div>
+      <div class="field">
+        <label>UPI ₹ (Father's Account)</label>
+        <div class="row" style="gap:6px;">
+          <input id="pUpi" class="input" type="number" value="0" oninput="renderFatherUpiQr()" />
+          <button class="btn btn-sm" type="button" onclick="fillFullUpi()">Full</button>
+          <button class="btn btn-sm btn-primary" type="button" onclick="renderFatherUpiQr(true)">Show QR</button>
+        </div>
+      </div>
       <div class="field"><label>Card (POS) ₹</label><input id="pCard" class="input" type="number" value="0" onchange="togglePosSlipBox()" /></div>
       <div class="field"><label>Pending / Udhaar ₹</label><input id="pDue" class="input" type="number" value="0" /></div>
+    </div>
+
+    <div id="upiQrBox" class="card hidden" style="text-align:center; margin-bottom:12px; background:var(--surface-2);">
+      <div style="font-weight:700; margin-bottom:6px;">Scan to Pay — <span id="upiQrAmtLbl">₹0</span> (Father's UPI)</div>
+      <canvas id="upiQrCanvas" style="background:#fff; padding:8px; border-radius:8px; max-width:220px;"></canvas>
+      <div style="font-size:12px; color:var(--muted); margin-top:4px;" id="upiQrPaLbl"></div>
     </div>
 
     <div id="posSlipBox" class="card hidden" style="background:var(--yellow-soft); margin-bottom:12px;">
@@ -363,12 +401,13 @@
     </div>
 
     <div class="row">
-      <div class="field"><label>Paper Bill Serial # (if manual)</label><input id="bSerial" class="input" placeholder="e.g. 815" /></div>
+      <div class="field"><label>Bill Serial # (auto if blank)</label><input id="bSerial" class="input" placeholder="Auto" /></div>
       <div class="field"><label>Alteration / Fall-Pico &amp; Pickup Date</label><input id="bAlt" class="input" placeholder="Fall-Pico • 15 Dec" /></div>
     </div>
 
     <div class="row">
-      <button class="btn btn-primary" onclick="saveStaffBill(false)">Save &amp; Send WhatsApp</button>
+      <button class="btn btn-primary" id="btnSaveBill" onclick="saveStaffBill(false)">Save &amp; Generate Bill</button>
+      <button class="btn" id="btnReqApproval" onclick="requestDiscountApproval()">Send for Discount Approval</button>
       <button class="btn" onclick="saveStaffBill(true)">Hold Bill (Rush Mode)</button>
     </div>
 
@@ -498,6 +537,7 @@
         <div id="quickBeOut" style="font-size:13px; font-weight:600; color:var(--muted);">Enter or pick a code to see Break-Even % &amp; Floor ₹</div>
       </div>
     </div>
+    <div id="adminApprovalBox" style="margin-bottom:12px;"></div>
     <div id="auditAlertsBar" style="margin-bottom:12px;"></div>
     <div class="split-pane">
       <div class="card">
@@ -690,7 +730,12 @@
         <div class="field"><label>Shop Name</label><input id="cfgName" class="input" /></div>
         <div class="field"><label>Shop Address</label><input id="cfgAddr" class="input" /></div>
         <div class="field"><label>GSTIN (Optional — leave blank if unregistered)</label><input id="cfgGstin" class="input" placeholder="Optional" /></div>
-        <div class="field"><label>Shop WhatsApp Number</label><input id="cfgWa" class="input" placeholder="9198XXXXXXXX" /></div>
+        <div class="field"><label>Shop WhatsApp Number</label><input id="cfgWa" class="input" placeholder="918797985306" /></div>
+        <div class="field"><label>Father's UPI ID (for Payment QR)</label><input id="cfgFatherUpi" class="input" placeholder="e.g. 8797985306@ybl or satish@okaxis" /></div>
+        <div class="row">
+          <div class="field"><label>Staff Self-Discount Cap (%)</label><input id="cfgStaffCap" class="input" type="number" min="0" max="50" placeholder="0" /></div>
+          <div class="field"><label>Exchange Window (Days)</label><input id="cfgExchDays" class="input" type="number" min="1" max="60" placeholder="7" /></div>
+        </div>
         <div class="field"><label>Google Apps Script URL (15 GB Drive/Sheets)</label><input id="cfgGas" class="input" placeholder="https://script.google.com/macros/s/..." /></div>
         <div class="field"><label>Apps Script Secret Token</label><input id="cfgGasToken" class="input" type="password" placeholder="Secret token from Code.gs" /></div>
         <div class="field"><label>Optional Free Gemini API Key</label><input id="cfgGemini" class="input" type="password" placeholder="AIza..." /></div>
@@ -736,6 +781,45 @@
   </div>
 </div>
 
+
+<!-- COMPUTERIZED FINAL BILL & EXCHANGE QR MODAL -->
+<div id="billReceiptModal" class="modal-backdrop hidden">
+  <div class="modal" style="max-width:520px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3>Computerized Bill of Supply</h3>
+      <button class="btn btn-sm" onclick="closeModal('billReceiptModal')">✕</button>
+    </div>
+    <div id="billReceiptBody" style="background:#fff; color:#111; padding:16px; border-radius:10px; border:1px solid #cbd5e1; font-size:13px;"></div>
+    <div class="row" style="margin-top:12px; gap:8px;">
+      <button class="btn btn-primary" onclick="shareBillWhatsApp()">Share on WhatsApp</button>
+      <button class="btn btn-success" onclick="downloadOrShareBillPng()">Save / Share Bill Card (PNG + QR)</button>
+      <button class="btn" onclick="window.print()">Print</button>
+    </div>
+  </div>
+</div>
+
+<!-- EXCHANGE QR / BILL LOOKUP MODAL -->
+<div id="exchangeScanModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3>Exchange Bill QR / Lookup</h3>
+      <button class="btn btn-sm" onclick="closeModal('exchangeScanModal')">✕</button>
+    </div>
+    <div class="field">
+      <label>Scan Bill QR Photo or Paste QR / Bill #</label>
+      <div class="row" style="gap:6px;">
+        <input id="exchLookupInput" class="input" placeholder="Bill # (e.g. 816) or BSBILL|..." />
+        <button class="btn btn-sm btn-primary" onclick="lookupExchangeBill()">Find Bill</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>Or Snap / Upload Customer's Bill QR Image</label>
+      <input id="exchQrFile" class="input" type="file" accept="image/*" capture="environment" onchange="decodeBillQrFromFile(this)" />
+    </div>
+    <div id="exchLookupResult" style="margin-top:10px;"></div>
+  </div>
+</div>
+
 <!-- (i) HELP + FEATURE-ONLY READ ALOUD MODAL -->
 <div id="helpModal" class="modal-backdrop hidden">
   <div class="modal">
@@ -764,6 +848,9 @@ const defaultState = {
     shopAddr: "Satkodi Complex 2, Ramgarh Thana Chowk",
     gstin: "",
     whatsapp: "918797985306",
+    fatherUpiId: "",
+    staffMaxDiscPct: 0,
+    exchangeDays: 7,
     gasUrl: "https://script.google.com/macros/s/AKfycbyR8_87F5lYNJ1UO0j_XGY2grSWIiJ2ZSY7UOU1xPAb3tbZpChM_BaJbGkvXj0rWtQH/exec",
     gasToken: PREWIRED_GAS_TOKEN,
     geminiKey: "",
@@ -1025,14 +1112,28 @@ function lookupStaffCode() {
 }
 
 function recalcStaffBill() {
-  const mrp = Number(document.getElementById("bMrp").value || 0);
+  const mrp = getBillSubtotalMrp();
   const dVal = Number(document.getElementById("bDiscVal").value || 0);
   const dType = document.getElementById("bDiscType").value;
   const exch = Number(document.getElementById("bExch").value || 0);
   const disc = dType === "pct" ? Math.round(mrp * dVal / 100) : dVal;
   const total = Math.max(0, mrp - disc - exch);
   document.getElementById("bTotalLbl").textContent = "₹" + total.toLocaleString("en-IN");
-  return { total, disc };
+  const capHint = document.getElementById("staffCapHint");
+  if (capHint) {
+    const cap = Number(state.settings.staffMaxDiscPct ?? 0);
+    capHint.textContent = currentUser?.role === "staff" ? `(Self-limit: ${cap}%)` : "";
+  }
+  const needsApp = checkDiscountNeedsApproval(mrp, disc);
+  const btnSave = document.getElementById("btnSaveBill");
+  const btnReq = document.getElementById("btnReqApproval");
+  if (btnSave && btnReq) {
+    btnSave.disabled = needsApp;
+    btnSave.style.opacity = needsApp ? "0.5" : "1";
+    btnReq.classList.toggle("btn-primary", needsApp);
+  }
+  renderFatherUpiQr(false);
+  return { total, disc, mrp };
 }
 
 function applyPromoCode() {
@@ -1083,16 +1184,210 @@ function previewCompressed(input, key, imgId) {
   reader.readAsDataURL(file);
 }
 
-function saveStaffBill(hold) {
+
+let billCart = [];
+let activeApprovalBillId = null;
+let activeReceiptBill = null;
+let activeExchangeSourceBill = null;
+
+function renderBillCart() {
+  const box = document.getElementById("billCartBox");
+  if (!box) return;
+  if (!billCart.length) { box.innerHTML = ""; return; }
+  box.innerHTML = `<div class="card" style="padding:10px; background:var(--surface-2);">
+    <div style="font-size:12px; font-weight:700; margin-bottom:6px;">Items in Bill (${billCart.length})</div>
+    ${billCart.map((it, idx) => `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:4px 0; border-bottom:1px solid var(--border); font-size:13px;">
+        <span>${idx+1}. <strong>${it.code || "ITEM"}</strong> — ${it.desc} × ${it.qty}</span>
+        <span><strong>₹${(it.mrp * it.qty).toLocaleString("en-IN")}</strong> <button class="btn btn-sm btn-danger" style="padding:2px 6px;" onclick="removeCartItem(${idx})">✕</button></span>
+      </div>
+    `).join("")}
+  </div>`;
+}
+function addCartItem() {
+  const code = document.getElementById("bCode").value.trim().toUpperCase();
+  const desc = document.getElementById("bDesc").value.trim() || "Garment Item";
+  const qty = Math.max(1, Number(document.getElementById("bQty")?.value || 1));
+  const mrp = Number(document.getElementById("bMrp").value || 0);
+  if (mrp <= 0) return alert("Enter Tag MRP before adding item.");
+  billCart.push({ code, desc, qty, mrp });
+  document.getElementById("bCode").value = "";
+  document.getElementById("bDesc").value = "";
+  if (document.getElementById("bQty")) document.getElementById("bQty").value = 1;
+  document.getElementById("bMrp").value = "";
+  renderBillCart();
+  recalcStaffBill();
+}
+function removeCartItem(idx) {
+  billCart.splice(idx, 1);
+  renderBillCart();
+  recalcStaffBill();
+}
+
+function openTagScanner() {
+  document.getElementById("tagScanFile").click();
+}
+async function handleTagPhotoScan(input) {
+  const file = input.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    const dataUrl = e.target.result;
+    document.getElementById("tagScanImg").src = dataUrl;
+    document.getElementById("tagPhotoPreviewBox").classList.remove("hidden");
+    const st = document.getElementById("tagScanStatus");
+    st.textContent = "Reading tag...";
+    // 1. Try native BarcodeDetector for printed QR/barcodes
+    if ("BarcodeDetector" in window) {
+      try {
+        const det = new BarcodeDetector();
+        const img = new Image();
+        img.src = dataUrl;
+        await new Promise(r => img.onload = r);
+        const codes = await det.detect(img);
+        if (codes.length && codes[0].rawValue) {
+          const val = codes[0].rawValue.trim().toUpperCase();
+          document.getElementById("bCode").value = val;
+          lookupStaffCode();
+          st.textContent = "Scanned Code: " + val;
+          return;
+        }
+      } catch (err) {}
+    }
+    // 2. If optional Gemini API key is configured, read handwritten tag
+    if (state.settings.geminiKey) {
+      try {
+        const b64 = dataUrl.split(",")[1];
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${state.settings.geminiKey}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [
+              { text: "Extract short code (like SR-104) and MRP price number from this cloth price tag. Reply ONLY JSON: {\"code\":\"\",\"mrp\":0}" },
+              { inline_data: { mime_type: file.type || "image/jpeg", data: b64 } }
+            ]}]
+          })
+        });
+        const j = await res.json();
+        const txt = j.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const m = txt.match(/\{[\s\S]*\}/);
+        if (m) {
+          const parsed = JSON.parse(m[0]);
+          if (parsed.code) { document.getElementById("bCode").value = String(parsed.code).toUpperCase(); lookupStaffCode(); }
+          if (parsed.mrp && !document.getElementById("bMrp").value) { document.getElementById("bMrp").value = Number(parsed.mrp); recalcStaffBill(); }
+          st.textContent = "Tag read ✓ — verify code & MRP";
+          return;
+        }
+      } catch (err) {}
+    }
+    st.textContent = "Tag photo ready — type Code & MRP below";
+  };
+  reader.readAsDataURL(file);
+}
+
+function getBillSubtotalMrp() {
+  let sum = billCart.reduce((s, it) => s + (it.mrp * it.qty), 0);
+  const curMrp = Number(document.getElementById("bMrp")?.value || 0);
+  const curQty = Math.max(1, Number(document.getElementById("bQty")?.value || 1));
+  if (curMrp > 0) sum += curMrp * curQty;
+  return sum;
+}
+
+function onStaffDiscChanged() {
+  if (activeApprovalBillId) {
+    const b = state.bills.find(x => x.id === activeApprovalBillId);
+    if (b && b.status === "approved_by_admin") {
+      // Admin already approved; allow recalc
+    }
+  }
+  recalcStaffBill();
+}
+
+function checkDiscountNeedsApproval(mrp, disc) {
+  if (disc <= 0 || currentUser?.role !== "staff") return false;
+  if (document.getElementById("bPromoMsg")?.textContent.includes("VIP Offer")) return false;
+  if (activeApprovalBillId) {
+    const b = state.bills.find(x => x.id === activeApprovalBillId);
+    if (b && b.status === "approved_by_admin") return false;
+  }
+  const cap = Number(state.settings.staffMaxDiscPct ?? 0);
+  const pct = mrp > 0 ? (disc / mrp) * 100 : 0;
+  return pct > cap;
+}
+
+function fillFullUpi() {
+  const { total } = recalcStaffBill();
+  document.getElementById("pCash").value = 0;
+  document.getElementById("pCard").value = 0;
+  document.getElementById("pDue").value = 0;
+  document.getElementById("pUpi").value = total;
+  renderFatherUpiQr(true);
+}
+
+function renderFatherUpiQr(explicit = false) {
+  const box = document.getElementById("upiQrBox");
+  const amt = Number(document.getElementById("pUpi")?.value || 0);
+  const pa = (state.settings.fatherUpiId || "").trim();
+  if (amt <= 0) { box?.classList.add("hidden"); return; }
+  if (!pa) {
+    if (explicit) alert("Ask Cherag or Satish Ji to add Father's UPI ID once under Staff & Settings.");
+    return;
+  }
+  const serial = document.getElementById("bSerial")?.value.trim() || String(816 + state.bills.length);
+  const upiUri = `upi://pay?pa=${encodeURIComponent(pa)}&pn=${encodeURIComponent(state.settings.shopName || "Bhabhi Sarees")}&am=${amt.toFixed(2)}&cu=INR&tn=${encodeURIComponent("Bill #" + serial)}`;
+  drawQrToCanvas("upiQrCanvas", upiUri, 200);
+  document.getElementById("upiQrAmtLbl").textContent = "₹" + amt.toLocaleString("en-IN");
+  document.getElementById("upiQrPaLbl").textContent = "To: " + pa + " • Bill #" + serial;
+  box.classList.remove("hidden");
+}
+
+function drawQrToCanvas(canvasId, text, size = 180) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas || typeof qrcode === "undefined") return;
+  const qr = qrcode(0, "M");
+  qr.addData(text);
+  qr.make();
+  const count = qr.getModuleCount();
+  const cell = Math.max(3, Math.floor(size / (count + 4)));
+  const dim = cell * (count + 4);
+  canvas.width = dim;
+  canvas.height = dim;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, dim, dim);
+  ctx.fillStyle = "#000000";
+  for (let r = 0; r < count; r++) {
+    for (let c = 0; c < count; c++) {
+      if (qr.isDark(r, c)) {
+        ctx.fillRect((c + 2) * cell, (r + 2) * cell, cell, cell);
+      }
+    }
+  }
+}
+
+function collectCurrentItems() {
+  const items = billCart.map(x => ({ ...x }));
+  const curMrp = Number(document.getElementById("bMrp").value || 0);
+  if (curMrp > 0) {
+    items.push({
+      code: document.getElementById("bCode").value.trim().toUpperCase(),
+      desc: document.getElementById("bDesc").value.trim() || "Garment Item",
+      qty: Math.max(1, Number(document.getElementById("bQty")?.value || 1)),
+      mrp: curMrp
+    });
+  }
+  return items;
+}
+
+function requestDiscountApproval() {
   const phone = document.getElementById("bPhone").value.trim();
   const name = document.getElementById("bName").value.trim();
-  const mrp = Number(document.getElementById("bMrp").value || 0);
-  if (!hold && (phone.length < 10 || !name || mrp <= 0)) {
-    return alert("Please enter Customer Phone (10 digits), Name, and MRP.");
-  }
+  const items = collectCurrentItems();
+  const mrp = items.reduce((s, it) => s + (it.mrp * it.qty), 0);
+  if (phone.length < 10 || !name || mrp <= 0) return alert("Enter Customer Phone, Name, and Item(s) first.");
   const { total, disc } = recalcStaffBill();
   const bill = {
-    id: "B-" + Math.floor(1000 + Math.random() * 9000),
+    id: activeApprovalBillId || ("B-" + Math.floor(1000 + Math.random() * 9000)),
     serial: document.getElementById("bSerial").value.trim() || String(816 + state.bills.length),
     date: new Date().toISOString().slice(0, 10),
     ts: Date.now(),
@@ -1100,8 +1395,305 @@ function saveStaffBill(hold) {
     staffName: currentUser.name,
     custPhone: phone, custName: name,
     area: document.getElementById("bArea").value.trim(),
-    code: document.getElementById("bCode").value.trim().toUpperCase(),
-    desc: document.getElementById("bDesc").value.trim() || "Garment Item",
+    items,
+    code: items.map(i => i.code).filter(Boolean).join(", "),
+    desc: items.map(i => `${i.desc} x${i.qty}`).join(", "),
+    mrp, discAmt: disc, total,
+    cash: 0, upi: 0, card: 0, due: 0,
+    status: "awaiting_approval",
+    upiStatus: "none",
+    photo: "", posRrn: "",
+    alt: document.getElementById("bAlt").value.trim(),
+    synced: navigator.onLine
+  };
+  activeApprovalBillId = bill.id;
+  const idx = state.bills.findIndex(x => x.id === bill.id);
+  if (idx >= 0) state.bills[idx] = bill; else state.bills.unshift(bill);
+  syncDocToCloud("bills", bill.id, bill);
+  saveState();
+  renderStaffApprovalBanner();
+  alert("Discount approval request sent to Cherag & Satish Ji! Your screen will update automatically once approved.");
+}
+
+function renderStaffApprovalBanner() {
+  const box = document.getElementById("staffApprovalBanner");
+  if (!box) return;
+  if (!activeApprovalBillId) { box.classList.add("hidden"); return; }
+  const b = state.bills.find(x => x.id === activeApprovalBillId);
+  if (!b) { box.classList.add("hidden"); return; }
+  box.classList.remove("hidden");
+  if (b.status === "awaiting_approval") {
+    box.style.background = "var(--yellow-soft)";
+    box.innerHTML = `<strong>⏳ Waiting for Cherag / Satish Ji Approval</strong> (Bill #${b.serial} • Requested Discount: ₹${b.discAmt})`;
+  } else if (b.status === "approved_by_admin") {
+    box.style.background = "var(--green-soft)";
+    document.getElementById("bDiscType").value = "rs";
+    document.getElementById("bDiscVal").value = b.discAmt;
+    recalcStaffBill();
+    box.innerHTML = `<strong>✅ Discount Approved (₹${b.discAmt})!</strong> Final Payable: <strong>₹${b.total}</strong> — Collect payment via UPI QR / Cash / POS and tap <strong>Save &amp; Generate Bill</strong>.`;
+  } else if (b.status === "rejected_by_admin") {
+    box.style.background = "var(--red-soft)";
+    box.innerHTML = `<strong>✕ Discount Not Approved</strong> — Reset discount to ₹0 or within cap (${state.settings.staffMaxDiscPct || 0}%).`;
+  }
+}
+
+function renderAdminApprovalRequests() {
+  const box = document.getElementById("adminApprovalBox");
+  if (!box) return;
+  const reqs = state.bills.filter(b => b.status === "awaiting_approval" || b.exchangeApproval === "awaiting");
+  if (!reqs.length) { box.innerHTML = ""; return; }
+  box.innerHTML = reqs.map(b => {
+    const prof = calcBillProfit(b);
+    const isExch = b.exchangeApproval === "awaiting";
+    return `<div class="card" style="border-left:4px solid var(--yellow); margin-bottom:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <strong>${isExch ? "🔄 Exchange Override Request" : "🏷️ Discount Approval Request"} — Bill #${b.serial}</strong>
+          <div style="font-size:13px;">Customer: ${b.custName} (${b.custPhone}) • Staff: ${b.staffName}</div>
+          <div style="font-size:12px; color:var(--muted);">${b.desc} • MRP: ₹${b.mrp} • Requested Discount: ₹${b.discAmt} ${prof!==null ? `• Est. Net Profit: <strong>₹${prof}</strong>` : ""}</div>
+        </div>
+        <div class="row" style="gap:6px; flex:0; align-items:center;">
+          ${isExch
+            ? `<button class="btn btn-sm btn-success" onclick="decideExchangeApproval('${b.id}', true)">Allow Exchange ✓</button>
+               <button class="btn btn-sm btn-danger" onclick="decideExchangeApproval('${b.id}', false)">Reject ✕</button>`
+            : `<input id="admAppDisc_${b.id}" class="input" type="number" value="${b.discAmt}" style="width:90px;" title="Approve Discount ₹" />
+               <button class="btn btn-sm btn-success" onclick="decideDiscountApproval('${b.id}', true)">Approve ✓</button>
+               <button class="btn btn-sm btn-danger" onclick="decideDiscountApproval('${b.id}', false)">Reject ✕</button>`
+          }
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function decideDiscountApproval(id, allow) {
+  const b = state.bills.find(x => x.id === id);
+  if (!b) return;
+  if (allow) {
+    const disc = Number(document.getElementById("admAppDisc_" + id)?.value ?? b.discAmt);
+    b.discAmt = Math.max(0, disc);
+    b.total = Math.max(0, b.mrp - b.discAmt);
+    b.status = "approved_by_admin";
+  } else {
+    b.status = "rejected_by_admin";
+  }
+  syncDocToCloud("bills", b.id, b);
+  saveState(); renderAdminAll();
+}
+function decideExchangeApproval(id, allow) {
+  const b = state.bills.find(x => x.id === id);
+  if (!b) return;
+  b.exchangeApproval = allow ? "approved" : "rejected";
+  syncDocToCloud("bills", b.id, b);
+  saveState(); renderAdminAll();
+}
+
+function openExchangeScanner() {
+  document.getElementById("exchLookupResult").innerHTML = "";
+  document.getElementById("exchangeScanModal").classList.remove("hidden");
+}
+async function decodeBillQrFromFile(input) {
+  const file = input.files?.[0];
+  if (!file) return;
+  if (!("BarcodeDetector" in window)) return alert("Auto QR scan is not supported in this browser; please enter the Bill # above.");
+  try {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.src = url;
+    await new Promise(r => img.onload = r);
+    const det = new BarcodeDetector({ formats: ["qr_code"] });
+    const res = await det.detect(img);
+    if (res.length && res[0].rawValue) {
+      document.getElementById("exchLookupInput").value = res[0].rawValue;
+      lookupExchangeBill();
+    } else {
+      alert("Could not detect QR in image. Try typing the Bill # directly.");
+    }
+  } catch (e) {
+    alert("Could not scan QR. Type the Bill # directly.");
+  }
+}
+function lookupExchangeBill() {
+  const raw = document.getElementById("exchLookupInput").value.trim();
+  const box = document.getElementById("exchLookupResult");
+  if (!raw) return;
+  let bill = null;
+  if (raw.startsWith("BSBILL|")) {
+    const parts = raw.split("|");
+    const id = parts[1];
+    bill = state.bills.find(b => b.id === id || b.serial === parts[2]);
+    if (!bill && parts[4]) {
+      bill = { id: parts[1], serial: parts[2], custPhone: parts[3], total: Number(parts[4]), date: parts[5], desc: "Original Bill Item", alt: "" };
+    }
+  } else {
+    bill = state.bills.find(b => b.serial === raw || b.id === raw || b.custPhone === raw);
+  }
+  if (!bill) {
+    box.innerHTML = `<div class="pill pill-red">No matching bill found for "${raw}".</div>`;
+    return;
+  }
+  activeExchangeSourceBill = bill;
+  const maxDays = Number(state.settings.exchangeDays ?? 7);
+  const daysOld = Math.floor((Date.now() - new Date(bill.date).getTime()) / 86400000);
+  const isExpired = daysOld > maxDays;
+  const hasAlt = Boolean(bill.alt && bill.alt.trim());
+  const needsAuth = (isExpired || hasAlt) && currentUser?.role === "staff" && bill.exchangeApproval !== "approved";
+
+  box.innerHTML = `<div class="card" style="background:var(--surface-2);">
+    <div><strong>Bill #${bill.serial}</strong> (${bill.date} • ${daysOld} day(s) ago)</div>
+    <div style="font-size:13px; margin:4px 0;">Items: ${bill.desc} • Paid: <strong>₹${bill.total}</strong></div>
+    ${hasAlt ? `<div class="pill pill-yellow" style="margin:4px 0;">Alteration/Fall-Pico noted: ${bill.alt}</div>` : ""}
+    ${isExpired ? `<div class="pill pill-red" style="margin:4px 0;">Past ${maxDays}-day exchange window (${daysOld} days old)</div>` : `<div class="pill pill-green" style="margin:4px 0;">Within ${maxDays}-day Exchange Window ✓</div>`}
+    <div class="row" style="margin-top:8px;">
+      ${needsAuth
+        ? `<button class="btn btn-sm btn-primary" onclick="requestExchangeOverride('${bill.id}')">Send Exchange Override to Cherag / Father</button>`
+        : `<button class="btn btn-sm btn-success" onclick="applyExchangeCredit(${bill.total}, '${bill.serial}')">Apply ₹${bill.total} Exchange Deduction</button>`
+      }
+    </div>
+  </div>`;
+}
+function requestExchangeOverride(billId) {
+  const b = state.bills.find(x => x.id === billId);
+  if (!b) return alert("Original bill must be synced to request override.");
+  b.exchangeApproval = "awaiting";
+  syncDocToCloud("bills", b.id, b);
+  saveState();
+  document.getElementById("exchLookupResult").innerHTML += `<div style="margin-top:6px; font-size:12px; color:var(--yellow);">⏳ Override request sent to Cherag & Satish Ji. Re-check in a moment!</div>`;
+}
+function applyExchangeCredit(amt, serial) {
+  document.getElementById("bExch").value = amt;
+  recalcStaffBill();
+  closeModal("exchangeScanModal");
+  document.getElementById("bPromoMsg").textContent = `Exchange applied from Bill #${serial} (-₹${amt})`;
+}
+
+function openComputerizedBillModal(bill) {
+  activeReceiptBill = bill;
+  const exchDays = Number(state.settings.exchangeDays ?? 7);
+  const qrPayload = `BSBILL|${bill.id}|${bill.serial}|${bill.custPhone}|${bill.total}|${bill.date}`;
+  const items = (bill.items && bill.items.length) ? bill.items : [{ code: bill.code, desc: bill.desc, qty: 1, mrp: bill.mrp }];
+  const gstLine = state.settings.gstin ? `<div>GSTIN: ${state.settings.gstin}</div>` : `<div>Composition Taxable Person (Not eligible to collect tax)</div>`;
+  document.getElementById("billReceiptBody").innerHTML = `
+    <div style="text-align:center; border-bottom:1px dashed #94a3b8; padding-bottom:8px; margin-bottom:8px;">
+      <div style="font-size:18px; font-weight:800;">${state.settings.shopName || "Bhabhi Sarees"}</div>
+      <div style="font-size:12px;">${state.settings.shopAddr}</div>
+      <div style="font-size:11px; color:#475569;">WhatsApp: +${state.settings.whatsapp}</div>
+      ${gstLine}
+      <div style="font-weight:700; margin-top:4px;">BILL OF SUPPLY #${bill.serial}</div>
+    </div>
+    <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:8px;">
+      <div><strong>Customer:</strong> ${bill.custName} (${bill.custPhone})</div>
+      <div><strong>Date:</strong> ${bill.date}</div>
+    </div>
+    <table style="width:100%; border-collapse:collapse; font-size:12px; margin-bottom:8px;">
+      <thead><tr style="border-bottom:1px solid #cbd5e1; text-align:left;"><th>Item</th><th>Qty</th><th style="text-align:right;">MRP</th></tr></thead>
+      <tbody>
+        ${items.map(i => `<tr><td style="padding:3px 0;">${i.code ? i.code + " - " : ""}${i.desc}</td><td>${i.qty}</td><td style="text-align:right;">₹${(i.mrp * i.qty).toLocaleString("en-IN")}</td></tr>`).join("")}
+      </tbody>
+    </table>
+    <div style="border-top:1px dashed #94a3b8; padding-top:6px; font-size:12px;">
+      <div style="display:flex; justify-content:space-between;"><span>Subtotal MRP</span><span>₹${bill.mrp.toLocaleString("en-IN")}</span></div>
+      ${bill.discAmt ? `<div style="display:flex; justify-content:space-between;"><span>Discount</span><span>-₹${bill.discAmt.toLocaleString("en-IN")}</span></div>` : ""}
+      <div style="display:flex; justify-content:space-between; font-size:15px; font-weight:800; margin-top:4px;"><span>Net Payable</span><span>₹${bill.total.toLocaleString("en-IN")}</span></div>
+      <div style="font-size:11px; color:#475569; margin-top:4px;">Paid: Cash ₹${bill.cash} • UPI ₹${bill.upi} • Card ₹${bill.card} • Due ₹${bill.due}</div>
+      ${bill.alt ? `<div style="font-size:11px; margin-top:2px;"><strong>Alteration:</strong> ${bill.alt}</div>` : ""}
+    </div>
+    <div style="text-align:center; margin-top:10px; padding-top:8px; border-top:1px dashed #94a3b8;">
+      <canvas id="receiptQrCanvas" style="max-width:130px;"></canvas>
+      <div style="font-size:10px; color:#475569;">Scan QR at counter for Exchange (${exchDays}-day window with original tag, un-altered)</div>
+    </div>
+  `;
+  document.getElementById("billReceiptModal").classList.remove("hidden");
+  setTimeout(() => drawQrToCanvas("receiptQrCanvas", qrPayload, 130), 20);
+}
+
+function shareBillWhatsApp() {
+  if (!activeReceiptBill) return;
+  const b = activeReceiptBill;
+  const exchDays = Number(state.settings.exchangeDays ?? 7);
+  const itemsText = (b.items && b.items.length)
+    ? b.items.map((i, idx) => `${idx+1}. ${i.desc} x${i.qty} (₹${i.mrp * i.qty})`).join("\n")
+    : `${b.desc} (₹${b.mrp})`;
+  const msg = `Namaste ${b.custName}, thank you for shopping at *${state.settings.shopName}*!\n*Bill of Supply #${b.serial}* (${b.date})\n${itemsText}\nDiscount: ₹${b.discAmt} | *Net Paid: ₹${b.total}*\n(Exchange within ${exchDays} days with original tag & un-altered.)`;
+  if (window.AndroidBridge) window.AndroidBridge.openWhatsApp(b.custPhone, msg);
+  else window.open(`https://wa.me/91${b.custPhone}?text=${encodeURIComponent(msg)}`, "_blank");
+}
+
+function downloadOrShareBillPng() {
+  if (!activeReceiptBill) return;
+  const b = activeReceiptBill;
+  const exchDays = Number(state.settings.exchangeDays ?? 7);
+  const c = document.createElement("canvas");
+  c.width = 640; c.height = 820;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.fillStyle = "#111827";
+  ctx.font = "bold 28px Arial"; ctx.fillText(state.settings.shopName || "Bhabhi Sarees", 36, 52);
+  ctx.font = "16px Arial"; ctx.fillStyle = "#4b5563";
+  ctx.fillText(state.settings.shopAddr || "Satkodi Complex 2, Ramgarh Thana Chowk", 36, 78);
+  ctx.fillText(`Bill #${b.serial} • Date: ${b.date}`, 36, 106);
+  ctx.fillText(`Customer: ${b.custName} (${b.custPhone})`, 36, 132);
+  ctx.strokeStyle = "#cbd5e1"; ctx.beginPath(); ctx.moveTo(36, 150); ctx.lineTo(604, 150); ctx.stroke();
+
+  let y = 184;
+  ctx.fillStyle = "#111827"; ctx.font = "bold 17px Arial";
+  const items = (b.items && b.items.length) ? b.items : [{ code: b.code, desc: b.desc, qty: 1, mrp: b.mrp }];
+  items.slice(0, 6).forEach((it, idx) => {
+    ctx.font = "16px Arial";
+    ctx.fillText(`${idx+1}. ${(it.code ? it.code + " " : "") + it.desc} x${it.qty}`, 36, y);
+    ctx.fillText(`Rs.${it.mrp * it.qty}`, 500, y);
+    y += 30;
+  });
+  ctx.beginPath(); ctx.moveTo(36, y + 10); ctx.lineTo(604, y + 10); ctx.stroke();
+  y += 42;
+  ctx.font = "16px Arial"; ctx.fillText(`Discount: Rs.${b.discAmt}`, 36, y);
+  ctx.font = "bold 24px Arial"; ctx.fillStyle = "#1d4ed8";
+  ctx.fillText(`Net Payable: Rs.${b.total}`, 36, y + 36);
+  ctx.font = "14px Arial"; ctx.fillStyle = "#4b5563";
+  ctx.fillText(`Cash Rs.${b.cash} | UPI Rs.${b.upi} | Card Rs.${b.card} | Due Rs.${b.due}`, 36, y + 64);
+
+  const qrCanvas = document.getElementById("receiptQrCanvas");
+  if (qrCanvas) ctx.drawImage(qrCanvas, 220, 520, 200, 200);
+  ctx.fillStyle = "#4b5563"; ctx.font = "13px Arial";
+  ctx.fillText(`Scan QR for Exchange (${exchDays}-day window with original tag, un-altered)`, 95, 755);
+
+  c.toBlob(async (blob) => {
+    if (!blob) return;
+    const file = new File([blob], `BhabhiSarees_Bill_${b.serial}.png`, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: `Bill #${b.serial}`, text: `Bhabhi Sarees Bill #${b.serial}` }); return; } catch (e) {}
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `BhabhiSarees_Bill_${b.serial}.png`;
+    a.click();
+  }, "image/png");
+}
+
+function saveStaffBill(hold) {
+  const phone = document.getElementById("bPhone").value.trim();
+  const name = document.getElementById("bName").value.trim();
+  const items = collectCurrentItems();
+  const mrp = items.reduce((s, it) => s + (it.mrp * it.qty), 0);
+  if (!hold && (phone.length < 10 || !name || mrp <= 0)) {
+    return alert("Please enter Customer Phone (10 digits), Name, and at least one Item.");
+  }
+  const { total, disc } = recalcStaffBill();
+  if (!hold && checkDiscountNeedsApproval(mrp, disc)) {
+    return alert("This discount exceeds your self-limit. Tap 'Send for Discount Approval' first.");
+  }
+  const bill = {
+    id: activeApprovalBillId || ("B-" + Math.floor(1000 + Math.random() * 9000)),
+    serial: document.getElementById("bSerial").value.trim() || String(816 + state.bills.length),
+    date: new Date().toISOString().slice(0, 10),
+    ts: Date.now(),
+    staffUid: currentUser.uid,
+    staffName: currentUser.name,
+    custPhone: phone, custName: name,
+    area: document.getElementById("bArea").value.trim(),
+    items,
+    code: items.map(i => i.code).filter(Boolean).join(", "),
+    desc: items.map(i => `${i.desc} x${i.qty}`).join(", "),
     mrp, discAmt: disc, total,
     cash: Number(document.getElementById("pCash").value || 0),
     upi: Number(document.getElementById("pUpi").value || 0),
@@ -1119,14 +1711,16 @@ function saveStaffBill(hold) {
     renderHeldBills();
     return;
   }
-  state.bills.unshift(bill);
+  const idx = state.bills.findIndex(x => x.id === bill.id);
+  if (idx >= 0) state.bills[idx] = bill; else state.bills.unshift(bill);
+  syncBillToCloud(bill);
+  activeApprovalBillId = null;
+  billCart = [];
+  renderBillCart();
+  renderStaffApprovalBanner();
   saveState();
   renderStaffToday();
-  const waMsg = `Namaste ${name}, thank you for shopping at ${state.settings.shopName} (Composition Taxable Person, not eligible to collect tax). Bill #${bill.serial}: ₹${bill.total}.`;
-  if (confirm("Bill Saved! Open WhatsApp to send bill to customer?")) {
-    if (window.AndroidBridge) window.AndroidBridge.openWhatsApp(phone, waMsg);
-    else window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(waMsg)}`, "_blank");
-  }
+  openComputerizedBillModal(bill);
 }
 
 function renderHeldBills() {
@@ -1300,6 +1894,7 @@ function renderAdminAll() {
     </div>
   `).join("");
 
+  renderAdminApprovalRequests();
   renderQuickBreakEven();
   if (!selectedBillId && state.bills.length) inspectBill(state.bills[0].id);
   renderTopProductsAndStaff();
@@ -1332,6 +1927,7 @@ function inspectBill(id) {
     <div class="row" style="margin-top:12px;">
       <button class="btn btn-success" onclick="setBillStatus('${b.id}','verified')">Verify Bill ✓</button>
       <button class="btn btn-danger" onclick="setBillStatus('${b.id}','flagged')">Flag Issue</button>
+      <button class="btn" onclick="openComputerizedBillModal(state.bills.find(x=>x.id==='${b.id}'))">View Bill / QR</button>
     </div>
   `;
 }
@@ -1809,6 +2405,9 @@ function renderUsersAndSettings() {
   document.getElementById("cfgAddr").value = state.settings.shopAddr;
   document.getElementById("cfgGstin").value = state.settings.gstin || "";
   document.getElementById("cfgWa").value = state.settings.whatsapp;
+  if (document.getElementById("cfgFatherUpi")) document.getElementById("cfgFatherUpi").value = state.settings.fatherUpiId || "";
+  if (document.getElementById("cfgStaffCap")) document.getElementById("cfgStaffCap").value = state.settings.staffMaxDiscPct ?? 0;
+  if (document.getElementById("cfgExchDays")) document.getElementById("cfgExchDays").value = state.settings.exchangeDays ?? 7;
   document.getElementById("cfgGas").value = state.settings.gasUrl;
   if (document.getElementById("cfgGasToken")) document.getElementById("cfgGasToken").value = state.settings.gasToken || "";
   document.getElementById("cfgGemini").value = state.settings.geminiKey;
@@ -1820,6 +2419,9 @@ function saveShopSettings() {
   state.settings.shopAddr = document.getElementById("cfgAddr").value.trim();
   state.settings.gstin = document.getElementById("cfgGstin").value.trim();
   state.settings.whatsapp = document.getElementById("cfgWa").value.trim() || "918797985306";
+  if (document.getElementById("cfgFatherUpi")) state.settings.fatherUpiId = document.getElementById("cfgFatherUpi").value.trim();
+  if (document.getElementById("cfgStaffCap")) state.settings.staffMaxDiscPct = Number(document.getElementById("cfgStaffCap").value || 0);
+  if (document.getElementById("cfgExchDays")) state.settings.exchangeDays = Number(document.getElementById("cfgExchDays").value || 7);
   state.settings.gasUrl = document.getElementById("cfgGas").value.trim();
   if (document.getElementById("cfgGasToken")) state.settings.gasToken = document.getElementById("cfgGasToken").value.trim();
   state.settings.geminiKey = document.getElementById("cfgGemini").value.trim();
@@ -1830,6 +2432,9 @@ function saveShopSettings() {
     shopAddr: state.settings.shopAddr,
     gstin: state.settings.gstin,
     whatsapp: state.settings.whatsapp,
+    fatherUpiId: state.settings.fatherUpiId || "",
+    staffMaxDiscPct: state.settings.staffMaxDiscPct ?? 0,
+    exchangeDays: state.settings.exchangeDays ?? 7,
     publicCatalog: state.publicCatalog
   });
   syncDocToCloud("settings", "admin_config", {
@@ -1917,7 +2522,7 @@ function refreshActiveViews() {
   if (currentUser) {
     pullNativeBankEvents();
   if (currentUser.role !== "staff" && state.settings.fatherUpiSync) scanBankEmailsNow(true);
-  if (currentUser.role === "staff") { renderStaffQueue(); }
+  if (currentUser.role === "staff") { renderStaffToday(); renderStaffApprovalBanner(); }
     else { renderAdminAll(); }
   }
 }
@@ -1965,6 +2570,9 @@ function startRealtimeCloudSync() {
     if (d.shopAddr) state.settings.shopAddr = d.shopAddr;
     if (d.gstin !== undefined) state.settings.gstin = d.gstin;
     if (d.whatsapp) state.settings.whatsapp = d.whatsapp;
+    if (d.fatherUpiId !== undefined) state.settings.fatherUpiId = d.fatherUpiId;
+    if (d.staffMaxDiscPct !== undefined) state.settings.staffMaxDiscPct = d.staffMaxDiscPct;
+    if (d.exchangeDays !== undefined) state.settings.exchangeDays = d.exchangeDays;
     if (Array.isArray(d.publicCatalog) && d.publicCatalog.length) state.publicCatalog = d.publicCatalog;
     saveState(); refreshActiveViews();
   }, () => {});
@@ -1994,7 +2602,8 @@ try {
 function syncBillToCloud(bill) {
   if (state.practiceMode) return;
   syncDocToCloud("bills", bill.id, bill);
-  if (bill.photo) uploadPhotoToDrive(bill.photo, "Manual_Bills", `${bill.id}_${bill.serial || "bill"}.webp`);
+  if (bill.croppedTagImage) uploadPhotoToDrive(bill.croppedTagImage, "Cropped_Tags", `${bill.id}_tag.webp`);
+  if (bill.billImage) uploadPhotoToDrive(bill.billImage, "Generated_Bills", `${bill.id}_bill.webp`);
   if (bill.posPhoto) uploadPhotoToDrive(bill.posPhoto, "POS_Slips", `${bill.id}_pos.webp`);
   if (state.settings.gasUrl && state.settings.gasToken) {
     fetch(state.settings.gasUrl, {
@@ -2021,5 +2630,7 @@ if (_savedUid) {
 }
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) { navigator.serviceWorker.register("./sw.js").catch(()=>{}); }
 </script>
+<script src="vastra_engine.js"></script>
+<script src="v2_ui.js"></script>
 </body>
 </html>

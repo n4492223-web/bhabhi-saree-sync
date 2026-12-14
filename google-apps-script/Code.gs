@@ -34,6 +34,26 @@ function doPost(e) {
       return jsonOut({ ok: true, sheetUrl: ss.getUrl() });
     }
 
+    if (payload.action === "scan_bank_emails") {
+      const threads = GmailApp.search('(credited OR debited OR "Avl Bal" OR "Available Balance" OR "UPI") newer_than:60d', 0, 40);
+      const accounts = {};
+      threads.forEach(t => {
+        const msg = t.getMessages().pop();
+        if (!msg) return;
+        const text = msg.getSubject() + " " + msg.getPlainBody().slice(0, 1200);
+        const balM = text.match(/(?:Avl\s*Bal|Avail\s*Bal|Available\s*Balance)\s*(?:is|:)?\s*(?:₹|Rs\.?|INR)?\s*([0-9,]+(?:\.[0-9]{1,2})?)/i);
+        const accM = text.match(/(?:A\/c|Acct|Account|XX|\*)\s*[Xx*]*([0-9]{3,4})/);
+        if (balM && accM) {
+          const bal = parseFloat(balM[1].replace(/,/g, ""));
+          const mask = accM[1];
+          const bankM = text.toUpperCase().match(/\b(SBI|HDFC|ICICI|AXIS|BOB|PNB|KOTAK|BOI|CANARA|UNION|IDBI|INDUS|YES)\b/);
+          const label = (bankM ? bankM[1] : "BANK") + " *" + mask;
+          if (!accounts[label]) accounts[label] = { label, balance: bal, timestamp: msg.getDate().getTime() };
+        }
+      });
+      return jsonOut({ ok: true, accounts: Object.values(accounts) });
+    }
+
     return jsonOut({ ok: false, error: "Unknown action" });
   } catch (err) {
     return jsonOut({ ok: false, error: err.toString() });

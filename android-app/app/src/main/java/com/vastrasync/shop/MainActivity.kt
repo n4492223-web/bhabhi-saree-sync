@@ -3,7 +3,10 @@ package com.vastrasync.shop
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.DownloadManager
 import android.app.KeyguardManager
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -15,7 +18,11 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.CancellationSignal
+import android.os.Environment
+import android.print.PrintAttributes
+import android.print.PrintManager
 import android.provider.Settings
+import android.util.Base64
 import android.view.View
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
@@ -26,8 +33,12 @@ import android.webkit.WebViewClient
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
+import java.io.FileOutputStream
+import java.util.UUID
 import java.util.regex.Pattern
 
 class MainActivity : AppCompatActivity() {
@@ -36,6 +47,7 @@ class MainActivity : AppCompatActivity() {
     private var fileUploadCallback: ValueCallback<Array<Uri>>? = null
     private var isUnlockedThisSession = false
     private var authInProgress = false
+    private var pendingDownloadId: Long = -1L
 
     private val fileChooserLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -72,6 +84,16 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private val downloadCompleteReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            val id = intent?.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L) ?: -1L
+            if (id != -1L && id == pendingDownloadId) {
+                pendingDownloadId = -1L
+                installDownloadedApk()
+            }
+        }
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -104,11 +126,28 @@ class MainActivity : AppCompatActivity() {
         webView.loadUrl("file:///android_asset/www/index.html?mode=mobile")
 
         val filter = IntentFilter("com.vastrasync.shop.NEW_BANK_EVENT")
+        val dlFilter = IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             registerReceiver(liveEventReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+            registerReceiver(downloadCompleteReceiver, dlFilter, Context.RECEIVER_EXPORTED)
         } else {
             registerReceiver(liveEventReceiver, filter)
+            registerReceiver(downloadCompleteReceiver, dlFilter)
         }
+    }
+
+    private fun installDownloadedApk() {
+        try {
+            val apkFile = File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "BhabhiSarees-Update.apk")
+            if (!apkFile.exists()) return
+            val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", apkFile)
+            val intent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, "application/vnd.android.package-archive")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            startActivity(intent)
+        } catch (_: Exception) { }
     }
 
     override fun onResume() {
@@ -118,7 +157,6 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStop() {
         super.onStop()
-        // Re-lock when app goes to background (unless a file/camera picker is open)
         if (fileUploadCallback == null && !authInProgress) {
             isUnlockedThisSession = false
         }
@@ -187,9 +225,113 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         unregisterReceiver(liveEventReceiver)
+        unregisterReceiver(downloadCompleteReceiver)
     }
 
     inner class AndroidBridge {
+        @JavascriptInterface
+        fun getAppVersionCode(): Int {
+            return try {
+                val pInfo = packageManager.getPackageInfo(packageName, 0)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) pInfo.longVersionCode.toInt() else @Suppress("DEPRECATION") pInfo.versionCode
+            } catch (_: Exception) { 2 }
+        }
+
+        @JavascriptInterface
+        fun getAppVersionName(): String {
+            return try {
+                packageManager.getPackageInfo(packageName, 0).versionName ?: "2.0.0"
+            } catch (_: Exception) { "2.0.0" }
+        }
+
+        @JavascriptInterface
+        fun downloadAndInstallUpdate(apkUrl: String): String {
+            return try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
+                    val permIntent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
+                    startActivity(permIntent)
+                    return "PERMISSION_NEEDED"
+                }
+                val dest = File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "BhabhiSarees-Update.apk")
+                if (dest.exists()) dest.delete()
+                val req = DownloadManager.Request(Uri.parse(apkUrl))
+                    .setTitle("Bhabhi Sarees Update")
+                    .setDescription("Downloading latest version...")
+                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                    .setDestinationInExternalFilesDir(this@MainActivity, Environment.DIRECTORY_DOWNLOADS, "BhabhiSarees-Update.apk")
+                val dm = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+                pendingDownloadId = dm.enqueue(req)
+                "DOWNLOADING"
+            } catch (e: Exception) {
+                "ERROR:" + (e.message ?: "Download failed")
+            }
+        }
+
+        @JavascriptInterface
+        fun shareWhatsAppMedia(phone: String, message: String, base64DataUrl: String, mimeType: String) {
+            try {
+                val cleanB64 = if (base64DataUrl.contains(",")) base64DataUrl.substringAfter(",") else base64DataUrl
+                val bytes = Base64.decode(cleanB64, Base64.DEFAULT)
+                val ext = if (mimeType.contains("gif")) "gif" else "png"
+                val file = File(cacheDir, "bill_share.$ext")
+                FileOutputStream(file).use { it.write(bytes) }
+                val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.fileprovider", file)
+
+                val cleanPhone = phone.replace(Regex("[^0-9]"), "")
+                val fullPhone = if (cleanPhone.length == 10) "91$cleanPhone" else cleanPhone
+                val intent = Intent(Intent.ACTION_SEND).apply {
+                    type = mimeType
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    putExtra(Intent.EXTRA_TEXT, message)
+                    if (fullPhone.isNotEmpty()) {
+                        putExtra("jid", "$fullPhone@s.whatsapp.net")
+                    }
+                    setPackage("com.whatsapp")
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                try {
+                    startActivity(intent)
+                } catch (_: Exception) {
+                    intent.setPackage(null)
+                    startActivity(Intent.createChooser(intent, "Send Bill to Customer"))
+                }
+            } catch (_: Exception) {
+                openWhatsApp(phone, message)
+            }
+        }
+
+        @JavascriptInterface
+        fun printCurrentPage(jobName: String) {
+            runOnUiThread {
+                val pm = getSystemService(Context.PRINT_SERVICE) as PrintManager
+                val adapter = webView.createPrintDocumentAdapter(jobName.ifEmpty { "Bhabhi_Sarees_Bill" })
+                pm.print(jobName.ifEmpty { "Bhabhi_Sarees_Bill" }, adapter, PrintAttributes.Builder().build())
+            }
+        }
+
+        @JavascriptInterface
+        fun sendBluetoothEscPos(macAddress: String, textPayload: String): String {
+            return try {
+                val bm = getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
+                val adapter: BluetoothAdapter = bm.adapter ?: return "NO_BLUETOOTH"
+                if (!adapter.isEnabled) return "BLUETOOTH_OFF"
+                val device = adapter.getRemoteDevice(macAddress)
+                val sppUuid = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
+                val socket = device.createRfcommSocketToServiceRecord(sppUuid)
+                socket.connect()
+                socket.outputStream.use { os ->
+                    os.write(byteArrayOf(0x1B, 0x40)) // ESC @ init
+                    os.write(textPayload.toByteArray(Charsets.UTF_8))
+                    os.write(byteArrayOf(0x0A, 0x0A, 0x0A, 0x1D, 0x56, 0x00)) // feed + cut
+                    os.flush()
+                }
+                socket.close()
+                "PRINTED"
+            } catch (e: Exception) {
+                "ERROR:" + (e.message ?: "Bluetooth print failed")
+            }
+        }
+
         @JavascriptInterface
         fun setSignedIn(signedIn: Boolean) {
             getSharedPreferences("vastrasync_prefs", Context.MODE_PRIVATE)

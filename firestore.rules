@@ -15,7 +15,22 @@ service cloud.firestore {
       allow write: if isSignedIn();
     }
 
-    // Shop Sync Collections (Option A Phone + 6-digit Code enforced in app + Anonymous Firebase Auth)
+    // Multi-Shop SaaS Registry & Isolated Shop Workspaces
+    match /saas_registry/{shopId} {
+      allow read: if true;
+      allow write: if isSignedIn();
+    }
+    match /shops/{shopId} {
+      allow read: if true;
+      allow write: if isSignedIn();
+
+      match /{subcol}/{docId} {
+        allow read: if isSignedIn();
+        allow write: if isSignedIn();
+      }
+    }
+
+    // V1 Shop Sync Collections (preserved for seamless backward compatibility)
     match /users/{uid} { allow read, write: if isSignedIn(); }
     match /bills/{billId} { allow read, write: if isSignedIn(); }
     match /expenses/{expId} { allow read, write: if isSignedIn(); }
