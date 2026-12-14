@@ -1,0 +1,93 @@
+name: Build Bhabhi Sarees APKs & Deploy Website
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Staff & Father Debug APKs
+        working-directory: android-app
+        run: gradle assembleDebug --no-daemon
+
+      - name: Rename APKs for Direct Website & Updater Downloads
+        run: |
+          cp android-app/app/build/outputs/apk/staff/debug/app-staff-debug.apk BhabhiSarees-Staff-APK.apk
+          cp android-app/app/build/outputs/apk/father/debug/app-father-debug.apk BhabhiSarees-Father-UPI-APK.apk
+
+      - name: Upload Clean Staff APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BhabhiSarees-Staff-APK
+          path: BhabhiSarees-Staff-APK.apk
+
+      - name: Upload Father UPI+SMS Sync APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BhabhiSarees-Father-UPI-APK
+          path: BhabhiSarees-Father-UPI-APK.apk
+
+      - name: Publish Latest APKs to GitHub Releases (Direct Download & Auto-Updater)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Latest App Release
+          prerelease: false
+          make_latest: true
+          files: |
+            BhabhiSarees-Staff-APK.apk
+            BhabhiSarees-Father-UPI-APK.apk
+
+  deploy-website:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Sync version.json with Build Number
+        run: |
+          cat <<EOF > website/version.json
+          {
+            "versionCode": ${{ github.run_number }},
+            "versionName": "2.1.${{ github.run_number }}",
+            "apkUrl": "https://github.com/${{ github.repository }}/releases/latest/download/BhabhiSarees-Staff-APK.apk",
+            "notes": "V2.1 Release: 60fps Interactive ChitKriti Landing Page with Hindi Voiceover, Staff vs Owner Dual-Phone Showcase, Offline V2 Cache & Synced Auto-Updater."
+          }
+          EOF
+
+      - name: Upload Website Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: 'website'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
