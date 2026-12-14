@@ -422,7 +422,7 @@
         <div style="padding:10px;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;margin-bottom:12px;font-size:12.5px;">
           <b>App Version:</b> v${window.AndroidBridge?.getAppVersionName?.() || "2.0.0"} ·
           <button class="v2-btn" id="v2-check-upd" style="padding:4px 10px;margin-left:6px;">Check for Updates</button>
-          <div id="v2-update-status" style="margin-top:6px;"></div>
+          <div id="v2-update-status" style="margin-top:6px;"></div><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;"><a href="https://github.com/n4492223-web/bhabhi-saree-sync/releases/latest/download/BhabhiSarees-Staff-APK.apk" class="v2-btn" style="text-decoration:none;font-size:11.5px;">⬇ Download Shop APK</a><a href="./saas.html" target="_blank" class="v2-btn sec" style="text-decoration:none;font-size:11.5px;">🚀 Open SaaS Landing Page</a></div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <div><label style="font-size:11.5px;font-weight:700;">Business / App Name</label><input id="v2-s-name" class="v2-input" value="${v2.shop.name}"/></div>
