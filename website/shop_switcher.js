@@ -60,7 +60,7 @@
 
   function getActiveShopMeta() {
     const qShop = getQueryShopId();
-    const user = window.currentUser || safeJsonParse(localStorage.getItem("ck_cloud_user_v1") || "null", null);
+    const user = (window.currentUser && window.currentUser.uid) ? window.currentUser : null;
     const settings = (window.state && window.state.settings) ? window.state.settings : {};
     const cached = safeJsonParse(localStorage.getItem(CACHE_ACTIVE_KEY) || "null", null);
 
@@ -110,6 +110,42 @@
     const hdr = document.getElementById("hdrShopName");
     if (hdr) hdr.textContent = displayName;
 
+    const mark = document.getElementById("hdrBrandMark");
+    if (mark) {
+      if (isNamedShop) {
+        const initials = meta.shopName.trim().split(/\s+/).map(w => w[0] || "").join("").toUpperCase().slice(0, 2) || "CK";
+        mark.textContent = initials;
+      } else {
+        mark.textContent = "चि";
+      }
+    }
+
+    const hdrSub = document.getElementById("hdrShopSub");
+    if (hdrSub) {
+      hdrSub.textContent = isNamedShop
+        ? (meta.shopAddr || "Active Retail Workspace")
+        : "Multi-Retail Sync & Billing Portal";
+    }
+
+    const eyebrow = document.getElementById("heroEyebrow");
+    if (eyebrow) {
+      eyebrow.textContent = isNamedShop
+        ? (meta.shopAddr ? meta.shopAddr + " • Verified Shop" : "Verified Retail Showroom")
+        : "Smart Retail • Offline-First Web + Android";
+    }
+
+    const storeTitle = document.getElementById("heroStoreTitle");
+    if (storeTitle) {
+      storeTitle.textContent = isNamedShop ? ("Visit " + meta.shopName) : "ChitKriti Retail Portal";
+    }
+
+    const storeAddr = document.getElementById("heroStoreAddr");
+    if (storeAddr) {
+      storeAddr.innerHTML = isNamedShop
+        ? ("<strong>Address:</strong> " + esc(meta.shopAddr || "Configured inside Shop Settings"))
+        : ("<strong>Platform:</strong> चित्कृति · ChitKriti Multi-Shop SaaS");
+    }
+
     const heroH1 = document.querySelector("#publicView h1, .hero h1");
     if (heroH1 && !heroH1.dataset.ckKeepCustom) {
       heroH1.textContent = isNamedShop
@@ -138,8 +174,8 @@
   }
 
   function isSuperAdmin() {
-    const u = window.currentUser || safeJsonParse(localStorage.getItem("ck_cloud_user_v1") || "null", null);
-    return Boolean(u && String(u.role || "").toLowerCase() === "superadmin");
+    const u = window.currentUser;
+    return Boolean(u && u.uid && String(u.role || "").toLowerCase() === "superadmin");
   }
 
   function ensureSwitchShopButton() {

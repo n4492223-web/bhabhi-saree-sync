@@ -188,10 +188,10 @@
 
 <header class="topbar">
   <div class="brand">
-    <div class="brand-mark">BS</div>
+    <div class="brand-mark" id="hdrBrandMark">चि</div>
     <div>
       <div class="brand-title" id="hdrShopName">चित्कृति · ChitKriti</div>
-      <div class="brand-sub" id="hdrShopSub">Satkodi Complex 2, Ramgarh Thana Chowk</div>
+      <div class="brand-sub" id="hdrShopSub">Multi-Retail Sync &amp; Billing Portal</div>
     </div>
   </div>
   <div class="top-actions">
@@ -210,10 +210,10 @@
 <main id="publicView" class="container">
   <section class="hero">
     <div>
-      <span class="pill pill-blue">Ramgarh Thana Chowk • Sarees, Suits &amp; Wearables</span>
+      <span class="pill pill-blue" id="heroEyebrow">Smart Retail • Offline-First Web + Android</span>
       <h1 style="font-size:28px; margin:10px 0 8px;">चित्कृति · ChitKriti — Smart Multi-Retail Billing &amp; Sync</h1>
       <p style="color:var(--muted); margin-bottom:16px;">
-        Curated Banarasi, Silk, Cotton Sarees, Bridal Suits, and everyday wearables at Satkodi Complex 2, Ramgarh Thana Chowk, Jharkhand.
+        Billing, stock, UPI tracking, staff ops, and AI guidance — sign in to open your shop workspace.
       </p>
       <div class="row" style="max-width:420px;">
         <button class="btn btn-primary" onclick="enquireWhatsApp('General Showroom Enquiry')">Enquire on WhatsApp</button>
@@ -221,12 +221,12 @@
       </div>
     </div>
     <div class="card" style="background:var(--surface-2);">
-      <div style="font-weight:700; margin-bottom:8px;">Visit Our Ramgarh Store</div>
+      <div style="font-weight:700; margin-bottom:8px;" id="heroStoreTitle">ChitKriti Retail Portal</div>
       <div style="font-size:13px; color:var(--muted); display:grid; gap:6px;">
-        <div><strong>Address:</strong> Satkodi Complex 2, Ramgarh Thana Chowk, Jharkhand</div>
-        <div><strong>Hours:</strong> 9:30 AM – 9:00 PM (All Days)</div>
-        <div><strong>Categories:</strong> Sarees • Unstitched Suits • Kurtis &amp; Wearables</div>
-        <div><strong>Tax Status:</strong> GST Composition Dealer (Bill of Supply)</div>
+        <div id="heroStoreAddr"><strong>Platform:</strong> चित्कृति · ChitKriti Multi-Shop SaaS</div>
+        <div><strong>Sync:</strong> Live Firestore + Google Drive/Sheets Backup</div>
+        <div><strong>Apps:</strong> Synced Website + Staff &amp; Owner Android APKs</div>
+        <div><strong>Access:</strong> Log in or switch shop to view live store details</div>
       </div>
     </div>
   </section>
@@ -1049,8 +1049,12 @@ function toggleLang() {
 }
 
 function renderPublic() {
-  document.getElementById("hdrShopName").textContent = state.settings.shopName;
-  document.getElementById("hdrShopSub").textContent = state.settings.shopAddr;
+  if (typeof window.ckApplyShopBranding === "function") {
+    window.ckApplyShopBranding();
+  } else {
+    document.getElementById("hdrShopName").textContent = "चित्कृति · ChitKriti";
+    document.getElementById("hdrShopSub").textContent = "Multi-Retail Sync & Billing Portal";
+  }
   const grid = document.getElementById("publicCatalogGrid");
   grid.innerHTML = state.publicCatalog.map(item => `
     <div class="card">
