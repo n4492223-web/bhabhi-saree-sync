@@ -6,6 +6,9 @@
   <title>चित्कृति · ChitKriti — India's Smart Showroom OS</title>
   <meta name="description" content="Turn your phone into a supercharged saree & retail showroom. 20-second WhatsApp bills, secret cost guard, Udhaar Khata, 1-tap Daily Galla, and built-in Hindi/English Cloud AI." />
   <link rel="icon" type="image/png" href="chitkriti_logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #050c24;
@@ -25,13 +28,16 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    html { scroll-behavior: smooth; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-optical-sizing: auto; text-rendering: optimizeLegibility; font-synthesis-weight: none; }
+    h1, h2, h3, h4, .sec-title, .brand-title { font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; letter-spacing: -0.02em; font-weight: 800; }
     body {
       margin: 0;
       background: var(--bg);
       color: var(--text);
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
     }
     a { color: inherit; text-decoration: none; }
     button { font-family: inherit; cursor: pointer; }
@@ -40,11 +46,11 @@
     /* Animations */
     @keyframes floatSlow {
       0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-9px) rotate(0.6deg); }
+      50% { transform: translateY(-8px); }
     }
     @keyframes floatDelay {
       0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(8px) rotate(-0.8deg); }
+      50% { transform: translateY(8px); }
     }
     @keyframes shimmerMove {
       0% { background-position: -200% 0; }
@@ -835,6 +841,37 @@
       #liveToast { bottom: 20px; }
       #mobileStickyBar { display: none !important; }
     }
+  
+    /* HD 60fps Product Film Player */
+    .film-wrap { background: linear-gradient(180deg, rgba(15,29,72,0.92), rgba(7,15,40,0.96)); border: 1px solid rgba(251,191,36,0.28); border-radius: 22px; padding: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.45); }
+    .film-stage { position: relative; border-radius: 16px; overflow: hidden; background: #03081a; aspect-ratio: 16 / 9; border: 1px solid rgba(255,255,255,0.1); }
+    #ckFilmCanvas { width: 100%; height: 100%; display: block; }
+    .film-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+    .film-progress-bar { flex: 1; min-width: 180px; height: 8px; background: rgba(255,255,255,0.12); border-radius: 999px; overflow: hidden; cursor: pointer; }
+    .film-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #fbbf24, #f97316, #ec4899); border-radius: 999px; transition: width 0.12s linear; }
+    .film-chapters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .film-chap-btn { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #cbd5e1; border-radius: 999px; padding: 6px 12px; font-size: 11.5px; font-weight: 700; transition: all 0.2s; }
+    .film-chap-btn.active, .film-chap-btn:hover { background: rgba(251,191,36,0.18); border-color: rgba(251,191,36,0.55); color: #fde68a; }
+
+    /* Dynamic Sliding Feature Cards Carousel */
+    .fc-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
+    .fc-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+    .fc-filter-btn { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); color: #cbd5e1; border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 700; transition: all 0.2s; }
+    .fc-filter-btn.active, .fc-filter-btn:hover { background: linear-gradient(135deg, #fbbf24, #f97316); color: #0b1024; border-color: transparent; }
+    .fc-nav-btns { display: flex; align-items: center; gap: 8px; }
+    .fc-arrow { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #fff; font-size: 16px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; transition: all 0.2s; }
+    .fc-arrow:hover { background: #fbbf24; color: #050c24; border-color: #fbbf24; }
+    .fc-viewport { overflow: hidden; border-radius: 18px; padding: 4px 0 12px; }
+    .fc-track { display: flex; gap: 16px; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+    .fc-slide-card { flex: 0 0 320px; max-width: 86vw; background: rgba(14, 27, 66, 0.88); border: 1px solid rgba(255,255,255,0.13); border-top: 3px solid #fbbf24; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 14px 32px rgba(0,0,0,0.32); }
+    .fc-slide-card:hover { border-color: rgba(251,191,36,0.45); transform: translateY(-3px); transition: transform 0.2s; }
+    .fc-tag { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: rgba(251,191,36,0.14); color: #fde68a; margin-bottom: 10px; }
+    .fc-slide-card h3 { margin: 0 0 8px; font-size: 17px; color: #f8fafc; line-height: 1.3; }
+    .fc-slide-card p { margin: 0 0 14px; font-size: 13.5px; color: #cbd5e1; line-height: 1.55; }
+    .fc-card-foot { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; color: #fbbf24; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); }
+    .fc-dots { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .fc-dot { width: 8px; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.22); border: none; padding: 0; transition: all 0.25s; }
+    .fc-dot.active { width: 24px; background: #fbbf24; }
   </style>
 </head>
 <body id="top">
@@ -1042,50 +1079,62 @@
   </section>
 
   <!-- BENTO FEATURE GRID -->
+    <!-- HD 60FPS INTERACTIVE PRODUCT FILM (WITH HINDI VOICEOVER) -->
+  <section id="film" class="section" style="padding-top:14px; padding-bottom:24px;">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-kicker" style="background:rgba(251,191,36,0.16);color:#fde68a;">🎬 Official Showroom Film (Hindi VO)</div>
+        <h2 class="sec-title">Watch ChitKriti Turn Your Phone Into a Showroom</h2>
+        <p style="color:#cbd5e1;font-size:14.5px;max-width:640px;margin:8px auto 0;">Zero barcode guns. Just your phone, handwritten Short-Code tags, and instant WhatsApp billing—press play to watch all 6 scenes with Hindi voiceover.</p>
+      </div>
+      <div class="film-wrap">
+        <div class="film-stage">
+          <canvas id="ckFilmCanvas" width="1280" height="720"></canvas>
+          <audio id="ckFilmAudio" src="chitkriti_vo_hi.mp3" preload="metadata"></audio>
+        </div>
+        <div class="film-controls">
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button type="button" id="ckFilmPlayBtn" class="btn btn-gold btn-sm">▶ Play Film + Hindi VO</button>
+            <button type="button" id="ckFilmMuteBtn" class="btn btn-ghost btn-sm">🔊 Sound On</button>
+            <button type="button" id="ckFilmReplayBtn" class="btn btn-ghost btn-sm">↺ Replay</button>
+          </div>
+          <div id="ckFilmProgressBar" class="film-progress-bar" title="Click to jump scene">
+            <div id="ckFilmProgressFill" class="film-progress-fill"></div>
+          </div>
+          <span id="ckFilmTimeLbl" style="font-size:12px;font-weight:700;color:#fde68a;min-width:74px;text-align:right;">0:00 / 0:36</span>
+        </div>
+        <div id="ckFilmChapters" class="film-chapters"></div>
+      </div>
+    </div>
+  </section>
+
   <section id="features" class="section" style="padding-top:20px;">
     <div class="wrap">
       <div class="sec-head">
-        <div class="sec-kicker" style="background:rgba(236,72,153,0.16);color:#f472b6;">⚡ Profit-Saving Power</div>
-        <h2 class="sec-title">Everything Your Showroom Needs — Zero Bloat</h2>
+        <div class="sec-kicker" style="background:rgba(236,72,153,0.16);color:#f472b6;">⚡ Every Feature · Dynamic Showcase</div>
+        <h2 class="sec-title">Everything Your Showroom Needs — Zero Hardware Bloat</h2>
+        <p style="color:#cbd5e1;font-size:14.5px;max-width:650px;margin:8px auto 0;">Slide through all 14 phone-first capabilities built for Indian saree &amp; retail showrooms—hover or tap any card to pause and explore.</p>
       </div>
 
-      <div class="bento-grid">
-        <div class="bento-card" style="border-top-color:#fbbf24;">
-          <div class="bento-ico" style="background:rgba(251,191,36,0.18);">🧾</div>
-          <h3>20-Sec WhatsApp Bills &amp; UPI QR</h3>
-          <p>Generate sleek computerized bills with your own UPI QR and exchange verification QR, delivered straight to your customer's WhatsApp.</p>
+      <div class="fc-toolbar">
+        <div id="ckFcFilters" class="fc-filters">
+          <button type="button" class="fc-filter-btn active" data-cat="all">All 14 Features</button>
+          <button type="button" class="fc-filter-btn" data-cat="pos">Counter POS</button>
+          <button type="button" class="fc-filter-btn" data-cat="stock">Stock &amp; AI</button>
+          <button type="button" class="fc-filter-btn" data-cat="ca">CA &amp; Tax</button>
+          <button type="button" class="fc-filter-btn" data-cat="profit">Profit &amp; VIP</button>
         </div>
-
-        <div class="bento-card" style="border-top-color:#10b981;">
-          <div class="bento-ico" style="background:rgba(16,185,129,0.18);">🔒</div>
-          <h3>Secret Cost &amp; Break-Even Guard</h3>
-          <p>Keep purchase prices invisible to counter staff while silently checking your minimum floor price before approving any bargain.</p>
-        </div>
-
-        <div class="bento-card" style="border-top-color:#ec4899;">
-          <div class="bento-ico" style="background:rgba(236,72,153,0.18);">📒</div>
-          <h3>Udhaar Khata + Polite Reminders</h3>
-          <p>Track pending balances customer-by-customer, record partial payments in seconds, and send polite 1-tap WhatsApp reminders.</p>
-        </div>
-
-        <div class="bento-card" style="border-top-color:#38bdf8;">
-          <div class="bento-ico" style="background:rgba(56,189,248,0.18);">☰</div>
-          <h3>Side Panel, Me &amp; Stay Signed In</h3>
-          <p>Permanent top-left drawer on Web &amp; Android with your personal profile, PAN, live password change, and stay-signed-in across restarts.</p>
-        </div>
-
-        <div class="bento-card" style="border-top-color:#f97316;">
-          <div class="bento-ico" style="background:rgba(249,115,22,0.18);">📲</div>
-          <h3>1-Tap Daily Galla Closing</h3>
-          <p>Close every evening in 10 seconds with auto-tallied Cash vs. UPI split, chai/shop expenses, net cash in drawer, and pending credit.</p>
-        </div>
-
-        <div class="bento-card" style="border-top-color:#a855f7;">
-          <div class="bento-ico" style="background:rgba(168,85,247,0.18);">🤖</div>
-          <h3>Hindi &amp; English Cloud AI Helper</h3>
-          <p>Ask questions in Hindi, Hinglish, or English anytime — even with voice or screenshots — for instant help with billing and margins.</p>
+        <div class="fc-nav-btns">
+          <button type="button" id="ckFcAutoBtn" class="btn btn-ghost btn-sm">⏸ Auto-Slide</button>
+          <button type="button" id="ckFcPrevBtn" class="fc-arrow" aria-label="Previous feature">←</button>
+          <button type="button" id="ckFcNextBtn" class="fc-arrow" aria-label="Next feature">→</button>
         </div>
       </div>
+
+      <div id="ckFcViewport" class="fc-viewport">
+        <div id="ckFcTrack" class="fc-track"></div>
+      </div>
+      <div id="ckFcDots" class="fc-dots"></div>
     </div>
   </section>
 
@@ -1668,6 +1717,326 @@
       }
     } catch (_) {}
   })();
+  
+    // 13. HD 60fps Product Showcase Film Player (Synced to chitkriti_vo_hi.mp3)
+    (function initChitKritiFilm() {
+      const canvas = document.getElementById("ckFilmCanvas");
+      const audio = document.getElementById("ckFilmAudio");
+      const playBtn = document.getElementById("ckFilmPlayBtn");
+      const muteBtn = document.getElementById("ckFilmMuteBtn");
+      const replayBtn = document.getElementById("ckFilmReplayBtn");
+      const progBar = document.getElementById("ckFilmProgressBar");
+      const progFill = document.getElementById("ckFilmProgressFill");
+      const timeLbl = document.getElementById("ckFilmTimeLbl");
+      const chapHost = document.getElementById("ckFilmChapters");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+
+      const DURATION = 36;
+      const SCENES = [
+        { t: 0,  accent: "#fbbf24", badge: "SCENE 1 · ZERO HARDWARE", title: "Phone + Handwritten Tag → Showroom OS", sub: "No barcode gun. No ₹35,000 PC setup. Just your phone & Short Codes.", bullets: ["Works offline on Android & Web", "Handwritten Short-Code auto-fill", "10-letter Owner Secret Cost Cipher"] },
+        { t: 6,  accent: "#10b981", badge: "SCENE 2 · 20-SEC WHATSAPP BILLING", title: "Instant WhatsApp Bill + 1-Tap UPI Pay", sub: "Dynamic UPI QR, clickable upi://pay link & 7 Indian bill languages.", bullets: ["Hinglish, Hindi, Marathi, Gujarati, Tamil, Bengali", "Split-Tender (Cash + UPI + Card + Udhaar)", "Price-Hidden Wedding Gift Bills"] },
+        { t: 12, accent: "#38bdf8", badge: "SCENE 3 · ZERO-BARCODE STOCK & AI OCR", title: "Snap Wholesaler Bill → 1-Tap Stock-In", sub: "Free Cloud AI reads Surat/Kolkata bills & auto-deducts Stock-Out on sale.", bullets: ["Fast Mobile Stock-In & Stock-Out Ledger", "Variant Matrix + Lot Landed Costing", "Built-in Hindi & English AI Helper"] },
+        { t: 18, accent: "#ec4899", badge: "SCENE 4 · SHOWROOM WORKFLOWS", title: "Alterations, Ghar Dikhane & Credit Notes", sub: "Built specifically for Indian saree & bridal showrooms.", bullets: ["Fall-Pico / Blouse Karigar Tracker + Ready WA", "Ghar Dikhane 48h Home-Trial Memo", "Store Credit Notes + Bridal Token Layaways"] },
+        { t: 24, accent: "#f97316", badge: "SCENE 5 · 1-CLICK CA & TAX VAULT", title: "GSTR-1/3B, Tally XML & MSME 45-Day Guard", sub: "Your CA gets clean files in 1 click—no Tally add-on fees.", bullets: ["Auto Textile HSN (5007/5208/5407/6204)", "Auto CGST+SGST vs Inter-State IGST", "Immutable Append-Only Bill Audit Trail"] },
+        { t: 30, accent: "#a855f7", badge: "SCENE 6 · PROFIT & VIP GROWTH", title: "Secret Cost Floor, Galla & VIP Win-Back", sub: "Protect margins, spot >90d dusty stock & close Daily Galla in 10 seconds.", bullets: ["Hidden wholesale cost + break-even guard", "Salesman Commission Leaderboard", "VIP Tiers + Zero-API WhatsApp Win-Back"] }
+      ];
+
+      let playing = false;
+      let elapsed = 0;
+      let lastTs = 0;
+
+      if (chapHost) {
+        chapHost.innerHTML = SCENES.map((s, i) => `<button type="button" class="film-chap-btn ${i === 0 ? "active" : ""}" data-sidx="${i}">${i + 1}. ${s.badge.split("·")[1].trim()}</button>`).join("");
+        chapHost.querySelectorAll(".film-chap-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.sidx);
+            elapsed = SCENES[idx].t;
+            if (audio && audio.readyState >= 1) { try { audio.currentTime = Math.min(elapsed, audio.duration || elapsed); } catch (_) {} }
+            if (!playing) startPlay();
+            drawFrame();
+          });
+        });
+      }
+
+      function getSceneIndex(t) {
+        let idx = 0;
+        for (let i = 0; i < SCENES.length; i++) if (t >= SCENES[i].t) idx = i;
+        return idx;
+      }
+
+      function drawRoundedRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function drawFrame() {
+        const w = canvas.width, h = canvas.height;
+        const sIdx = getSceneIndex(elapsed);
+        const sc = SCENES[sIdx];
+        const localT = Math.min(1, (elapsed - sc.t) / 0.65);
+
+        // Background gradient
+        const bg = ctx.createLinearGradient(0, 0, w, h);
+        bg.addColorStop(0, "#050d26");
+        bg.addColorStop(0.55, "#0d1b46");
+        bg.addColorStop(1, "#04091b");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // Soft accent glow orb
+        const orb = ctx.createRadialGradient(w * 0.78, h * 0.35, 20, w * 0.78, h * 0.35, 360);
+        orb.addColorStop(0, sc.accent + "38");
+        orb.addColorStop(1, "transparent");
+        ctx.fillStyle = orb;
+        ctx.fillRect(0, 0, w, h);
+
+        // Top brand bar
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "800 24px 'Plus Jakarta Sans', 'Inter', sans-serif";
+        ctx.fillText("चित्कृति · ChitKriti V2.9", 56, 68);
+        ctx.fillStyle = sc.accent;
+        ctx.font = "700 16px 'Inter', sans-serif";
+        ctx.fillText(sc.badge, 56, 108);
+
+        // Main headline (crisp slide-in)
+        const slideY = (1 - localT) * 18;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0.2, localT);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 46px 'Plus Jakarta Sans', 'Inter', sans-serif";
+        ctx.fillText(sc.title, 56, 186 + slideY);
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "500 23px 'Inter', sans-serif";
+        ctx.fillText(sc.sub, 56, 234 + slideY);
+
+        // Feature bullet cards
+        sc.bullets.forEach((b, bi) => {
+          const by = 296 + bi * 92 + slideY;
+          drawRoundedRect(56, by, 720, 72, 16);
+          ctx.fillStyle = "rgba(255,255,255,0.06)";
+          ctx.fill();
+          ctx.strokeStyle = sc.accent + "66";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = sc.accent;
+          ctx.font = "800 22px 'Inter', sans-serif";
+          ctx.fillText("✓", 82, by + 44);
+
+          ctx.fillStyle = "#f8fafc";
+          ctx.font = "600 22px 'Inter', sans-serif";
+          ctx.fillText(b, 118, by + 44);
+        });
+
+        // Right-side phone mockup card
+        drawRoundedRect(840, 120, 380, 500, 32);
+        ctx.fillStyle = "#081232";
+        ctx.fill();
+        ctx.strokeStyle = sc.accent;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.fillStyle = sc.accent;
+        ctx.font = "800 16px 'Inter', sans-serif";
+        ctx.fillText("LIVE COUNTER PREVIEW", 880, 174);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 28px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText("Scene " + (sIdx + 1) + " of 6", 880, 222);
+
+        // Animated progress ring inside phone
+        const pct = Math.min(1, elapsed / DURATION);
+        ctx.beginPath();
+        ctx.arc(1030, 380, 92, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(255,255,255,0.12)";
+        ctx.lineWidth = 14;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(1030, 380, 92, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct);
+        ctx.strokeStyle = sc.accent;
+        ctx.lineWidth = 14;
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 34px 'Plus Jakarta Sans', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(Math.round(pct * 100) + "%", 1030, 392);
+        ctx.font = "600 16px 'Inter', sans-serif";
+        ctx.fillStyle = "#cbd5e1";
+        ctx.fillText("₹0 Hardware · 14-Day Free Trial", 1030, 545);
+        ctx.textAlign = "left";
+        ctx.restore();
+
+        // Update UI controls
+        if (progFill) progFill.style.width = (pct * 100).toFixed(1) + "%";
+        if (timeLbl) {
+          const cur = Math.floor(elapsed);
+          timeLbl.textContent = `0:${String(cur).padStart(2, "0")} / 0:${DURATION}`;
+        }
+        if (chapHost) {
+          chapHost.querySelectorAll(".film-chap-btn").forEach((b, i) => b.classList.toggle("active", i === sIdx));
+        }
+      }
+
+      function tick(ts) {
+        if (!playing) return;
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.1, (ts - lastTs) / 1000);
+        lastTs = ts;
+        elapsed += dt;
+        if (elapsed >= DURATION) {
+          elapsed = 0;
+          if (audio) { try { audio.currentTime = 0; audio.play().catch(() => {}); } catch (_) {} }
+        }
+        drawFrame();
+        requestAnimationFrame(tick);
+      }
+
+      function startPlay() {
+        playing = true;
+        lastTs = 0;
+        if (playBtn) playBtn.textContent = "⏸ Pause Film";
+        if (audio && !audio.muted) {
+          try { audio.currentTime = Math.min(elapsed, audio.duration || 0); audio.play().catch(() => {}); } catch (_) {}
+        }
+        requestAnimationFrame(tick);
+      }
+
+      function pausePlay() {
+        playing = false;
+        if (playBtn) playBtn.textContent = "▶ Play Film + Hindi VO";
+        if (audio) { try { audio.pause(); } catch (_) {} }
+      }
+
+      playBtn?.addEventListener("click", () => playing ? pausePlay() : startPlay());
+      muteBtn?.addEventListener("click", () => {
+        if (!audio) return;
+        audio.muted = !audio.muted;
+        muteBtn.textContent = audio.muted ? "🔇 Muted" : "🔊 Sound On";
+      });
+      replayBtn?.addEventListener("click", () => {
+        elapsed = 0;
+        if (audio) { try { audio.currentTime = 0; } catch (_) {} }
+        startPlay();
+      });
+      progBar?.addEventListener("click", e => {
+        const rect = progBar.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        elapsed = ratio * DURATION;
+        if (audio && audio.readyState >= 1) { try { audio.currentTime = Math.min(elapsed, audio.duration || elapsed); } catch (_) {} }
+        drawFrame();
+      });
+
+      drawFrame();
+    })();
+
+    // 14. Dynamic Auto-Sliding Feature Cards Carousel (All 14 Capabilities)
+    (function initSlidingFeatureDeck() {
+      const FEATURES = [
+        { cat: "pos", color: "#fbbf24", ico: "🧾", tag: "20-Sec Counter", title: "WhatsApp Bills + 1-Tap UPI Pay", desc: "Send sleek bills straight to WhatsApp with embedded UPI QR, clickable upi://pay Pay Now links, and Exchange QR." },
+        { cat: "pos", color: "#38bdf8", ico: "🗣️", tag: "7 Indian Languages", title: "Regional Language WhatsApp Bills", desc: "Switch bills instantly between Hinglish, English, Hindi, Marathi, Gujarati, Tamil, and Bengali—zero translation API cost." },
+        { cat: "stock", color: "#14b8a6", ico: "📦", tag: "Zero Barcode", title: "Mobile Stock-In & Stock-Out Ledger", desc: "Just your phone and handwritten Short-Code tags—no barcode gun needed. Auto-deducts Stock-Out on every bill." },
+        { cat: "stock", color: "#a855f7", ico: "📸", tag: "Free Cloud AI", title: "AI Wholesaler Bill Photo OCR", desc: "Snap a photo of any Surat/Kolkata/Benaras wholesaler bill—AI extracts items & costs straight into Stock-In." },
+        { cat: "pos", color: "#6366f1", ico: "💳", tag: "Bridal & Rush POS", title: "Split-Tender, Park Cart & Token Layaway", desc: "Mix Cash + UPI + Card + Udhaar on one bill, park indecisive shoppers without losing carts, and reserve bridal pieces on token." },
+        { cat: "pos", color: "#ec4899", ico: "🎁", tag: "Zero Cash Refunds", title: "Store Credit Notes & Gift Receipts", desc: "Issue redeemable CN-XXXXXX credit notes instead of cash refunds, and toggle Price-Hidden Gift Bills for wedding shagun." },
+        { cat: "pos", color: "#f43f5e", ico: "✂️", tag: "Showroom Exclusive", title: "Fall-Pico, Blouse & Karigar Tracker", desc: "Track Pending → At Karigar → Ready → Delivered, manage karigar dues, and send 1-tap WhatsApp 'Ready for pickup' alerts." },
+        { cat: "pos", color: "#f59e0b", ico: "🏠", tag: "Family Approval", title: '"Ghar Dikhane" Home-Trial Memo', desc: "Log sarees taken home for family approval with automatic 48h overdue alerts and 1-tap conversion of kept pieces to a bill." },
+        { cat: "ca", color: "#eab308", ico: "🏛️", tag: "1-Click CA Ready", title: "CA GST (GSTR-1/3B) & Tally XML Pack", desc: "Pre-loaded textile HSN (5007/5208/5407/6204), 5%/12% slab split, auto CGST+SGST vs IGST, and TallyPrime XML export." },
+        { cat: "ca", color: "#ef4444", ico: "🛡️", tag: "Anti-Theft Proof", title: "Immutable Audit Trail & MSME 43B(h)", desc: "Append-only log of every bill creation & status change plus 45-day statutory MSME supplier countdown alerts." },
+        { cat: "profit", color: "#10b981", ico: "🔒", tag: "Margin Guard", title: "Secret Cost Cipher & Break-Even Floor", desc: "Hide purchase costs from staff, encode wholesale cost into a 10-letter owner cipher, and enforce owner discount approvals." },
+        { cat: "profit", color: "#f97316", ico: "📊", tag: "Cash Recovery", title: "Dead-Stock (>60/90/180d) & Margins", desc: "Surface aging 'Dusty Sarees' and exact locked wholesale ₹ on shelves, plus category-wise profit margins." },
+        { cat: "profit", color: "#06b6d4", ico: "🏆", tag: "Team Incentives", title: "Staff Commissions & 1-Tap Daily Galla", desc: "Auto-attribute bills to salesmen with slab commissions, reconcile evening Cash vs UPI in 10 seconds, and track Udhaar." },
+        { cat: "stock", color: "#22c55e", ico: "👑", tag: "Repeat Buyers", title: "Variant Matrix, Landed Cost & VIP WA", desc: "Spread transport + hamali onto landed cost, bulk import CSV, and win back Silver/Gold/Bridal VIPs via zero-fee WhatsApp." }
+      ];
+
+      const track = document.getElementById("ckFcTrack");
+      const dotsHost = document.getElementById("ckFcDots");
+      const filtersHost = document.getElementById("ckFcFilters");
+      const prevBtn = document.getElementById("ckFcPrevBtn");
+      const nextBtn = document.getElementById("ckFcNextBtn");
+      const autoBtn = document.getElementById("ckFcAutoBtn");
+      const viewport = document.getElementById("ckFcViewport");
+      if (!track) return;
+
+      let activeCat = "all";
+      let filtered = FEATURES.slice();
+      let idx = 0;
+      let autoPlay = true;
+      let timer = null;
+
+      function renderDeck() {
+        filtered = activeCat === "all" ? FEATURES.slice() : FEATURES.filter(f => f.cat === activeCat);
+        idx = 0;
+        track.innerHTML = filtered.map(f => `
+          <article class="fc-slide-card" style="border-top-color:${f.color};">
+            <div>
+              <span class="fc-tag" style="color:${f.color};background:${f.color}22;">${f.ico} ${f.tag}</span>
+              <h3>${f.title}</h3>
+              <p>${f.desc}</p>
+            </div>
+            <div class="fc-card-foot">
+              <span>₹0 Extra Hardware</span>
+              <a href="index.html?mode=signup" style="color:${f.color};">Try Free →</a>
+            </div>
+          </article>
+        `).join("");
+        dotsHost.innerHTML = filtered.map((_, i) => `<button type="button" class="fc-dot ${i === 0 ? "active" : ""}" data-di="${i}" aria-label="Slide ${i + 1}"></button>`).join("");
+        dotsHost.querySelectorAll(".fc-dot").forEach(d => {
+          d.addEventListener("click", () => { idx = Number(d.dataset.di); updateSlide(); });
+        });
+        updateSlide();
+      }
+
+      function updateSlide() {
+        const cardW = 336; // 320px card + 16px gap
+        const maxIdx = Math.max(0, filtered.length - 1);
+        if (idx > maxIdx) idx = 0;
+        if (idx < 0) idx = maxIdx;
+        track.style.transform = `translate3d(-${idx * cardW}px, 0, 0)`;
+        dotsHost.querySelectorAll(".fc-dot").forEach((d, i) => d.classList.toggle("active", i === idx));
+      }
+
+      function resetTimer() {
+        if (timer) clearInterval(timer);
+        if (autoPlay) {
+          timer = setInterval(() => { idx++; updateSlide(); }, 3400);
+        }
+      }
+
+      prevBtn?.addEventListener("click", () => { idx--; updateSlide(); resetTimer(); });
+      nextBtn?.addEventListener("click", () => { idx++; updateSlide(); resetTimer(); });
+      autoBtn?.addEventListener("click", () => {
+        autoPlay = !autoPlay;
+        autoBtn.textContent = autoPlay ? "⏸ Auto-Slide" : "▶ Resume Slide";
+        resetTimer();
+      });
+      viewport?.addEventListener("mouseenter", () => { if (timer) clearInterval(timer); });
+      viewport?.addEventListener("mouseleave", resetTimer);
+
+      filtersHost?.querySelectorAll(".fc-filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          filtersHost.querySelectorAll(".fc-filter-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeCat = btn.dataset.cat;
+          renderDeck();
+          resetTimer();
+        });
+      });
+
+      renderDeck();
+      resetTimer();
+    })();
   </script>
 </body>
 </html>

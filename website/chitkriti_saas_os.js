@@ -692,6 +692,8 @@
         ${btn("commissions", "🏆", "Staff Commissions")}
         ${btn("matrix", "🧩", "Variant Matrix & CSV")}
         ${btn("vip", "👑", "VIP Loyalty & WA")}
+        ${btn("ocr", "📸", "AI Bill OCR Stock-In")}
+        ${btn("cavault", "🏛️", "CA & Audit Vault")}
         ${btn("extras", "🏛️", "Shop Types & Tax AI")}
         ${btn("help", "🤖", "Help & AI Agent")}
 

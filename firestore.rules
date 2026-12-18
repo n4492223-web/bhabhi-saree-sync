@@ -206,6 +206,15 @@ service cloud.firestore {
         allow read, create: if isShopMember(shopId) && reasonableDoc();
         allow update, delete: if isShopAdmin(shopId) && reasonableDoc();
       }
+      match /audit_logs/{logId} {
+        allow read: if isShopMember(shopId);
+        allow create: if isShopMember(shopId) && reasonableDoc();
+        allow update, delete: if false;
+      }
+      match /msme_bills/{msmeId} {
+        allow read: if isShopMember(shopId);
+        allow write: if isShopAdmin(shopId) && reasonableDoc();
+      }
     }
 
     // --- V1 Legacy Shop Sync Collections ---
@@ -230,6 +239,8 @@ service cloud.firestore {
     match /layaways/{layId} { allow read, write: if isVerifiedUser() && reasonableDoc(); }
     match /variant_matrix/{varId} { allow read, write: if isVerifiedUser() && reasonableDoc(); }
     match /stock_movements/{mvId} { allow read, write: if isVerifiedUser() && reasonableDoc(); }
+    match /audit_logs/{logId} { allow read: if isVerifiedUser(); allow create: if isVerifiedUser() && reasonableDoc(); allow update, delete: if false; }
+    match /msme_bills/{msmeId} { allow read, write: if isSuperAdmin() && reasonableDoc(); }
 
     match /{document=**} {
       allow read, write: if false;

@@ -533,6 +533,8 @@
     <button class="tab" onclick="showAdminTab('commissions', this)">🏆 Staff Commissions</button>
     <button class="tab" onclick="showAdminTab('matrix', this)">🧩 Variant Matrix &amp; CSV</button>
     <button class="tab" onclick="showAdminTab('vip', this)">👑 VIP Loyalty &amp; WA</button>
+    <button class="tab" onclick="showAdminTab('ocr', this)">📸 AI Bill OCR Stock-In</button>
+    <button class="tab" onclick="showAdminTab('cavault', this)">🏛️ CA &amp; Audit Vault</button>
     <button class="tab" onclick="showAdminTab('help', this)">🤖 Help &amp; AI Agent</button>
   </div>
 
@@ -813,6 +815,12 @@
   </section>
   <section id="admTabVip" class="hidden">
     <div id="ckWave2VipRoot"></div>
+  </section>
+  <section id="admTabOcr" class="hidden">
+    <div id="ckWave3OcrRoot"></div>
+  </section>
+  <section id="admTabCavault" class="hidden">
+    <div id="ckWave3CaRoot"></div>
   </section>
   <section id="admTabHelp" class="hidden">
     <div id="ckEmbeddedHelpRoot"></div>
@@ -2577,7 +2585,7 @@ function resyncQueue() {
 function showAdminTab(tab, el) {
   document.querySelectorAll("#adminView .tab").forEach(t => t.classList.remove("active"));
   if (el) el.classList.add("active");
-  const map = { audit:"Audit", ratecalc:"Ratecalc", stock:"Stock", wholesalers:"Wholesalers", banks:"Banks", crm:"Crm", staff:"Staff", staffops:"Staffops", pricing:"Pricing", extras:"Extras", gst:"Gst", alterations:"Alterations", layaways:"Layaways", ghardikhane:"Ghardikhane", tags:"Tags", profit:"Profit", commissions:"Commissions", matrix:"Matrix", vip:"Vip", help:"Help" };
+  const map = { audit:"Audit", ratecalc:"Ratecalc", stock:"Stock", wholesalers:"Wholesalers", banks:"Banks", crm:"Crm", staff:"Staff", staffops:"Staffops", pricing:"Pricing", extras:"Extras", gst:"Gst", alterations:"Alterations", layaways:"Layaways", ghardikhane:"Ghardikhane", tags:"Tags", profit:"Profit", commissions:"Commissions", matrix:"Matrix", vip:"Vip", ocr:"Ocr", cavault:"Cavault", help:"Help" };
   Object.entries(map).forEach(([k,v]) => {
     const sec = document.getElementById("admTab" + v);
     if (sec) sec.classList.toggle("hidden", k !== tab);
@@ -2623,6 +2631,12 @@ function showAdminTab(tab, el) {
   }
   if (tab === "vip" && window.ChitKritiWave2) {
     window.ChitKritiWave2.renderVipTab(document.getElementById("ckWave2VipRoot"));
+  }
+  if (tab === "ocr" && window.ChitKritiWave3) {
+    window.ChitKritiWave3.renderOcrTab(document.getElementById("ckWave3OcrRoot"));
+  }
+  if (tab === "cavault" && window.ChitKritiWave3) {
+    window.ChitKritiWave3.renderCaVaultTab(document.getElementById("ckWave3CaRoot"));
   }
   if (tab === "help" && window.ChitKritiHelp) {
     const host = document.getElementById("ckEmbeddedHelpRoot");
@@ -3562,5 +3576,6 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) { navi
 <script src="chitkriti_saas_os.js"></script>
 <script src="chitkriti_wave1.js"></script>
 <script src="chitkriti_wave2.js"></script>
+<script src="chitkriti_wave3.js"></script>
 </body>
 </html>
