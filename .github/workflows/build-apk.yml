@@ -10,6 +10,10 @@ permissions:
   pages: write
   id-token: write
 
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
 jobs:
   build-android-apk:
     runs-on: ubuntu-latest
@@ -49,7 +53,7 @@ jobs:
           name: BhabhiSarees-Father-UPI-APK
           path: BhabhiSarees-Father-UPI-APK.apk
 
-      - name: Publish Latest APKs to GitHub Releases (Direct Download & Auto-Updater)
+      - name: Publish Latest APKs to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
@@ -60,11 +64,8 @@ jobs:
             BhabhiSarees-Staff-APK.apk
             BhabhiSarees-Father-UPI-APK.apk
 
-  deploy-website:
+  build-website:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -77,17 +78,27 @@ jobs:
           cat <<EOF > website/version.json
           {
             "versionCode": ${{ github.run_number }},
-            "versionName": "2.1.${{ github.run_number }}",
+            "versionName": "3.2.${{ github.run_number }}",
             "apkUrl": "https://github.com/${{ github.repository }}/releases/latest/download/BhabhiSarees-Staff-APK.apk",
             "fatherApkUrl": "https://github.com/${{ github.repository }}/releases/latest/download/BhabhiSarees-Father-UPI-APK.apk",
-            "notes": "V2.1 Unified Release: MGM Lion Intro + Hindi VO Film, AI Help & Multi-AI Control Tower, 2FA, GPS Staff Ops, Pricing AI, Shop Types, Tax Advisor & 144Hz Smoothness."
+            "notes": "V3.2.0 Release: Categorized Left Sidebar Panel, Zero-Overlap 3D Feature Cards with Live Animations, Authentic Showroom Photos, Studio Hindi Voiceover, Zero-Barcode Counter Lab & Hardened Security."
           }
           EOF
 
       - name: Upload Website Artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           path: 'website'
+
+  deploy-website:
+    needs: build-website
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Wait for GitHub Artifact Index
+        run: sleep 10
 
       - name: Deploy to GitHub Pages
         id: deployment
