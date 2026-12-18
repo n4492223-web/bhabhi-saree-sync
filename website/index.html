@@ -528,6 +528,11 @@
     <button class="tab" onclick="showAdminTab('alterations', this)">✂️ Alterations &amp; Karigar</button>
     <button class="tab" onclick="showAdminTab('layaways', this)">🔖 Layaways &amp; Credit Notes</button>
     <button class="tab" onclick="showAdminTab('ghardikhane', this)">🏠 Ghar Dikhane</button>
+    <button class="tab" onclick="showAdminTab('tags', this)">🏷️ U-Loop Tags &amp; Cipher</button>
+    <button class="tab" onclick="showAdminTab('profit', this)">📊 Dead-Stock &amp; Margins</button>
+    <button class="tab" onclick="showAdminTab('commissions', this)">🏆 Staff Commissions</button>
+    <button class="tab" onclick="showAdminTab('matrix', this)">🧩 Variant Matrix &amp; CSV</button>
+    <button class="tab" onclick="showAdminTab('vip', this)">👑 VIP Loyalty &amp; WA</button>
     <button class="tab" onclick="showAdminTab('help', this)">🤖 Help &amp; AI Agent</button>
   </div>
 
@@ -793,6 +798,21 @@
   </section>
   <section id="admTabGhardikhane" class="hidden">
     <div id="ckWave1GdRoot"></div>
+  </section>
+  <section id="admTabTags" class="hidden">
+    <div id="ckWave2TagsRoot"></div>
+  </section>
+  <section id="admTabProfit" class="hidden">
+    <div id="ckWave2ProfitRoot"></div>
+  </section>
+  <section id="admTabCommissions" class="hidden">
+    <div id="ckWave2CommRoot"></div>
+  </section>
+  <section id="admTabMatrix" class="hidden">
+    <div id="ckWave2MatrixRoot"></div>
+  </section>
+  <section id="admTabVip" class="hidden">
+    <div id="ckWave2VipRoot"></div>
   </section>
   <section id="admTabHelp" class="hidden">
     <div id="ckEmbeddedHelpRoot"></div>
@@ -2557,7 +2577,7 @@ function resyncQueue() {
 function showAdminTab(tab, el) {
   document.querySelectorAll("#adminView .tab").forEach(t => t.classList.remove("active"));
   if (el) el.classList.add("active");
-  const map = { audit:"Audit", ratecalc:"Ratecalc", stock:"Stock", wholesalers:"Wholesalers", banks:"Banks", crm:"Crm", staff:"Staff", staffops:"Staffops", pricing:"Pricing", extras:"Extras", gst:"Gst", alterations:"Alterations", layaways:"Layaways", ghardikhane:"Ghardikhane", help:"Help" };
+  const map = { audit:"Audit", ratecalc:"Ratecalc", stock:"Stock", wholesalers:"Wholesalers", banks:"Banks", crm:"Crm", staff:"Staff", staffops:"Staffops", pricing:"Pricing", extras:"Extras", gst:"Gst", alterations:"Alterations", layaways:"Layaways", ghardikhane:"Ghardikhane", tags:"Tags", profit:"Profit", commissions:"Commissions", matrix:"Matrix", vip:"Vip", help:"Help" };
   Object.entries(map).forEach(([k,v]) => {
     const sec = document.getElementById("admTab" + v);
     if (sec) sec.classList.toggle("hidden", k !== tab);
@@ -2588,6 +2608,21 @@ function showAdminTab(tab, el) {
   }
   if (tab === "ghardikhane" && window.ChitKritiWave1) {
     window.ChitKritiWave1.renderGharDikhaneTab(document.getElementById("ckWave1GdRoot"));
+  }
+  if (tab === "tags" && window.ChitKritiWave2) {
+    window.ChitKritiWave2.renderTagStudioTab(document.getElementById("ckWave2TagsRoot"));
+  }
+  if (tab === "profit" && window.ChitKritiWave2) {
+    window.ChitKritiWave2.renderProfitAnalyticsTab(document.getElementById("ckWave2ProfitRoot"));
+  }
+  if (tab === "commissions" && window.ChitKritiWave2) {
+    window.ChitKritiWave2.renderCommissionsTab(document.getElementById("ckWave2CommRoot"));
+  }
+  if (tab === "matrix" && window.ChitKritiWave2) {
+    window.ChitKritiWave2.renderMatrixTab(document.getElementById("ckWave2MatrixRoot"));
+  }
+  if (tab === "vip" && window.ChitKritiWave2) {
+    window.ChitKritiWave2.renderVipTab(document.getElementById("ckWave2VipRoot"));
   }
   if (tab === "help" && window.ChitKritiHelp) {
     const host = document.getElementById("ckEmbeddedHelpRoot");
@@ -3526,5 +3561,6 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) { navi
 <script src="shop_switcher.js"></script>
 <script src="chitkriti_saas_os.js"></script>
 <script src="chitkriti_wave1.js"></script>
+<script src="chitkriti_wave2.js"></script>
 </body>
 </html>

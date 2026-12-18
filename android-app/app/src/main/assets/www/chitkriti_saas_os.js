@@ -687,6 +687,11 @@
 
         <div class="ck-sb-group-lbl">Growth &amp; Smart Tools</div>
         ${btn("pricing", "📈", "Marketplace Pricing")}
+        ${btn("tags", "🏷️", "U-Loop Tags & Cipher")}
+        ${btn("profit", "📊", "Dead-Stock & Margins")}
+        ${btn("commissions", "🏆", "Staff Commissions")}
+        ${btn("matrix", "🧩", "Variant Matrix & CSV")}
+        ${btn("vip", "👑", "VIP Loyalty & WA")}
         ${btn("extras", "🏛️", "Shop Types & Tax AI")}
         ${btn("help", "🤖", "Help & AI Agent")}
 
