@@ -50,12 +50,14 @@
     return ["superadmin", "owner", "staff"].includes(r) ? r : "staff";
   }
 
+  const DEFAULT_WORKER_URL = "https://chitkriti-ai-support.bhabhisareesramgarh.workers.dev";
+
   function getWorkerUrl() {
     const local = (localStorage.getItem(WORKER_URL_KEY) || "").trim();
     if (local) return local.replace(/\/+$/, "");
     const globalCfg = window.ckGlobalSaasConfig && window.ckGlobalSaasConfig.aiWorkerUrl;
     if (globalCfg) return String(globalCfg).trim().replace(/\/+$/, "");
-    return "";
+    return DEFAULT_WORKER_URL;
   }
 
   // Pull shared aiWorkerUrl from Firestore saas_config/global so every shop gets it automatically
