@@ -1,9 +1,12 @@
-const CACHE = "bhabhi-sarees-v2.9.0";
+const CACHE = "bhabhi-sarees-v3.1.0";
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll([
     "./",
     "./index.html",
     "./saas.html", "./hero_showroom.jpg",
+    "./showroom_staff_easy.jpg",
+    "./showroom_whatsapp_bill.jpg",
+    "./showroom_stock_ocr.jpg",
     "./vastra_engine.js",
     "./v2_ui.js",
     "./chitkriti_help.js",

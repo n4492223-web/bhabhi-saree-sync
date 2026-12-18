@@ -57,16 +57,24 @@ service cloud.firestore {
         && nonNegativeIfPresent('amount');
     }
 
+    function validLayawayData() {
+      return reasonableDoc()
+        && nonNegativeIfPresent('total')
+        && nonNegativeIfPresent('paid')
+        && nonNegativeIfPresent('due');
+    }
+
     function isNotFinalized() {
       return !('status' in resource.data)
         || !(resource.data.status in ['PAID', 'FINALIZED', 'VERIFIED']);
     }
 
-    // Prevents any shop owner from self-upgrading planType, status, or expiresAt
+    // Prevents any shop owner from self-upgrading planType, status, expiresAt, or hijacking ownerUid
     function licenseFieldsUnchanged() {
       return (!('planType' in request.resource.data) || request.resource.data.planType == resource.data.planType)
         && (!('expiresAt' in request.resource.data) || request.resource.data.expiresAt == resource.data.expiresAt)
-        && (!('status' in request.resource.data) || request.resource.data.status == resource.data.status);
+        && (!('status' in request.resource.data) || request.resource.data.status == resource.data.status)
+        && (!('ownerUid' in request.resource.data) || request.resource.data.ownerUid == resource.data.ownerUid);
     }
 
     // True only for a legitimate self-serve 14-day free trial creation
@@ -84,7 +92,7 @@ service cloud.firestore {
       allow write: if isSuperAdmin() && reasonableDoc();
     }
 
-    // Global SaaS website & plan pricing config (public read for saas.html, superadmin write)
+    // Global SaaS website, live video showcase & plan pricing config (public read, superadmin write)
     match /saas_config/{docId} {
       allow read: if true;
       allow write: if isSuperAdmin() && reasonableDoc();
@@ -106,14 +114,14 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // --- Site Visitors & Step-Wise Signup Leads (Superadmin-only read) ---
+    // --- Site Visitors & Step-Wise Signup Leads (Append-only public create; Superadmin-only read/update/delete) ---
     match /saas_visitors/{visitId} {
       allow create: if reasonableDoc();
-      allow read, delete: if isSuperAdmin();
+      allow read, update, delete: if isSuperAdmin();
     }
     match /saas_leads/{leadId} {
-      allow create, update: if reasonableDoc();
-      allow read, delete: if isSuperAdmin();
+      allow create: if reasonableDoc();
+      allow read, update, delete: if isSuperAdmin();
     }
 
     // --- Multi-Shop SaaS Registry ---
@@ -187,7 +195,7 @@ service cloud.firestore {
         allow delete: if isShopAdmin(shopId);
       }
       match /credit_notes/{cnId} {
-        allow read, create, update: if isShopMember(shopId) && reasonableDoc();
+        allow read, create, update: if isShopMember(shopId) && validExpenseData();
         allow delete: if isShopAdmin(shopId);
       }
       match /ghar_dikhane/{gdId} {
@@ -195,7 +203,7 @@ service cloud.firestore {
         allow delete: if isShopAdmin(shopId);
       }
       match /layaways/{layId} {
-        allow read, create, update: if isShopMember(shopId) && reasonableDoc();
+        allow read, create, update: if isShopMember(shopId) && validLayawayData();
         allow delete: if isShopAdmin(shopId);
       }
       match /variant_matrix/{varId} {
@@ -213,34 +221,34 @@ service cloud.firestore {
       }
       match /msme_bills/{msmeId} {
         allow read: if isShopMember(shopId);
-        allow write: if isShopAdmin(shopId) && reasonableDoc();
+        allow write: if isShopAdmin(shopId) && validExpenseData();
       }
     }
 
-    // --- V1 Legacy Shop Sync Collections ---
+    // --- V1 Legacy Flagship Collections (Strictly scoped to Bhabhi Sarees members — blocks cross-tenant trial leaks) ---
     match /users/{uid} { allow read, write: if isSuperAdmin() && reasonableDoc(); }
     match /bills/{billId} {
-      allow read: if isVerifiedUser();
-      allow create: if isVerifiedUser() && validBillData();
-      allow update: if (isSuperAdmin() || (isVerifiedUser() && isNotFinalized())) && validBillData();
+      allow read: if isShopMember('bhabhi-sarees');
+      allow create: if isShopMember('bhabhi-sarees') && validBillData();
+      allow update: if (isSuperAdmin() || (isShopMember('bhabhi-sarees') && isNotFinalized())) && validBillData();
       allow delete: if isSuperAdmin();
     }
     match /expenses/{expId} { allow read, write: if isSuperAdmin() && validExpenseData(); }
-    match /customers/{phone} { allow read, write: if isVerifiedUser() && reasonableDoc(); }
-    match /stock_lots/{code} { allow read, write: if isVerifiedUser() && reasonableDoc(); }
-    match /upi_events/{eventId} { allow read, write: if isVerifiedUser() && reasonableDoc(); }
+    match /customers/{phone} { allow read, create, update: if isShopMember('bhabhi-sarees') && reasonableDoc(); allow delete: if isSuperAdmin(); }
+    match /stock_lots/{code} { allow read: if isShopMember('bhabhi-sarees'); allow write: if isShopAdmin('bhabhi-sarees') && reasonableDoc(); }
+    match /upi_events/{eventId} { allow read, create, update: if isShopMember('bhabhi-sarees') && reasonableDoc(); allow delete: if isSuperAdmin(); }
     match /bank_accounts/{accId} { allow read, write: if isSuperAdmin() && reasonableDoc(); }
     match /wholesaler_payments/{pId} { allow read, write: if isSuperAdmin() && validExpenseData(); }
-    match /promos/{code} { allow read: if isVerifiedUser(); allow write: if isSuperAdmin() && reasonableDoc(); }
-    match /galla_logs/{logId} { allow read, write: if isVerifiedUser() && reasonableDoc(); }
-    match /alterations/{altId} { allow read, write: if isVerifiedUser() && reasonableDoc(); }
-    match /credit_notes/{cnId} { allow read, write: if isVerifiedUser() && reasonableDoc(); }
-    match /ghar_dikhane/{gdId} { allow read, write: if isVerifiedUser() && reasonableDoc(); }
-    match /layaways/{layId} { allow read, write: if isVerifiedUser() && reasonableDoc(); }
-    match /variant_matrix/{varId} { allow read, write: if isVerifiedUser() && reasonableDoc(); }
-    match /stock_movements/{mvId} { allow read, write: if isVerifiedUser() && reasonableDoc(); }
-    match /audit_logs/{logId} { allow read: if isVerifiedUser(); allow create: if isVerifiedUser() && reasonableDoc(); allow update, delete: if false; }
-    match /msme_bills/{msmeId} { allow read, write: if isSuperAdmin() && reasonableDoc(); }
+    match /promos/{code} { allow read: if isShopMember('bhabhi-sarees'); allow write: if isSuperAdmin() && reasonableDoc(); }
+    match /galla_logs/{logId} { allow read, create, update: if isShopMember('bhabhi-sarees') && reasonableDoc(); allow delete: if isSuperAdmin(); }
+    match /alterations/{altId} { allow read, create, update: if isShopMember('bhabhi-sarees') && reasonableDoc(); allow delete: if isSuperAdmin(); }
+    match /credit_notes/{cnId} { allow read, create, update: if isShopMember('bhabhi-sarees') && validExpenseData(); allow delete: if isSuperAdmin(); }
+    match /ghar_dikhane/{gdId} { allow read, create, update: if isShopMember('bhabhi-sarees') && reasonableDoc(); allow delete: if isSuperAdmin(); }
+    match /layaways/{layId} { allow read, create, update: if isShopMember('bhabhi-sarees') && validLayawayData(); allow delete: if isSuperAdmin(); }
+    match /variant_matrix/{varId} { allow read: if isShopMember('bhabhi-sarees'); allow write: if isShopAdmin('bhabhi-sarees') && reasonableDoc(); }
+    match /stock_movements/{mvId} { allow read, create: if isShopMember('bhabhi-sarees') && reasonableDoc(); allow update, delete: if isShopAdmin('bhabhi-sarees') && reasonableDoc(); }
+    match /audit_logs/{logId} { allow read: if isShopMember('bhabhi-sarees'); allow create: if isShopMember('bhabhi-sarees') && reasonableDoc(); allow update, delete: if false; }
+    match /msme_bills/{msmeId} { allow read, write: if isSuperAdmin() && validExpenseData(); }
 
     match /{document=**} {
       allow read, write: if false;

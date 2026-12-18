@@ -120,8 +120,9 @@ class MainActivity : AppCompatActivity() {
                 val isLocalAsset = scheme == "file" && uri.toString().startsWith("file:///android_asset/")
                 val isTrustedWeb = scheme == "https" && host == "n4492223-web.github.io"
                 if (isLocalAsset || isTrustedWeb) return false
-                // Open all external links (WhatsApp, UPI, GitHub, etc.) outside the WebView
-                // so untrusted pages can never access AndroidBridge.
+                // Strictly allow only safe external schemes (https, upi, whatsapp, tel, mailto)
+                val safeExternalSchemes = setOf("https", "upi", "whatsapp", "tel", "mailto")
+                if (scheme !in safeExternalSchemes) return true
                 return try {
                     startActivity(Intent(Intent.ACTION_VIEW, uri))
                     true
@@ -269,6 +270,14 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun downloadAndInstallUpdate(apkUrl: String): String {
             return try {
+                val parsed = Uri.parse(apkUrl)
+                val host = parsed.host?.lowercase() ?: ""
+                val allowedApkHost = parsed.scheme == "https" && (
+                    (host == "github.com" && (parsed.path ?: "").startsWith("/n4492223-web/bhabhi-saree-sync/")) ||
+                    (host == "n4492223-web.github.io" && (parsed.path ?: "").startsWith("/bhabhi-saree-sync/")) ||
+                    host == "objects.githubusercontent.com"
+                )
+                if (!allowedApkHost) return "ERROR:Untrusted update source blocked" 
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
                     val permIntent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
                     startActivity(permIntent)
@@ -292,7 +301,10 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun shareWhatsAppMedia(phone: String, message: String, base64DataUrl: String, mimeType: String) {
             try {
+                val allowedMime = setOf("image/png", "image/jpeg", "image/gif", "image/webp")
+                val safeMime = if (mimeType.lowercase() in allowedMime) mimeType.lowercase() else "image/png"
                 val cleanB64 = if (base64DataUrl.contains(",")) base64DataUrl.substringAfter(",") else base64DataUrl
+                if (cleanB64.length > 14_000_000) return
                 val bytes = Base64.decode(cleanB64, Base64.DEFAULT)
                 val ext = if (mimeType.contains("gif")) "gif" else "png"
                 val file = File(cacheDir, "bill_share.$ext")
@@ -302,7 +314,7 @@ class MainActivity : AppCompatActivity() {
                 val cleanPhone = phone.replace(Regex("[^0-9]"), "")
                 val fullPhone = if (cleanPhone.length == 10) "91$cleanPhone" else cleanPhone
                 val intent = Intent(Intent.ACTION_SEND).apply {
-                    type = mimeType
+                    type = safeMime
                     putExtra(Intent.EXTRA_STREAM, uri)
                     putExtra(Intent.EXTRA_TEXT, message)
                     if (fullPhone.isNotEmpty()) {

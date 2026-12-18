@@ -881,9 +881,381 @@
     .vid-field { margin-bottom: 12px; text-align: left; }
     .vid-field label { display: block; font-size: 11.5px; font-weight: 700; color: #cbd5e1; margin-bottom: 5px; }
     .vid-field input { width: 100%; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.18); color: #fff; border-radius: 10px; padding: 9px 12px; font-size: 13px; font-family: inherit; }
-  </style>
+  
+/* === CK_V3_STYLES_START === */
+#ckScrollProgress {
+  position: fixed; top: 0; left: 0; height: 3px; width: 0%; z-index: 9999;
+  background: linear-gradient(90deg, #fbbf24, #34d399, #ec4899, #38bdf8);
+  box-shadow: 0 0 14px rgba(251,191,36,0.65);
+  transition: width 0.08s linear;
+  pointer-events: none;
+}
+.ck-reveal {
+  opacity: 0;
+  transform: translateY(26px) scale(0.985);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.ck-reveal.ck-in {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.ck-spot {
+  position: relative;
+  overflow: hidden;
+}
+.ck-spot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(251,191,36,0.14), transparent 62%);
+  transition: opacity 0.25s ease;
+}
+.ck-spot:hover::after { opacity: 1; }
+
+.zb-shell {
+  background: linear-gradient(155deg, rgba(15,23,42,0.92), rgba(30,27,75,0.78));
+  border: 1px solid rgba(251,191,36,0.28);
+  border-radius: 26px;
+  padding: 26px;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.08);
+}
+.zb-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 18px; }
+.zb-tag-btn {
+  border: 1px solid rgba(251,191,36,0.35);
+  background: rgba(251,191,36,0.08);
+  color: #fef3c7;
+  padding: 8px 13px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.22,1,0.36,1), background 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.zb-tag-btn:hover { transform: translateY(-2px); background: rgba(251,191,36,0.18); }
+.zb-tag-btn.active {
+  background: linear-gradient(135deg, #f59e0b, #fbbf24);
+  color: #0f172a;
+  border-color: #fde68a;
+  box-shadow: 0 6px 20px rgba(251,191,36,0.35);
+}
+.zb-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+@media (max-width: 920px) { .zb-grid { grid-template-columns: 1fr; } }
+.zb-card {
+  background: rgba(15,23,42,0.72);
+  border: 1px solid rgba(148,163,184,0.22);
+  border-radius: 20px;
+  padding: 18px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+}
+.zb-card.pulse-hit {
+  border-color: rgba(52,211,153,0.75);
+  box-shadow: 0 0 28px rgba(52,211,153,0.24);
+  transform: translateY(-3px);
+}
+.zb-step-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 999px; width: fit-content; margin-bottom: 12px;
+}
+.zb-uloop {
+  background: linear-gradient(135deg, #fefce8, #fef08a);
+  color: #1e293b;
+  border-radius: 14px;
+  padding: 14px;
+  border: 2px dashed #ca8a04;
+  position: relative;
+  box-shadow: 0 10px 24px rgba(0,0,0,0.25);
+  transition: transform 0.35s cubic-bezier(0.22,1,0.36,1);
+}
+.zb-uloop.flip-pop { transform: scale(1.035); }
+.zb-wa-box {
+  background: #0b141a;
+  border: 1px solid rgba(52,211,153,0.35);
+  border-radius: 16px;
+  padding: 13px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #e2e8f0;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+.zb-wa-bubble {
+  background: #005c4b;
+  color: #ecfdf5;
+  border-radius: 12px 12px 2px 12px;
+  padding: 10px 12px;
+  white-space: pre-line;
+  font-size: 11.8px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+}
+.zb-lang-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+.zb-lang-btn {
+  border: 1px solid rgba(52,211,153,0.32);
+  background: rgba(16,185,129,0.08);
+  color: #a7f3d0;
+  font-size: 10.5px; font-weight: 800;
+  padding: 4px 8px; border-radius: 999px; cursor: pointer;
+  transition: all 0.18s ease;
+}
+.zb-lang-btn.active { background: #10b981; color: #022c22; border-color: #6ee7b7; }
+.zb-stock-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: rgba(20,184,166,0.12);
+  border: 1px solid rgba(45,212,191,0.3);
+  border-radius: 12px; padding: 10px 12px; margin-top: 10px;
+}
+.zb-mini-btn {
+  border: none; border-radius: 9px; padding: 6px 10px; font-size: 11px; font-weight: 800;
+  cursor: pointer; transition: transform 0.15s ease, filter 0.15s ease;
+}
+.zb-mini-btn:active { transform: scale(0.95); }
+
+.sec-vault-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 900px) { .sec-vault-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .sec-vault-grid { grid-template-columns: 1fr; } }
+.sec-card {
+  background: linear-gradient(160deg, rgba(15,23,42,0.88), rgba(17,24,39,0.65));
+  border: 1px solid rgba(56,189,248,0.22);
+  border-radius: 20px; padding: 20px;
+  transition: transform 0.28s cubic-bezier(0.22,1,0.36,1), border-color 0.28s, box-shadow 0.28s;
+}
+.sec-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(52,211,153,0.55);
+  box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+}
+.sec-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 10.5px; font-weight: 800; color: #34d399;
+  background: rgba(16,185,129,0.14); border: 1px solid rgba(52,211,153,0.3);
+  padding: 3px 9px; border-radius: 999px; margin-bottom: 10px;
+}
+.sec-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: #34d399;
+  box-shadow: 0 0 8px #34d399;
+  animation: ckPulseDot 1.8s infinite ease-in-out;
+}
+@keyframes ckPulseDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.45); opacity: 0.55; }
+}
+
+#ckFeatureDrawerBg {
+  position: fixed; inset: 0; z-index: 9990;
+  background: rgba(2,6,23,0.72);
+  backdrop-filter: blur(8px);
+  display: none; align-items: center; justify-content: flex-end;
+  opacity: 0; transition: opacity 0.25s ease;
+}
+#ckFeatureDrawerBg.open { display: flex; opacity: 1; }
+#ckFeatureDrawer {
+  width: min(460px, 94vw);
+  height: 100vh;
+  background: linear-gradient(170deg, #0f172a 0%, #1e1b4b 100%);
+  border-left: 1px solid rgba(251,191,36,0.3);
+  padding: 26px 22px; overflow-y: auto;
+  transform: translateX(48px);
+  transition: transform 0.32s cubic-bezier(0.22,1,0.36,1);
+  box-shadow: -20px 0 60px rgba(0,0,0,0.55);
+}
+#ckFeatureDrawerBg.open #ckFeatureDrawer { transform: translateX(0); }
+.drawer-step {
+  display: flex; gap: 12px; align-items: flex-start;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(148,163,184,0.16);
+  border-radius: 14px; padding: 12px 14px; margin-bottom: 10px;
+}
+.drawer-num {
+  width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 900; color: #0f172a; background: #fbbf24;
+}
+.fc-inspect-btn {
+  margin-top: 10px;
+  display: inline-flex; align-items: center; gap: 5px;
+  border: 1px solid rgba(251,191,36,0.45);
+  background: rgba(251,191,36,0.12);
+  color: #fde68a;
+  font-size: 11px; font-weight: 800;
+  padding: 5px 11px; border-radius: 999px; cursor: pointer;
+  transition: all 0.18s ease;
+}
+.fc-inspect-btn:hover { background: #fbbf24; color: #0f172a; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ck-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .sec-dot { animation: none !important; }
+}
+/* === CK_V3_STYLES_END === */
+
+
+/* === CK_V31_VIS_CSS_START === */
+/* Fix 3D card slicing & opacity bleed-through completely */
+.globe-stage {
+  height: 510px !important;
+  perspective: none !important;
+  overflow: hidden;
+}
+.globe-ring {
+  transform-style: flat !important;
+  width: min(370px, 90vw) !important;
+  height: 430px !important;
+}
+.globe-card {
+  background: linear-gradient(160deg, #0b1326 0%, #131f3d 100%) !important;
+  border: 1.5px solid rgba(148,163,184,0.28) !important;
+  border-top-width: 4px !important;
+  border-radius: 22px !important;
+  padding: 18px !important;
+  box-shadow: 0 22px 54px rgba(2,6,23,0.75) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  backface-visibility: hidden;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
+}
+.globe-card.is-front {
+  border-color: rgba(251,191,36,0.85) !important;
+  box-shadow: 0 28px 70px rgba(0,0,0,0.82), 0 0 40px rgba(251,191,36,0.22) !important;
+}
+.globe-card h3 { font-size: 17.5px !important; margin: 6px 0 6px !important; }
+.globe-card p { font-size: 12.8px !important; line-height: 1.5 !important; margin: 0 0 8px !important; }
+
+/* Card-Wise Live Animated Visual Stage */
+.fc-anim-stage {
+  position: relative;
+  height: 132px;
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 0%, rgba(251,191,36,0.12), rgba(7,12,26,0.96) 75%);
+  border: 1px solid rgba(255,255,255,0.1);
+  overflow: hidden;
+  margin-bottom: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+.fc-anim-stage .mini-chip {
+  font-size: 10.5px; font-weight: 800; padding: 4px 8px; border-radius: 8px;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+@keyframes ckFloatY { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes ckLaserScan { 0% { top: 8%; opacity: 0.9; } 50% { top: 84%; opacity: 1; } 100% { top: 8%; opacity: 0.9; } }
+@keyframes ckTagSwing { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes ckBarGrow { 0%,100% { width: 32%; } 50% { width: 88%; } }
+@keyframes ckTapPulse { 0%,100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(251,191,36,0.5); } 50% { transform: scale(1.06); box-shadow: 0 0 0 10px rgba(251,191,36,0); } }
+@keyframes ckSlideIn { 0% { transform: translateX(-14px); opacity: 0.4; } 50% { transform: translateX(0); opacity: 1; } 100% { transform: translateX(-14px); opacity: 0.4; } }
+
+.anim-float { animation: ckFloatY 2.4s ease-in-out infinite; }
+.anim-swing { animation: ckTagSwing 2.6s ease-in-out infinite; transform-origin: top center; }
+.anim-tap { animation: ckTapPulse 1.8s ease-in-out infinite; }
+.anim-slide { animation: ckSlideIn 2.8s ease-in-out infinite; }
+.anim-laser {
+  position: absolute; left: 8%; right: 8%; height: 2.5px;
+  background: linear-gradient(90deg, transparent, #fbbf24, #fde68a, #fbbf24, transparent);
+  box-shadow: 0 0 12px #fbbf24;
+  animation: ckLaserScan 2.2s ease-in-out infinite;
+}
+.anim-bar-fill {
+  height: 100%; border-radius: 999px;
+  animation: ckBarGrow 2.8s ease-in-out infinite;
+}
+
+/* Visual Showroom Story & Zero-Literacy Staff Section */
+.story-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 22px;
+}
+@media (max-width: 920px) { .story-grid { grid-template-columns: 1fr; } }
+.story-card {
+  background: linear-gradient(160deg, #0d1529 0%, #152242 100%);
+  border: 1px solid rgba(251,191,36,0.26);
+  border-radius: 22px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.28s cubic-bezier(0.22,1,0.36,1), box-shadow 0.28s, border-color 0.28s;
+}
+.story-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(251,191,36,0.65);
+  box-shadow: 0 24px 55px rgba(0,0,0,0.5);
+}
+.story-img-wrap {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #090f1f;
+}
+.story-img-wrap img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: transform 0.55s cubic-bezier(0.22,1,0.36,1);
+}
+.story-card:hover .story-img-wrap img { transform: scale(1.06); }
+.story-badge {
+  position: absolute; top: 10px; left: 10px;
+  background: rgba(11,19,38,0.88);
+  border: 1px solid rgba(251,191,36,0.55);
+  color: #fde68a;
+  font-size: 10.5px; font-weight: 800;
+  padding: 4px 10px; border-radius: 999px;
+}
+.story-body { padding: 18px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+
+/* 4-Button Zero-Literacy Staff Banner */
+.easy-staff-banner {
+  margin-top: 22px;
+  background: linear-gradient(135deg, rgba(16,185,129,0.14), rgba(251,191,36,0.12), rgba(56,189,248,0.12));
+  border: 1px solid rgba(52,211,153,0.35);
+  border-radius: 24px;
+  padding: 24px;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 22px;
+  align-items: center;
+}
+@media (max-width: 860px) { .easy-staff-banner { grid-template-columns: 1fr; } }
+.four-btn-pad {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.big-staff-btn {
+  border: none;
+  border-radius: 16px;
+  padding: 16px 12px;
+  color: #fff;
+  font-weight: 900;
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(0,0,0,0.3);
+  transition: transform 0.18s cubic-bezier(0.22,1,0.36,1), filter 0.18s;
+}
+.big-staff-btn:hover { transform: translateY(-3px) scale(1.02); filter: brightness(1.08); }
+.big-staff-btn:active { transform: scale(0.96); }
+.big-staff-btn .ico { font-size: 26px; line-height: 1; }
+.big-staff-btn .sub { font-size: 10.5px; font-weight: 700; opacity: 0.92; }
+/* === CK_V31_VIS_CSS_END === */
+
+</style>
 </head>
 <body id="top">
+<!-- === CK_V3_TOP_START === -->
+<div id="ckScrollProgress" aria-hidden="true"></div>
+<!-- === CK_V3_TOP_END === -->
+
   <div id="scrollProgress"></div>
   <canvas id="confettiCanvas"></canvas>
   <div id="livePromoBanner"></div>
@@ -1020,6 +1392,87 @@
   </div>
 
   <!-- INTERACTIVE BEFORE/AFTER + LIVE PHONE SIMULATOR -->
+  <!-- === CK_V31_STAFF_SHOWCASE_START === -->
+  <section id="easy-for-staff" class="section" style="padding-top:22px;padding-bottom:18px;">
+    <div class="wrap">
+      <div class="sec-head ck-reveal">
+        <div class="sec-kicker" style="background:rgba(16,185,129,0.16);color:#34d399;">🙌 Zero Computer Skills · Zero English Required</div>
+        <h2 class="sec-title">Built So Simple, Any Counter Helper Bills in 3 Minutes</h2>
+        <p class="sec-sub">Staff literacy or tech experience does not matter. Big color-coded icons, handwritten tag codes, and 7 Indian languages mean anyone who can use WhatsApp can run your entire showroom counter.</p>
+      </div>
+
+      <div class="story-grid">
+        <article class="story-card ck-reveal ck-spot">
+          <div class="story-img-wrap">
+            <img src="showroom_staff_easy.jpg" alt="Smiling Indian showroom helper tapping big colorful mobile billing buttons while holding a Banarasi silk saree with a handwritten tag" loading="lazy" />
+            <span class="story-badge">1 · Zero Literacy Barrier</span>
+          </div>
+          <div class="story-body">
+            <div>
+              <h3 style="margin:0 0 6px;font-size:17px;font-weight:900;color:#fff;">4 Big Color Buttons — No Training Needed</h3>
+              <p style="margin:0;font-size:13px;color:#cbd5e1;line-height:1.55;">Helpers just read the handwritten short code on the saree tag (like <strong>SR-205</strong>) and tap big Hindi/icon buttons. No English typing, no barcode gun, no computer keyboard.</p>
+            </div>
+            <div style="margin-top:12px;font-size:11.5px;font-weight:800;color:#34d399;">✓ Trained in under 3 minutes · Mistake-proof</div>
+          </div>
+        </article>
+
+        <article class="story-card ck-reveal ck-spot">
+          <div class="story-img-wrap">
+            <img src="showroom_whatsapp_bill.jpg" alt="Happy Indian customer checking her digital WhatsApp bill with UPI QR on her smartphone at the saree counter" loading="lazy" />
+            <span class="story-badge">2 · Instant WhatsApp + UPI</span>
+          </div>
+          <div class="story-body">
+            <div>
+              <h3 style="margin:0 0 6px;font-size:17px;font-weight:900;color:#fff;">Premium WhatsApp Bill in Customer's Language</h3>
+              <p style="margin:0;font-size:13px;color:#cbd5e1;line-height:1.55;">Customers get a crisp branded bill directly on WhatsApp in Hindi, Marathi, Gujarati, Tamil, Bengali, or Hinglish—with an exact-amount <strong>1-Tap UPI Pay</strong> link.</p>
+            </div>
+            <div style="margin-top:12px;font-size:11.5px;font-weight:800;color:#fbbf24;">✓ ₹0 thermal paper · Stops fake UPI screenshots</div>
+          </div>
+        </article>
+
+        <article class="story-card ck-reveal ck-spot">
+          <div class="story-img-wrap">
+            <img src="showroom_stock_ocr.jpg" alt="Indian textile shop owner snapping a smartphone photo of a paper wholesaler invoice beside stacked saree bundles for AI Stock-In" loading="lazy" />
+            <span class="story-badge">3 · 1-Photo AI Stock-In</span>
+          </div>
+          <div class="story-body">
+            <div>
+              <h3 style="margin:0 0 6px;font-size:17px;font-weight:900;color:#fff;">Snap Wholesaler Bill → Auto Stock-In</h3>
+              <p style="margin:0;font-size:13px;color:#cbd5e1;line-height:1.55;">Never type 500 saree rows by hand. Click 1 photo of your Surat, Kolkata, or Benaras paper bill—free Cloud AI adds every item to Stock-In, and sales auto-deduct Stock-Out.</p>
+            </div>
+            <div style="margin-top:12px;font-size:11.5px;font-weight:800;color:#38bdf8;">✓ 100% phone-only · Works offline too</div>
+          </div>
+        </article>
+      </div>
+
+      <div class="easy-staff-banner ck-reveal">
+        <div>
+          <div style="font-size:11px;font-weight:900;letter-spacing:0.08em;text-transform:uppercase;color:#34d399;margin-bottom:6px;">🎯 Tap Any Button to See How Easy Staff Mode Is</div>
+          <h3 style="margin:0 0 8px;font-size:22px;font-weight:900;color:#fff;">Can Your Helper Use WhatsApp? Then They Can Run ChitKriti.</h3>
+          <p style="margin:0 0 12px;font-size:13.5px;color:#e2e8f0;line-height:1.6;">Counter staff only see 4 giant color-coded buttons—never your wholesale cost, never your profit margin, and never a Delete Bill button. Tap any button on the right to preview what staff see:</p>
+          <div id="ckEasyStaffFeedback" style="background:rgba(11,19,38,0.85);border:1px solid rgba(52,211,153,0.4);border-radius:12px;padding:11px 14px;font-size:12.5px;color:#a7f3d0;font-weight:700;">
+            👆 Tap any of the 4 giant staff buttons to see how a first-day helper completes a task in 2 taps!
+          </div>
+        </div>
+        <div class="four-btn-pad">
+          <button type="button" class="big-staff-btn anim-tap" data-msg="🧾 NEW BILL (2 Taps): Helper enters handwritten tag SR-205 → taps WhatsApp Send. Total, GST & UPI link auto-filled!" style="background:linear-gradient(135deg,#059669,#10b981);">
+            <span class="ico">🧾</span><span>नया बिल / New Bill</span><span class="sub">Type Tag → Send WhatsApp</span>
+          </button>
+          <button type="button" class="big-staff-btn" data-msg="📦 STOCK IN/OUT (1 Tap): Tap +IN when new bundles arrive, or auto −OUT when billed. Zero barcode scanner needed!" style="background:linear-gradient(135deg,#0284c7,#38bdf8);">
+            <span class="ico">📦</span><span>स्टॉक / Stock ±</span><span class="sub">1-Tap Stock In &amp; Out</span>
+          </button>
+          <button type="button" class="big-staff-btn" data-msg="✂️ FALL-PICO / KARIGAR: Mark saree 'At Karigar' or 'Ready'—1 tap sends WhatsApp pickup alert to customer!" style="background:linear-gradient(135deg,#d97706,#f59e0b);">
+            <span class="ico">✂️</span><span>फॉल-पीको / Alter</span><span class="sub">Karigar Status &amp; Pickup</span>
+          </button>
+          <button type="button" class="big-staff-btn" data-msg="💰 DAILY GALLA: At closing, staff enters Cash in drawer—owner instantly gets Cash vs UPI match on their phone!" style="background:linear-gradient(135deg,#db2777,#ec4899);">
+            <span class="ico">💰</span><span>गल्ला / Cash Close</span><span class="sub">10-Sec Daily Closing</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+<!-- === CK_V31_STAFF_SHOWCASE_END === -->
+
   <section id="demo" class="section">
     <div class="wrap">
       <div class="sec-head">
@@ -1089,6 +1542,118 @@
 
   <!-- BENTO FEATURE GRID -->
     <!-- HD 60FPS INTERACTIVE PRODUCT FILM + ZERO-CODE LIVE VIDEO REPLACER -->
+  <!-- === CK_V3_LAB_START === -->
+  <section id="zero-barcode-lab" class="section" style="padding-top:16px;padding-bottom:24px;">
+    <div class="wrap">
+      <div class="sec-head ck-reveal">
+        <div class="sec-kicker" style="background:rgba(251,191,36,0.16);color:#fbbf24;">⚡ Zero-Barcode Counter Lab — Test Live</div>
+        <h2 class="sec-title">Handwritten Tag → Phone Tap → WhatsApp Bill</h2>
+        <p class="sec-sub">No barcode scanner, no thermal printer, no ₹35,000 PC. Tap any handwritten tag below to test Stock-In, Stock-Out, secret cost cipher, GST split, and 7-language WhatsApp billing live.</p>
+      </div>
+
+      <div class="zb-shell ck-reveal ck-spot">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+          <div style="font-size:12px;font-weight:800;color:#cbd5e1;">1. Pick a Handwritten Showroom Tag (or type any code):</div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input id="zbCustomCode" type="text" maxlength="12" placeholder="e.g. SR-205" style="background:rgba(15,23,42,0.85);border:1px solid rgba(251,191,36,0.4);color:#fff;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:800;width:115px;text-transform:uppercase;" />
+            <button type="button" id="zbApplyCodeBtn" class="zb-mini-btn" style="background:#fbbf24;color:#0f172a;">⚡ Fill</button>
+          </div>
+        </div>
+
+        <div id="zbTagRow" class="zb-tags">
+          <button type="button" class="zb-tag-btn active" data-code="SR-205">🏷️ SR-205 · Banarasi Silk (₹4,850)</button>
+          <button type="button" class="zb-tag-btn" data-code="LH-118">🏷️ LH-118 · Bridal Lehenga (₹14,500)</button>
+          <button type="button" class="zb-tag-btn" data-code="KR-042">🏷️ KR-042 · Pure Cotton Kurti (₹980)</button>
+          <button type="button" class="zb-tag-btn" data-code="DP-310">🏷️ DP-310 · Organza Dupatta (₹650)</button>
+        </div>
+
+        <div class="zb-grid">
+          <div id="zbCard1" class="zb-card">
+            <div>
+              <div class="zb-step-pill" style="background:rgba(251,191,36,0.16);color:#fbbf24;">Step 1 · Handwritten Tag</div>
+              <div id="zbUloopTag" class="zb-uloop">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                  <span style="font-size:10px;font-weight:900;letter-spacing:0.08em;color:#854d0e;">CHITKRITI U-LOOP TAG</span>
+                  <span id="zbTagHsn" style="font-size:10px;font-weight:800;background:#fde047;padding:2px 6px;border-radius:6px;">HSN 5007</span>
+                </div>
+                <div id="zbTagCode" style="font-size:26px;font-weight:900;letter-spacing:0.04em;color:#0f172a;">SR-205</div>
+                <div id="zbTagName" style="font-size:13px;font-weight:800;color:#334155;margin-top:2px;">Banarasi Katan Silk Saree</div>
+                <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px;padding-top:8px;border-top:1px dashed #ca8a04;">
+                  <div>
+                    <div style="font-size:9.5px;font-weight:800;color:#854d0e;">SECRET CIPHER</div>
+                    <div id="zbTagCipher" style="font-size:13px;font-weight:900;color:#713f12;">K-M-R-Z</div>
+                  </div>
+                  <div style="text-align:right;">
+                    <div style="font-size:9.5px;font-weight:800;color:#854d0e;">MRP (INCL. GST)</div>
+                    <div id="zbTagPrice" style="font-size:20px;font-weight:900;color:#0f172a;">₹4,850</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span id="zbCipherReveal" style="font-size:11.5px;color:#94a3b8;font-weight:700;">🔒 Cost hidden from counter staff</span>
+              <button type="button" id="zbOwnerPeekBtn" class="zb-mini-btn" style="background:rgba(251,191,36,0.16);color:#fde68a;border:1px solid rgba(251,191,36,0.35);">👁 Owner Peek</button>
+            </div>
+          </div>
+
+          <div id="zbCard2" class="zb-card">
+            <div>
+              <div class="zb-step-pill" style="background:rgba(45,212,191,0.16);color:#2dd4bf;">Step 2 · Phone POS + Stock In/Out</div>
+              <div style="font-size:13px;font-weight:800;color:#f8fafc;margin-bottom:8px;">Auto-Calculated GST &amp; Live Stock</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;">
+                <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(148,163,184,0.15);border-radius:12px;padding:10px;">
+                  <div style="font-size:10px;color:#94a3b8;font-weight:700;">GST SLAB</div>
+                  <div id="zbGstRate" style="font-size:16px;font-weight:900;color:#fbbf24;">12% Textile</div>
+                  <div id="zbGstSplit" style="font-size:10.5px;color:#cbd5e1;margin-top:2px;">CGST 6% + SGST 6%</div>
+                </div>
+                <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(148,163,184,0.15);border-radius:12px;padding:10px;">
+                  <div style="font-size:10px;color:#94a3b8;font-weight:700;">LIVE STOCK</div>
+                  <div id="zbStockQty" style="font-size:16px;font-weight:900;color:#34d399;">18 pcs</div>
+                  <div id="zbStockStatus" style="font-size:10.5px;color:#a7f3d0;margin-top:2px;">Auto-deducts on bill</div>
+                </div>
+              </div>
+
+              <div class="zb-stock-bar">
+                <span style="font-size:11.5px;font-weight:800;color:#99f6e4;">Instant Stock Ledger:</span>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" id="zbStockInBtn" class="zb-mini-btn" style="background:#10b981;color:#022c22;">+ Stock IN</button>
+                  <button type="button" id="zbStockOutBtn" class="zb-mini-btn" style="background:#f43f5e;color:#fff;">− Stock OUT</button>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span style="font-size:11.5px;color:#94a3b8;font-weight:700;">Buyer State Mode:</span>
+              <button type="button" id="zbStateToggleBtn" class="zb-mini-btn" style="background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);">Intra-State (CGST+SGST)</button>
+            </div>
+          </div>
+
+          <div id="zbCard3" class="zb-card">
+            <div>
+              <div class="zb-step-pill" style="background:rgba(16,185,129,0.18);color:#34d399;">Step 3 · Direct WhatsApp Bill</div>
+              <div id="zbLangRow" class="zb-lang-row">
+                <button type="button" class="zb-lang-btn active" data-lang="hinglish">Hinglish</button>
+                <button type="button" class="zb-lang-btn" data-lang="hindi">हिन्दी</button>
+                <button type="button" class="zb-lang-btn" data-lang="marathi">मराठी</button>
+                <button type="button" class="zb-lang-btn" data-lang="gujarati">ગુજરાતી</button>
+                <button type="button" class="zb-lang-btn" data-lang="tamil">தமிழ்</button>
+                <button type="button" class="zb-lang-btn" data-lang="bengali">বাংলা</button>
+                <button type="button" class="zb-lang-btn" data-lang="english">English</button>
+              </div>
+              <div class="zb-wa-box">
+                <div id="zbWaBubble" class="zb-wa-bubble"></div>
+              </div>
+            </div>
+            <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#6ee7b7;font-weight:800;">
+              <span>✓ Dynamic upi://pay Link Included</span>
+              <span>₹0 Paper Cost</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+<!-- === CK_V3_LAB_END === -->
+
   <section id="film" class="section" style="padding-top:14px; padding-bottom:24px;">
     <div class="wrap">
       <div class="sec-head">
@@ -1269,6 +1834,51 @@
   </section>
 
   <!-- PRICING SECTION -->
+  <!-- === CK_V3_SEC_START === -->
+  <section id="security-vault" class="section" style="padding-top:16px;">
+    <div class="wrap">
+      <div class="sec-head ck-reveal">
+        <div class="sec-kicker" style="background:rgba(56,189,248,0.16);color:#38bdf8;">🛡️ Audited Security &amp; Zero-Leak Architecture</div>
+        <h2 class="sec-title">Built Like a Bank Vault. Priced at ₹0/Month Infra.</h2>
+        <p class="sec-sub">Every Firestore rule, Android WebView bridge, and counter permission is hardened against staff tampering, cross-shop leaks, and data loss.</p>
+      </div>
+
+      <div class="sec-vault-grid">
+        <div class="sec-card ck-reveal ck-spot">
+          <div class="sec-badge"><span class="sec-dot"></span> VERIFIED IN FIRESTORE RULES</div>
+          <h3 style="margin:0 0 6px;font-size:16px;font-weight:800;">Strict Per-Shop Tenant Isolation</h3>
+          <p style="margin:0;font-size:13px;color:#cbd5e1;line-height:1.55;">Every showroom lives inside its own isolated workspace with verified member checks—zero cross-tenant visibility and locked ownership fields.</p>
+        </div>
+        <div class="sec-card ck-reveal ck-spot">
+          <div class="sec-badge"><span class="sec-dot"></span> APPEND-ONLY LEDGER</div>
+          <h3 style="margin:0 0 6px;font-size:16px;font-weight:800;">Immutable Bill Audit Trail</h3>
+          <p style="margin:0;font-size:13px;color:#cbd5e1;line-height:1.55;">Every bill creation, edit, or discount is logged to an append-only <code>audit_logs</code> trail where updates and deletes are permanently blocked at the database layer.</p>
+        </div>
+        <div class="sec-card ck-reveal ck-spot">
+          <div class="sec-badge"><span class="sec-dot"></span> CASHIER ANTI-THEFT RBAC</div>
+          <h3 style="margin:0 0 6px;font-size:16px;font-weight:800;">Secret Cost &amp; Delete Lock</h3>
+          <p style="margin:0;font-size:13px;color:#cbd5e1;line-height:1.55;">Counter staff can bill in 3 seconds via short codes, but cannot delete finalized bills, view purchase cost, decode your 10-letter cipher, or alter margins.</p>
+        </div>
+        <div class="sec-card ck-reveal ck-spot">
+          <div class="sec-badge"><span class="sec-dot"></span> ANDROID HARDENED</div>
+          <h3 style="margin:0 0 6px;font-size:16px;font-weight:800;">Biometric Lock &amp; Signed Updates</h3>
+          <p style="margin:0;font-size:13px;color:#cbd5e1;line-height:1.55;">Native fingerprint/PIN app lock, ADB backup disabled, mixed-content blocked, and strict HTTPS host allowlisting on all in-app updates.</p>
+        </div>
+        <div class="sec-card ck-reveal ck-spot">
+          <div class="sec-badge"><span class="sec-dot"></span> ZERO-HARDWARE OFFLINE</div>
+          <h3 style="margin:0 0 6px;font-size:16px;font-weight:800;">Offline-First Auto Cloud Sync</h3>
+          <p style="margin:0;font-size:13px;color:#cbd5e1;line-height:1.55;">Keep billing smoothly during Tier-2/3 broadband or power cuts. Local cache + Service Worker v3.0.0 sync automatically the moment signal returns.</p>
+        </div>
+        <div class="sec-card ck-reveal ck-spot">
+          <div class="sec-badge"><span class="sec-dot"></span> PRIVACY-FIRST</div>
+          <h3 style="margin:0 0 6px;font-size:16px;font-weight:800;">Zero Public PII Leakage</h3>
+          <p style="margin:0;font-size:13px;color:#cbd5e1;line-height:1.55;">Public showcase pages expose zero personal phone numbers, emails, UPI IDs, or admin tokens—and signup leads are write-only for public visitors.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+<!-- === CK_V3_SEC_END === -->
+
   <section id="pricing" class="section">
     <div class="wrap">
       <div class="sec-head" style="margin-bottom:22px;">
@@ -2244,6 +2854,41 @@
         return Math.min(470, Math.max(270, filtered.length * 34));
       }
 
+      function getCardAnimHtml(idx, f) {
+        const anims = [
+          // 0: WhatsApp Bills + UPI
+          `<div class="fc-anim-stage"><div class="anim-float" style="width:92%;background:#0b141a;border:1px solid #10b98166;border-radius:12px;padding:8px 10px;text-align:left;"><div style="display:flex;justify-content:space-between;font-size:10px;color:#34d399;font-weight:800;"><span>💬 WhatsApp Bill #842</span><span>✓✓ Sent</span></div><div style="font-size:12px;font-weight:900;color:#fff;margin:3px 0;">Banarasi Silk · ₹4,850</div><div style="display:flex;gap:6px;margin-top:4px;"><span class="mini-chip anim-tap" style="background:#10b981;color:#022c22;">📲 Pay ₹4,850 UPI</span><span class="mini-chip" style="background:#ffffff18;color:#fde68a;">QR Ready</span></div></div></div>`,
+          // 1: 7 Indian Languages
+          `<div class="fc-anim-stage"><div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;"><span class="mini-chip anim-tap" style="background:#38bdf8;color:#082f49;">हिन्दी</span><span class="mini-chip anim-float" style="background:#fbbf2433;color:#fde68a;border:1px solid #fbbf2466;">मराठी</span><span class="mini-chip" style="background:#34d39933;color:#a7f3d0;border:1px solid #34d39966;">ગુજરાતી</span><span class="mini-chip anim-float" style="background:#ec489933;color:#fbcfe8;border:1px solid #ec489966;">தமிழ்</span><span class="mini-chip" style="background:#a855f733;color:#e9d5ff;border:1px solid #a855f766;">বাংলা</span><span class="mini-chip" style="background:#ffffff18;color:#fff;">Hinglish</span></div></div>`,
+          // 2: Mobile Stock-In & Stock-Out (Zero Barcode)
+          `<div class="fc-anim-stage"><div style="width:92%;display:flex;flex-direction:column;gap:8px;"><div style="display:flex;justify-content:space-between;align-items:center;"><span class="mini-chip anim-swing" style="background:#fef08a;color:#0f172a;border:1px dashed #ca8a04;">🏷️ Tag: SR-205</span><span style="font-size:11px;font-weight:900;color:#2dd4bf;">Live: 18 pcs</span></div><div style="display:flex;gap:8px;justify-content:center;"><span class="mini-chip anim-tap" style="background:#10b981;color:#022c22;flex:1;justify-content:center;">+ Stock IN</span><span class="mini-chip" style="background:#f43f5e;color:#fff;flex:1;justify-content:center;">− Stock OUT</span></div><div style="height:6px;background:#1e293b;border-radius:999px;overflow:hidden;"><div class="anim-bar-fill" style="background:linear-gradient(90deg,#14b8a6,#34d399);"></div></div></div></div>`,
+          // 3: AI Wholesaler Bill Photo OCR
+          `<div class="fc-anim-stage"><div class="anim-laser"></div><div style="width:88%;background:#ffffff10;border:1px solid #a855f766;border-radius:10px;padding:8px 10px;text-align:left;"><div style="font-size:10px;font-weight:800;color:#d8b4fe;">📸 SURAT PAPER BILL SCAN</div><div style="font-size:11px;color:#e2e8f0;margin-top:3px;">12x Katan Silk · 18x Organza</div><div style="margin-top:5px;display:flex;justify-content:space-between;align-items:center;"><span class="mini-chip" style="background:#a855f7;color:#fff;">AI Extracted</span><span style="font-size:11px;font-weight:900;color:#34d399;">+30 Stock IN ✓</span></div></div></div>`,
+          // 4: Split-Tender, Park Cart & Layaway
+          `<div class="fc-anim-stage"><div style="width:92%;display:flex;flex-direction:column;gap:7px;"><div style="display:flex;gap:5px;justify-content:center;"><span class="mini-chip anim-float" style="background:#10b98133;color:#6ee7b7;border:1px solid #10b98166;">💵 Cash ₹2k</span><span class="mini-chip anim-tap" style="background:#6366f1;color:#fff;">📱 UPI ₹5k</span><span class="mini-chip" style="background:#f59e0b33;color:#fde68a;">📒 Udhaar</span></div><div style="font-size:10.5px;color:#cbd5e1;font-weight:800;text-align:center;">💍 Bridal Token Reserve + Park Cart</div></div></div>`,
+          // 5: Store Credit Notes & Gift Receipts
+          `<div class="fc-anim-stage"><div class="anim-float" style="width:90%;background:linear-gradient(135deg,#ec489928,#8b5cf628);border:1px dashed #f472b6;border-radius:12px;padding:9px 10px;text-align:left;"><div style="display:flex;justify-content:space-between;font-size:10px;color:#fbcfe8;font-weight:800;"><span>🎟️ CREDIT NOTE</span><span>₹0 Cash Leak</span></div><div style="font-size:14px;font-weight:900;color:#fff;margin:2px 0;">CN-849201 · ₹3,200</div><div style="font-size:10px;color:#f9a8d4;font-weight:700;">🎁 Shagun Gift Bill: Price Hidden ✓</div></div></div>`,
+          // 6: Fall-Pico, Blouse & Karigar Tracker
+          `<div class="fc-anim-stage"><div style="width:92%;display:flex;flex-direction:column;gap:8px;"><div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:800;color:#fda4af;"><span>✂️ Fall-Pico + Blouse</span><span class="anim-tap" style="color:#34d399;">Ready!</span></div><div style="height:8px;background:#1e293b;border-radius:999px;overflow:hidden;"><div class="anim-bar-fill" style="background:linear-gradient(90deg,#f43f5e,#fbbf24,#34d399);"></div></div><div style="display:flex;justify-content:space-between;font-size:9.5px;color:#94a3b8;font-weight:800;"><span>Pending</span><span>At Karigar</span><span>💬 Alert Sent</span></div></div></div>`,
+          // 7: Ghar Dikhane Home-Trial Memo
+          `<div class="fc-anim-stage"><div class="anim-slide" style="width:90%;background:#f59e0b1a;border:1px solid #f59e0b66;border-radius:12px;padding:9px 10px;text-align:left;"><div style="font-size:10px;font-weight:900;color:#fbbf24;">🏠 GHAR DIKHANE MEMO · 48h</div><div style="font-size:12px;font-weight:900;color:#fff;margin:2px 0;">3 Sarees Out → 2 Sold, 1 Back</div><div style="font-size:10px;color:#fde68a;font-weight:700;">⚡ 1-Tap Convert Kept Items to Bill</div></div></div>`,
+          // 8: CA GST & Tally XML
+          `<div class="fc-anim-stage"><div style="width:92%;display:flex;align-items:flex-end;justify-content:space-around;gap:8px;height:94px;"><div style="text-align:center;"><div style="width:36px;height:42px;background:linear-gradient(180deg,#fbbf24,#d97706);border-radius:6px 6px 0 0;margin:0 auto;"></div><div style="font-size:9.5px;font-weight:800;color:#fde68a;margin-top:4px;">5% GST</div></div><div style="text-align:center;"><div class="anim-float" style="width:36px;height:66px;background:linear-gradient(180deg,#34d399,#059669);border-radius:6px 6px 0 0;margin:0 auto;"></div><div style="font-size:9.5px;font-weight:800;color:#a7f3d0;margin-top:4px;">12% GST</div></div><div style="display:flex;flex-direction:column;gap:5px;"><span class="mini-chip anim-tap" style="background:#eab308;color:#0f172a;">📄 Tally.xml</span><span class="mini-chip" style="background:#38bdf833;color:#7dd3fc;">GSTR-1/3B</span></div></div></div>`,
+          // 9: Immutable Audit Trail & MSME 43B(h)
+          `<div class="fc-anim-stage"><div style="width:92%;display:flex;flex-direction:column;gap:6px;"><div style="display:flex;justify-content:space-between;align-items:center;"><span class="mini-chip anim-tap" style="background:#ef4444;color:#fff;">🛡️ Append-Only Log</span><span style="font-size:10.5px;font-weight:900;color:#fca5a5;">No Delete</span></div><div style="background:#ffffff0c;border-radius:8px;padding:6px 8px;font-size:10.5px;color:#e2e8f0;text-align:left;">⏳ MSME 43B(h): <strong>12 days left</strong> · Surat Mill</div></div></div>`,
+          // 10: Secret Cost Cipher & Margin Guard
+          `<div class="fc-anim-stage"><div class="anim-swing" style="width:86%;background:linear-gradient(135deg,#fefce8,#fef08a);color:#0f172a;border:2px dashed #ca8a04;border-radius:12px;padding:8px 10px;text-align:left;"><div style="display:flex;justify-content:space-between;font-size:10px;font-weight:900;color:#854d0e;"><span>🔒 OWNER CIPHER</span><span>STAFF BLIND</span></div><div style="font-size:16px;font-weight:900;letter-spacing:0.08em;margin-top:2px;">K-M-R-Z → ₹4,850</div></div></div>`,
+          // 11: Dead-Stock & Profit Margins
+          `<div class="fc-anim-stage"><div style="width:92%;display:flex;flex-direction:column;gap:6px;"><div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:800;"><span style="color:#fdba74;">📊 Aging Stock Alert</span><span style="color:#34d399;">+34% Margin</span></div><div style="display:flex;gap:6px;"><span class="mini-chip" style="background:#fbbf2433;color:#fde68a;flex:1;justify-content:center;">60d</span><span class="mini-chip anim-tap" style="background:#f97316;color:#fff;flex:1;justify-content:center;">90d Clear</span><span class="mini-chip" style="background:#ef444433;color:#fca5a5;flex:1;justify-content:center;">180d</span></div></div></div>`,
+          // 12: Staff Commissions & Daily Galla
+          `<div class="fc-anim-stage"><div style="width:92%;display:flex;align-items:center;justify-content:space-between;gap:10px;"><div class="anim-float" style="width:58px;height:58px;border-radius:50%;border:5px solid #06b6d4;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#67e8f9;flex-shrink:0;">100%</div><div style="text-align:left;flex:1;"><div style="font-size:11px;font-weight:900;color:#fff;">🏆 Daily Galla Matched</div><div style="font-size:10px;color:#67e8f9;font-weight:700;margin-top:2px;">Cash + UPI + Staff Slabs</div></div></div></div>`,
+          // 13: Variant Matrix, Landed Cost & VIP
+          `<div class="fc-anim-stage"><div style="width:92%;display:flex;flex-direction:column;gap:7px;"><div style="display:flex;gap:6px;justify-content:center;"><span class="mini-chip anim-tap" style="background:#22c55e;color:#052e16;">👑 Bridal VIP</span><span class="mini-chip" style="background:#fbbf2433;color:#fde68a;">Gold Tier</span></div><div style="font-size:10.5px;color:#bbf7d0;font-weight:800;text-align:center;">💬 1-Tap WhatsApp Win-Back Ready</div></div></div>`
+        ];
+        const masterIdx = FEATURES.indexOf(f);
+        return anims[masterIdx >= 0 ? masterIdx : (idx % anims.length)];
+      }
+
       function renderCards() {
         filtered = activeCat === "all" ? FEATURES.slice() : FEATURES.filter(f => f.cat === activeCat);
         currentAngle = 0;
@@ -2251,6 +2896,7 @@
         ring.innerHTML = filtered.map((f, i) => `
           <article class="globe-card" data-ci="${i}" style="border-top-color:${f.color};">
             <div>
+              ${getCardAnimHtml(i, f)}
               <span class="fc-tag" style="color:${f.color};background:${f.color}22;">${f.ico} ${f.tag}</span>
               <h3>${f.title}</h3>
               <p>${f.desc}</p>
@@ -2278,27 +2924,23 @@
         });
       }
 
-      // Draw luminous rotating wireframe Globe on HiDPI canvas
       function drawGlobe(rotDeg) {
         if (!globeCanvas) return;
         const gctx = globeCanvas.getContext("2d");
         const w = globeCanvas.width, h = globeCanvas.height;
-        const cx = w / 2, cy = h / 2, R = 250;
+        const cx = w / 2, cy = h / 2, R = 260;
         gctx.clearRect(0, 0, w, h);
 
-        // Outer soft halo
-        const halo = gctx.createRadialGradient(cx, cy, R * 0.45, cx, cy, R * 1.32);
+        const halo = gctx.createRadialGradient(cx, cy, R * 0.45, cx, cy, R * 1.35);
         halo.addColorStop(0, "rgba(251, 191, 36, 0.16)");
         halo.addColorStop(0.55, "rgba(56, 189, 248, 0.10)");
         halo.addColorStop(1, "transparent");
         gctx.fillStyle = halo;
         gctx.fillRect(0, 0, w, h);
 
-        // Sphere outline
         gctx.beginPath(); gctx.arc(cx, cy, R, 0, Math.PI * 2);
         gctx.strokeStyle = "rgba(251, 191, 36, 0.35)"; gctx.lineWidth = 2; gctx.stroke();
 
-        // Latitude rings
         [-0.65, -0.35, 0, 0.35, 0.65].forEach(lat => {
           const y = cy + lat * R;
           const rx = Math.sqrt(Math.max(0, 1 - lat * lat)) * R;
@@ -2309,7 +2951,6 @@
           gctx.stroke();
         });
 
-        // Rotating Longitude meridians
         const radBase = (rotDeg * Math.PI) / 180;
         for (let m = 0; m < 6; m++) {
           const a = radBase + (m * Math.PI) / 6;
@@ -2325,31 +2966,50 @@
       let frontIdx = 0;
       function animateGlobe() {
         if (autoOrbit && !isHovering && !isDragging) {
-          targetAngle -= 0.14; // Smooth gentle continuous orbit
+          targetAngle -= 0.11;
         }
-        currentAngle += (targetAngle - currentAngle) * 0.09;
+        currentAngle += (targetAngle - currentAngle) * 0.1;
 
         const step = getStepDeg();
-        const rad = getRadius();
+        const isMobile = window.innerWidth < 720;
+        const spreadX = isMobile ? 250 : Math.min(440, Math.max(340, window.innerWidth * 0.34));
         let bestCos = -2, bestIdx = 0;
 
         cardEls.forEach((el, i) => {
-          const deg = currentAngle + i * step;
+          // Normalize shortest signed angular distance (-180..180)
+          let deg = (currentAngle + i * step) % 360;
+          if (deg > 180) deg -= 360;
+          if (deg < -180) deg += 360;
           const theta = (deg * Math.PI) / 180;
           const cos = Math.cos(theta);
           const sin = Math.sin(theta);
           if (cos > bestCos) { bestCos = cos; bestIdx = i; }
 
-          const x = sin * rad;
-          const z = cos * rad - rad; // Front card sits at z = 0 (crisp, zero perspective blur!)
-          const scale = 0.64 + 0.42 * ((cos + 1) / 2);
-          const opacity = Math.max(0.14, 0.14 + 0.86 * Math.pow((cos + 1) / 2, 1.4));
-          const rotY = Math.max(-55, Math.min(55, sin * 48));
+          // Slot-based clean orbital arc so cards NEVER slice or collide in front!
+          const slotOffset = deg / step; // 0 = exact front, ±1 = immediate flanks
+          const absSlot = Math.abs(slotOffset);
 
-          el.style.transform = `translate3d(${x.toFixed(1)}px, 0px, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+          if (absSlot > 2.35) {
+            el.style.opacity = "0";
+            el.style.pointerEvents = "none";
+            el.style.zIndex = "1";
+            el.style.transform = `translate3d(${(sin * spreadX).toFixed(1)}px, 24px, 0px) scale(0.62)`;
+            el.classList.remove("is-front");
+            return;
+          }
+
+          const x = Math.sign(slotOffset) * Math.min(absSlot, 2.2) * (isMobile ? 235 : 335);
+          const y = Math.pow(absSlot, 1.5) * 14;
+          const scale = Math.max(0.68, 1 - absSlot * 0.16);
+          const opacity = absSlot < 0.35 ? 1 : Math.max(0, 1 - absSlot * 0.38);
+          const bright = absSlot < 0.35 ? 1 : Math.max(0.55, 1 - absSlot * 0.22);
+
+          el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0px) scale(${scale.toFixed(3)})`;
           el.style.opacity = opacity.toFixed(3);
-          el.style.zIndex = String(Math.round((cos + 1) * 50));
-          el.classList.toggle("is-front", cos > 0.92);
+          el.style.filter = `brightness(${bright.toFixed(2)})`;
+          el.style.zIndex = String(Math.round(200 - absSlot * 45));
+          el.style.pointerEvents = absSlot < 1.65 ? "auto" : "none";
+          el.classList.toggle("is-front", absSlot < 0.35);
         });
 
         if (bestIdx !== frontIdx) {
@@ -2408,5 +3068,269 @@
       requestAnimationFrame(animateGlobe);
     })();
   </script>
+<!-- === CK_V3_DRAWER_START === -->
+<div id="ckFeatureDrawerBg" role="dialog" aria-modal="true" aria-labelledby="ckDrawerTitle">
+  <div id="ckFeatureDrawer">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;">
+      <span id="ckDrawerTag" style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;padding:4px 10px;border-radius:999px;background:rgba(251,191,36,0.16);color:#fbbf24;">MODULE</span>
+      <button type="button" id="ckDrawerCloseBtn" class="btn btn-ghost btn-sm" style="padding:6px 12px;">✕ Close</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+      <div id="ckDrawerIco" style="font-size:32px;width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);">⚡</div>
+      <div>
+        <h3 id="ckDrawerTitle" style="margin:0;font-size:21px;font-weight:900;color:#fff;">Module Title</h3>
+        <div id="ckDrawerMetric" style="font-size:12px;font-weight:800;color:#34d399;margin-top:2px;">Live Showroom Ready</div>
+      </div>
+    </div>
+    <p id="ckDrawerDesc" style="margin:0 0 18px;font-size:14px;color:#cbd5e1;line-height:1.6;"></p>
+
+    <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#fbbf24;margin-bottom:10px;">How It Works on Just a Mobile Phone</div>
+    <div id="ckDrawerSteps"></div>
+
+    <div style="margin-top:16px;padding:13px 14px;border-radius:14px;background:rgba(16,185,129,0.1);border:1px solid rgba(52,211,153,0.28);font-size:12.5px;color:#a7f3d0;">
+      <strong>🛡️ Security &amp; Zero-Hardware Guarantee:</strong> Works 100% offline with zero barcode gun or thermal printer required. Role-locked in Firestore.
+    </div>
+
+    <div style="display:flex;gap:10px;margin-top:18px;">
+      <a href="#zero-barcode-lab" id="ckDrawerTryLabBtn" class="btn btn-ghost" style="flex:1;justify-content:center;border-radius:12px;">⚡ Test Counter Lab</a>
+      <a href="index.html?mode=signup" class="btn btn-gold" style="flex:1;justify-content:center;border-radius:12px;">🚀 Start Free Trial</a>
+    </div>
+  </div>
+</div>
+<!-- === CK_V3_DRAWER_END === -->
+
+<!-- === CK_V3_SCRIPT_START === -->
+<script>
+(function(){
+  const prog = document.getElementById("ckScrollProgress");
+  if (prog) {
+    const updateProg = () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      prog.style.width = h > 0 ? Math.min(100, Math.max(0, (window.scrollY / h) * 100)) + "%" : "0%";
+    };
+    window.addEventListener("scroll", updateProg, { passive: true });
+    updateProg();
+  }
+
+  document.querySelectorAll(".glass, .step-tile, .roi-box, .plan-card, .faq-item").forEach(el => {
+    el.classList.add("ck-reveal", "ck-spot");
+  });
+
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) {
+          en.target.classList.add("ck-in");
+          io.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: "0px 0px -30px 0px" });
+    document.querySelectorAll(".ck-reveal").forEach(el => io.observe(el));
+  } else {
+    document.querySelectorAll(".ck-reveal").forEach(el => el.classList.add("ck-in"));
+  }
+
+  document.addEventListener("pointermove", (e) => {
+    const spot = e.target && e.target.closest ? e.target.closest(".ck-spot") : null;
+    if (!spot) return;
+    const r = spot.getBoundingClientRect();
+    spot.style.setProperty("--mx", (e.clientX - r.left) + "px");
+    spot.style.setProperty("--my", (e.clientY - r.top) + "px");
+  }, { passive: true });
+
+  const CATALOG = {
+    "SR-205": { name: "Banarasi Katan Silk Saree", price: 4850, cost: 2800, cipher: "K-M-R-Z", hsn: "5007", gst: 12, stock: 18 },
+    "LH-118": { name: "Bridal Zari Velvet Lehenga", price: 14500, cost: 8900, cipher: "V-P-Z-Z", hsn: "6204", gst: 12, stock: 6 },
+    "KR-042": { name: "Pure Jaipur Cotton Kurti", price: 980, cost: 540, cipher: "S-R-Z", hsn: "6204", gst: 5, stock: 34 },
+    "DP-310": { name: "Handwoven Organza Dupatta", price: 650, cost: 320, cipher: "T-K-Z", hsn: "5407", gst: 5, stock: 27 }
+  };
+  let activeCode = "SR-205";
+  let activeLang = "hinglish";
+  let ownerPeek = false;
+  let interState = false;
+
+  const WA_TEMPLATES = {
+    hinglish: (it, gstLine) => `🙏 *Namaste! Bhabhi Sarees*\n🧾 Bill #CK-904 · Tag: *${activeCode}*\n👘 ${it.name}\n💰 Total: *₹${it.price.toLocaleString("en-IN")}* (${gstLine})\n📲 Pay via UPI: upi://pay?am=${it.price}&cu=INR\n✨ Dhanyavaad! Phir padharein.`,
+    hindi:    (it, gstLine) => `🙏 *नमस्ते! भाभी साड़ीज़*\n🧾 बिल #CK-904 · टैग: *${activeCode}*\n👘 ${it.name}\n💰 कुल राशि: *₹${it.price.toLocaleString("en-IN")}* (${gstLine})\n📲 UPI भुगतान: upi://pay?am=${it.price}&cu=INR\n✨ धन्यवाद! फिर पधारें।`,
+    marathi:  (it, gstLine) => `🙏 *नमस्कार! भाभी साडीज*\n🧾 बिल #CK-904 · टॅग: *${activeCode}*\n👘 ${it.name}\n💰 एकूण रक्कम: *₹${it.price.toLocaleString("en-IN")}* (${gstLine})\n📲 UPI पेमेंट: upi://pay?am=${it.price}&cu=INR\n✨ धन्यवाद! पुन्हा भेट द्या.`,
+    gujarati: (it, gstLine) => `🙏 *નમસ્તે! ભાભી સાડીઝ*\n🧾 બિલ #CK-904 · ટેગ: *${activeCode}*\n👘 ${it.name}\n💰 કુલ રકમ: *₹${it.price.toLocaleString("en-IN")}* (${gstLine})\n📲 UPI ચુકવણી: upi://pay?am=${it.price}&cu=INR\n✨ આભાર! ફરી પધારજો.`,
+    tamil:    (it, gstLine) => `🙏 *வணக்கம்! பாபி சாரீஸ்*\n🧾 பில் #CK-904 · டேக்: *${activeCode}*\n👘 ${it.name}\n💰 மொத்தம்: *₹${it.price.toLocaleString("en-IN")}* (${gstLine})\n📲 UPI கட்டணம்: upi://pay?am=${it.price}&cu=INR\n✨ நன்றி! மீண்டும் வருக.`,
+    bengali:  (it, gstLine) => `🙏 *নমস্কার! ভাবী শাড়িজ*\n🧾 বিল #CK-904 · ট্যাগ: *${activeCode}*\n👘 ${it.name}\n💰 মোট: *₹${it.price.toLocaleString("en-IN")}* (${gstLine})\n📲 UPI পেমেন্ট: upi://pay?am=${it.price}&cu=INR\n✨ ধন্যবাদ! আবার আসবেন।`,
+    english:  (it, gstLine) => `🙏 *Thank you for shopping!*\n🧾 Invoice #CK-904 · Code: *${activeCode}*\n👘 ${it.name}\n💰 Grand Total: *₹${it.price.toLocaleString("en-IN")}* (${gstLine})\n📲 Instant UPI: upi://pay?am=${it.price}&cu=INR\n✨ Visit us again soon!`
+  };
+
+  function pulseLabCards() {
+    ["zbCard1", "zbCard2", "zbCard3"].forEach((id, idx) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove("pulse-hit");
+      setTimeout(() => el.classList.add("pulse-hit"), idx * 90);
+      setTimeout(() => el.classList.remove("pulse-hit"), 680 + idx * 90);
+    });
+    const tagEl = document.getElementById("zbUloopTag");
+    if (tagEl) {
+      tagEl.classList.remove("flip-pop");
+      void tagEl.offsetWidth;
+      tagEl.classList.add("flip-pop");
+      setTimeout(() => tagEl.classList.remove("flip-pop"), 320);
+    }
+  }
+
+  function renderLab(pulse) {
+    const it = CATALOG[activeCode] || { name: "Custom Showroom Piece", price: 2450, cost: 1400, cipher: "B-R-Z-Z", hsn: "5007", gst: 12, stock: 12 };
+    const half = (it.gst / 2).toFixed(1).replace(/\.0$/, "");
+    const gstLine = interState ? `IGST ${it.gst}%` : `CGST ${half}% + SGST ${half}%`;
+    const setT = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+    setT("zbTagCode", activeCode);
+    setT("zbTagName", it.name);
+    setT("zbTagHsn", "HSN " + it.hsn);
+    setT("zbTagCipher", it.cipher);
+    setT("zbTagPrice", "₹" + it.price.toLocaleString("en-IN"));
+    setT("zbGstRate", it.gst + "% Textile");
+    setT("zbGstSplit", gstLine);
+    setT("zbStockQty", it.stock + " pcs");
+    setT("zbCipherReveal", ownerPeek ? `🔓 Owner Cost: ₹${it.cost.toLocaleString("en-IN")} (Margin ₹${(it.price - it.cost).toLocaleString("en-IN")})` : "🔒 Cost hidden from counter staff");
+    const stateBtn = document.getElementById("zbStateToggleBtn");
+    if (stateBtn) stateBtn.textContent = interState ? "Inter-State (IGST)" : "Intra-State (CGST+SGST)";
+    const waEl = document.getElementById("zbWaBubble");
+    if (waEl) waEl.textContent = (WA_TEMPLATES[activeLang] || WA_TEMPLATES.hinglish)(it, gstLine);
+    if (pulse) pulseLabCards();
+  }
+
+  document.querySelectorAll("#zbTagRow .zb-tag-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#zbTagRow .zb-tag-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeCode = btn.dataset.code || "SR-205";
+      renderLab(true);
+    });
+  });
+
+  const applyCustom = document.getElementById("zbApplyCodeBtn");
+  const customInput = document.getElementById("zbCustomCode");
+  if (applyCustom && customInput) {
+    applyCustom.addEventListener("click", () => {
+      const val = (customInput.value || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
+      if (!val) return;
+      activeCode = val;
+      if (!CATALOG[activeCode]) {
+        CATALOG[activeCode] = { name: "Hand-Tagged Piece (" + activeCode + ")", price: 2950, cost: 1650, cipher: "B-V-S-Z", hsn: "5007", gst: 12, stock: 10 };
+      }
+      document.querySelectorAll("#zbTagRow .zb-tag-btn").forEach(b => b.classList.toggle("active", b.dataset.code === activeCode));
+      renderLab(true);
+    });
+  }
+
+  const peekBtn = document.getElementById("zbOwnerPeekBtn");
+  if (peekBtn) peekBtn.addEventListener("click", () => { ownerPeek = !ownerPeek; peekBtn.textContent = ownerPeek ? "🔒 Hide Cost" : "👁 Owner Peek"; renderLab(false); });
+
+  const stateBtn = document.getElementById("zbStateToggleBtn");
+  if (stateBtn) stateBtn.addEventListener("click", () => { interState = !interState; renderLab(true); });
+
+  const inBtn = document.getElementById("zbStockInBtn");
+  const outBtn = document.getElementById("zbStockOutBtn");
+  if (inBtn) inBtn.addEventListener("click", () => {
+    const it = CATALOG[activeCode]; if (!it) return;
+    it.stock += 1;
+    const st = document.getElementById("zbStockStatus");
+    if (st) st.textContent = "✅ Stock IN (+1) logged!";
+    renderLab(true);
+  });
+  if (outBtn) outBtn.addEventListener("click", () => {
+    const it = CATALOG[activeCode]; if (!it) return;
+    it.stock = Math.max(0, it.stock - 1);
+    const st = document.getElementById("zbStockStatus");
+    if (st) st.textContent = "📤 Stock OUT (−1) synced!";
+    renderLab(true);
+  });
+
+  document.querySelectorAll("#zbLangRow .zb-lang-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#zbLangRow .zb-lang-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeLang = btn.dataset.lang || "hinglish";
+      renderLab(true);
+    });
+  });
+  renderLab(false);
+
+  const drawerBg = document.getElementById("ckFeatureDrawerBg");
+  const closeDrawer = () => { if (drawerBg) drawerBg.classList.remove("open"); };
+  const closeBtn = document.getElementById("ckDrawerCloseBtn");
+  if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
+  if (drawerBg) drawerBg.addEventListener("click", (e) => { if (e.target === drawerBg) closeDrawer(); });
+  const tryLabBtn = document.getElementById("ckDrawerTryLabBtn");
+  if (tryLabBtn) tryLabBtn.addEventListener("click", closeDrawer);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
+
+  function openFeatureDrawer(cardEl) {
+    if (!drawerBg || !cardEl) return;
+    const title = (cardEl.querySelector("h3") || {}).textContent || "Showroom Module";
+    const desc = (cardEl.querySelector("p") || {}).textContent || "";
+    const tag = (cardEl.querySelector(".fc-tag") || {}).textContent || "CHITKRITI MODULE";
+    const ico = (cardEl.querySelector(".fc-ico") || {}).textContent || "⚡";
+    const metric = (cardEl.querySelector(".fc-metric") || {}).textContent || "Zero-Barcode Ready";
+    document.getElementById("ckDrawerTitle").textContent = title;
+    document.getElementById("ckDrawerDesc").textContent = desc;
+    document.getElementById("ckDrawerTag").textContent = tag;
+    document.getElementById("ckDrawerIco").textContent = ico;
+    document.getElementById("ckDrawerMetric").textContent = metric;
+    const stepsEl = document.getElementById("ckDrawerSteps");
+    stepsEl.textContent = "";
+    [
+      "Open ChitKriti on any Android phone or browser — zero extra hardware or barcode gun needed.",
+      "Enter your handwritten Short Code or tap the module directly; stock, GST, and audit logs update automatically.",
+      "Share instantly on WhatsApp with dynamic UPI Pay Now links or export 1-click CA Tally XML."
+    ].forEach((txt, i) => {
+      const row = document.createElement("div");
+      row.className = "drawer-step";
+      const num = document.createElement("div");
+      num.className = "drawer-num";
+      num.textContent = String(i + 1);
+      const p = document.createElement("div");
+      p.style.cssText = "font-size:13px;color:#e2e8f0;line-height:1.5;";
+      p.textContent = txt;
+      row.appendChild(num);
+      row.appendChild(p);
+      stepsEl.appendChild(row);
+    });
+    drawerBg.classList.add("open");
+  }
+
+  function enhanceGlobeCards() {
+    document.querySelectorAll("#ckGlobeRing .globe-card").forEach(card => {
+      if (card.querySelector(".fc-inspect-btn")) return;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "fc-inspect-btn";
+      btn.textContent = "🔍 Explore Module →";
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openFeatureDrawer(card);
+      });
+      card.appendChild(btn);
+    });
+  }
+  const ring = document.getElementById("ckGlobeRing");
+  if (ring && "MutationObserver" in window) {
+    new MutationObserver(enhanceGlobeCards).observe(ring, { childList: true });
+  }
+  
+  document.querySelectorAll(".big-staff-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const fb = document.getElementById("ckEasyStaffFeedback");
+      if (fb) {
+        fb.textContent = btn.dataset.msg || "";
+        fb.style.borderColor = "#fbbf24";
+        setTimeout(() => { fb.style.borderColor = "rgba(52,211,153,0.4)"; }, 450);
+      }
+    });
+  });
+
+  setTimeout(enhanceGlobeCards, 120);
+})();
+</script>
+<!-- === CK_V3_SCRIPT_END === -->
+
 </body>
 </html>

@@ -1,10 +1,10 @@
 {
-  "versionCode": 11,
-  "versionName": "2.9.0",
+  "versionCode": 13,
+  "versionName": "3.1.0",
   "apkUrl": "https://github.com/n4492223-web/bhabhi-saree-sync/releases/latest/download/BhabhiSarees-Staff-APK.apk",
   "fatherApkUrl": "https://github.com/n4492223-web/bhabhi-saree-sync/releases/latest/download/BhabhiSarees-Father-UPI-APK.apk",
   "notes": "V2.1.0 Unified Release: MGM Roaring-Lion Intro + Hindi VO 60fps Film, AI Help & Superadmin Multi-AI Control Tower, Hybrid 2FA, GPS Attendance, 2026 Marketplace Pricing AI, Multi-Shop Types, Tax Regime Advisor, 144Hz Smooth CSS & Hardened Security.",
-  "version": "2.9.0",
-  "cache": "bhabhi-sarees-v2.9.0",
-  "releaseNotes": "V2.9.0 Wave 3 Phone-First India Power Pack (Zero-Barcode): AI Wholesaler Bill Photo OCR -> 1-Tap Stock-In, Clickable UPI Pay Now Link in WhatsApp Bills, 7 Regional Indian Bill Languages, Immutable Append-Only Audit Trail, Auto IGST vs CGST/SGST State Split, MSME Section 43B(h) 45-Day Tracker, and Read-Only CA Monthly Bundle."
+  "version": "3.1.0",
+  "cache": "bhabhi-sarees-v3.1.0",
+  "releaseNotes": "V3.1.0 Zero-Overlap 3D Orbital Cards + Card-Wise Live Feature Animations + Authentic Indian Showroom Photo Story + Zero-Literacy 4-Button Staff Counter Showcase."
 }
