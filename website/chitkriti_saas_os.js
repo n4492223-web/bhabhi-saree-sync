@@ -669,6 +669,10 @@
       itemsHtml = `
         <div class="ck-sb-group-lbl">Daily Ops</div>
         ${btn("audit", "📊", "Bill Audit & Insights")}
+        ${btn("gst", "🧾", "CA GST & Tally Pack")}
+        ${btn("alterations", "✂️", "Alterations & Karigar")}
+        ${btn("layaways", "🔖", "Layaways & Credit Notes")}
+        ${btn("ghardikhane", "🏠", "Ghar Dikhane Memo")}
         ${btn("stock", "📦", "Stock & Short Codes")}
         ${btn("ratecalc", "🧮", "Silent Rate & Break-Even")}
         <button class="ck-sb-item" data-sb-act="udhaar"><span class="ck-sb-icon">📒</span><span class="ck-sb-lbl">Udhaar / Credit Khata</span>${udhaarBadge}</button>

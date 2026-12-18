@@ -524,6 +524,10 @@
     <button class="tab" onclick="showAdminTab('staffops', this)">👥 Staff Monitor &amp; 2FA</button>
     <button class="tab" onclick="showAdminTab('pricing', this)">📈 Marketplace Pricing</button>
     <button class="tab" onclick="showAdminTab('extras', this)">🏛️ Shop Types &amp; Tax AI</button>
+    <button class="tab" onclick="showAdminTab('gst', this)">🧾 CA GST &amp; Tally</button>
+    <button class="tab" onclick="showAdminTab('alterations', this)">✂️ Alterations &amp; Karigar</button>
+    <button class="tab" onclick="showAdminTab('layaways', this)">🔖 Layaways &amp; Credit Notes</button>
+    <button class="tab" onclick="showAdminTab('ghardikhane', this)">🏠 Ghar Dikhane</button>
     <button class="tab" onclick="showAdminTab('help', this)">🤖 Help &amp; AI Agent</button>
   </div>
 
@@ -778,6 +782,18 @@
   </section>
 
   <!-- TAB 8: AUTONOMOUS AI HELP AGENT & SELF-DIAGNOSTICS -->
+  <section id="admTabGst" class="hidden">
+    <div id="ckWave1GstRoot"></div>
+  </section>
+  <section id="admTabAlterations" class="hidden">
+    <div id="ckWave1AltRoot"></div>
+  </section>
+  <section id="admTabLayaways" class="hidden">
+    <div id="ckWave1LayRoot"></div>
+  </section>
+  <section id="admTabGhardikhane" class="hidden">
+    <div id="ckWave1GdRoot"></div>
+  </section>
   <section id="admTabHelp" class="hidden">
     <div id="ckEmbeddedHelpRoot"></div>
     <div id="ckControlTowerRoot"></div>
@@ -2541,7 +2557,7 @@ function resyncQueue() {
 function showAdminTab(tab, el) {
   document.querySelectorAll("#adminView .tab").forEach(t => t.classList.remove("active"));
   if (el) el.classList.add("active");
-  const map = { audit:"Audit", ratecalc:"Ratecalc", stock:"Stock", wholesalers:"Wholesalers", banks:"Banks", crm:"Crm", staff:"Staff", staffops:"Staffops", pricing:"Pricing", extras:"Extras", help:"Help" };
+  const map = { audit:"Audit", ratecalc:"Ratecalc", stock:"Stock", wholesalers:"Wholesalers", banks:"Banks", crm:"Crm", staff:"Staff", staffops:"Staffops", pricing:"Pricing", extras:"Extras", gst:"Gst", alterations:"Alterations", layaways:"Layaways", ghardikhane:"Ghardikhane", help:"Help" };
   Object.entries(map).forEach(([k,v]) => {
     const sec = document.getElementById("admTab" + v);
     if (sec) sec.classList.toggle("hidden", k !== tab);
@@ -2560,6 +2576,18 @@ function showAdminTab(tab, el) {
   if (tab === "extras" && window.ChitKritiExtras) {
     const eHost = document.getElementById("ckExtrasRoot");
     if (eHost) window.ChitKritiExtras.renderInto(eHost);
+  }
+  if (tab === "gst" && window.ChitKritiWave1) {
+    window.ChitKritiWave1.renderGstTab(document.getElementById("ckWave1GstRoot"));
+  }
+  if (tab === "alterations" && window.ChitKritiWave1) {
+    window.ChitKritiWave1.renderAlterationsTab(document.getElementById("ckWave1AltRoot"));
+  }
+  if (tab === "layaways" && window.ChitKritiWave1) {
+    window.ChitKritiWave1.renderLayawaysTab(document.getElementById("ckWave1LayRoot"));
+  }
+  if (tab === "ghardikhane" && window.ChitKritiWave1) {
+    window.ChitKritiWave1.renderGharDikhaneTab(document.getElementById("ckWave1GdRoot"));
   }
   if (tab === "help" && window.ChitKritiHelp) {
     const host = document.getElementById("ckEmbeddedHelpRoot");
@@ -3497,5 +3525,6 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) { navi
 <script src="chitkriti_extras.js"></script>
 <script src="shop_switcher.js"></script>
 <script src="chitkriti_saas_os.js"></script>
+<script src="chitkriti_wave1.js"></script>
 </body>
 </html>
