@@ -6,7 +6,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="logo.png" type="image/png" />
   <meta name="theme-color" content="#7f1d1d" />
-  <title>Bhabhi Sarees — Ramgarh Showroom &amp; Shop Sync</title>
+  <title>चित्कृति · ChitKriti — Retail Sync &amp; Billing Portal</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -190,7 +190,7 @@
   <div class="brand">
     <div class="brand-mark">BS</div>
     <div>
-      <div class="brand-title" id="hdrShopName">Bhabhi Sarees</div>
+      <div class="brand-title" id="hdrShopName">चित्कृति · ChitKriti</div>
       <div class="brand-sub" id="hdrShopSub">Satkodi Complex 2, Ramgarh Thana Chowk</div>
     </div>
   </div>
@@ -211,7 +211,7 @@
   <section class="hero">
     <div>
       <span class="pill pill-blue">Ramgarh Thana Chowk • Sarees, Suits &amp; Wearables</span>
-      <h1 style="font-size:28px; margin:10px 0 8px;">Bhabhi Sarees — Traditional &amp; Festive Showroom</h1>
+      <h1 style="font-size:28px; margin:10px 0 8px;">चित्कृति · ChitKriti — Smart Multi-Retail Billing &amp; Sync</h1>
       <p style="color:var(--muted); margin-bottom:16px;">
         Curated Banarasi, Silk, Cotton Sarees, Bridal Suits, and everyday wearables at Satkodi Complex 2, Ramgarh Thana Chowk, Jharkhand.
       </p>
@@ -788,7 +788,7 @@
 <div id="loginModal" class="modal-backdrop hidden">
   <div class="modal">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h3>Bhabhi Sarees — Portal Login</h3>
+      <h3>चित्कृति · ChitKriti — Retail Login</h3>
       <button class="btn btn-sm" onclick="closeModal('loginModal')">✕</button>
     </div>
     <div style="display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap;">
@@ -1066,7 +1066,7 @@ function renderPublic() {
 }
 
 function enquireWhatsApp(topic) {
-  const msg = `Namaste Bhabhi Sarees (Ramgarh), I would like to enquire about: ${topic}`;
+  const msg = (typeof window.getCkWhatsappMsg === 'function') ? window.getCkWhatsappMsg(topic) : `Namaste ${(state.settings && state.settings.shopName) || 'ChitKriti'}, I would like to enquire about: ${topic}`;
   const wa = String(state.settings.whatsapp || "918797985306").replace(/\D/g,""); const fullWa = wa.length===10 ? "91"+wa : wa; window.open(`https://wa.me/${fullWa}?text=${encodeURIComponent(msg)}`, "_blank");
 }
 
@@ -1352,6 +1352,10 @@ function enterWorkspace() {
   document.getElementById("publicToggleBtn").classList.remove("hidden");
   document.getElementById("logoutBtn").classList.remove("hidden");
   document.getElementById("syncBadge").classList.remove("hidden");
+  if (typeof window.ckApplyShopBranding === "function") window.ckApplyShopBranding();
+  if (currentUser && currentUser.role === "superadmin" && !new URLSearchParams(window.location.search).get("shop")) {
+    try { if (!sessionStorage.getItem("ck_shop_chosen_once") && typeof window.openCkShopPicker === "function") setTimeout(() => window.openCkShopPicker(), 180); } catch(_) {}
+  }
 
   pullNativeBankEvents();
   if (currentUser.role !== "staff" && state.settings.fatherUpiSync) scanBankEmailsNow(true);
@@ -3062,5 +3066,6 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) { navi
 <script src="marketplace_pricing.js"></script>
 <script src="staff_ops.js"></script>
 <script src="chitkriti_extras.js"></script>
+<script src="shop_switcher.js"></script>
 </body>
 </html>

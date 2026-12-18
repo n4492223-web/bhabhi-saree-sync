@@ -52,6 +52,181 @@ button:active, .btn:active, .tab:active, .ck-chip:active, .ck-act-btn:active {
   align-items: center; justify-content: center; gap: 10px;
 }
 
+/* ============================================================================
+   ChitKriti V2.2.0 — Non-Destructive "Unslop" Polish (Preserves 100% of Theme)
+   Keeps index.html Light/Dark tokens & saas.html Royal Navy/Gold untouched
+   ============================================================================ */
+
+/* Tip 3: Remove distracting AI-template pulsing dots without removing elements */
+[class*="pulse"], [class*="ping"], [class*="blink"], .live-dot, .status-dot.live, .ck-live-dot {
+  animation: none !important;
+}
+.live-dot::after, [class*="pulse"]::after {
+  animation: none !important;
+}
+
+/* Tip 5: Comfortable reading rhythm on prose only */
+.editorial-sub, .hero-sub, .ck-picker-sub {
+  line-height: 1.62;
+}
+
+/* Tip 7: Whisper-light SVG silk grain on hero gradients (zero color override, ₹0) */
+.ck-grain-surface, .hero, .hero-stage {
+  position: relative;
+}
+.ck-grain-surface::before, .hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  z-index: 0;
+}
+.ck-grain-surface > *, .hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Tip 9: Gentle staggered entrance on hero text (keeps every element intact) */
+@keyframes ckUnslopRise {
+  from { opacity: 0; transform: translateY(8px) translateZ(0); }
+  to   { opacity: 1; transform: translateY(0) translateZ(0); }
+}
+.ck-unslop-ready #publicView h1,
+.ck-unslop-ready .hero h1 {
+  animation: ckUnslopRise 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.ck-unslop-ready .hero .editorial-sub {
+  animation: ckUnslopRise 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+}
+.ck-unslop-ready .hero .hero-actions {
+  animation: ckUnslopRise 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
+}
+
+/* Superadmin Shop Switcher — inherits native index.html Light/Dark CSS variables */
+.ck-switch-shop-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--yellow-soft, #fef3c7);
+  color: var(--yellow, #b45309);
+  border: 1px solid var(--border, #e2e8f0);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ck-picker-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(4, 10, 26, 0.58);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.ck-picker-overlay.hidden { display: none !important; }
+.ck-picker-card {
+  width: 100%;
+  max-width: 600px;
+  max-height: 86vh;
+  overflow-y: auto;
+  background: var(--surface, #ffffff);
+  color: var(--text, #0f172a);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
+}
+.ck-picker-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.ck-picker-title { margin: 0; font-size: 20px; font-weight: 800; color: var(--text, #0f172a); }
+.ck-picker-sub { margin: 4px 0 0; font-size: 13px; color: var(--muted, #475569); }
+.ck-picker-close {
+  background: var(--surface-2, #f8fafc);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 999px;
+  width: 34px; height: 34px;
+  font-size: 20px; line-height: 1;
+  color: var(--text, #0f172a); cursor: pointer;
+}
+.ck-picker-controls { display: flex; gap: 8px; margin-bottom: 10px; }
+.ck-picker-search {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border, #e2e8f0);
+  font-size: 14px;
+  background: var(--surface-2, #f8fafc);
+  color: var(--text, #0f172a);
+}
+.ck-picker-refresh {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border, #e2e8f0);
+  background: var(--surface-2, #f8fafc);
+  color: var(--text, #0f172a);
+  font-weight: 700;
+  cursor: pointer;
+}
+.ck-picker-status { font-size: 12px; color: var(--muted, #475569); margin-bottom: 12px; }
+.ck-picker-list { display: flex; flex-direction: column; gap: 10px; }
+.ck-shop-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--surface-2, #f8fafc);
+  border: 1px solid var(--border, #e2e8f0);
+}
+.ck-shop-row.is-current {
+  border-color: var(--blue, #1d4ed8);
+  background: var(--blue-soft, #dbeafe);
+}
+.ck-shop-info { min-width: 0; }
+.ck-shop-name-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ck-shop-name { font-size: 15px; color: var(--text, #0f172a); }
+.ck-shop-meta { font-size: 12px; color: var(--muted, #475569); margin-top: 3px; }
+.ck-status-dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+.ck-status-dot.is-active { background: var(--green, #15803d); }
+.ck-status-dot.is-paused { background: var(--yellow, #b45309); }
+.ck-plan-chip, .ck-current-chip {
+  font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+  background: var(--surface, #ffffff); color: var(--muted, #475569);
+  border: 1px solid var(--border, #e2e8f0);
+}
+.ck-current-chip { background: var(--blue, #1d4ed8); color: #ffffff; border-color: transparent; }
+.ck-enter-shop-btn {
+  padding: 9px 15px;
+  border-radius: 10px;
+  border: none;
+  background: var(--blue, #1d4ed8);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ck-enter-shop-btn:hover { background: var(--blue-hover, #1e40af); }
+.ck-picker-empty { text-align: center; padding: 24px; font-size: 14px; color: var(--muted, #475569); }
+@media (max-width: 520px) {
+  .ck-shop-row { flex-direction: column; align-items: stretch; }
+  .ck-enter-shop-btn { width: 100%; }
+}
+
 /* Respect accessibility / battery-saver motion settings */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
