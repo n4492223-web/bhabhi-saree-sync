@@ -842,36 +842,45 @@
       #mobileStickyBar { display: none !important; }
     }
   
-    /* HD 60fps Product Film Player */
-    .film-wrap { background: linear-gradient(180deg, rgba(15,29,72,0.92), rgba(7,15,40,0.96)); border: 1px solid rgba(251,191,36,0.28); border-radius: 22px; padding: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.45); }
-    .film-stage { position: relative; border-radius: 16px; overflow: hidden; background: #03081a; aspect-ratio: 16 / 9; border: 1px solid rgba(255,255,255,0.1); }
+    /* HD 60fps Product Film Player + Zero-Code Live Video Uploader */
+    .film-wrap { background: linear-gradient(180deg, rgba(14,27,66,0.94), rgba(5,12,34,0.98)); border: 1px solid rgba(251,191,36,0.32); border-radius: 22px; padding: 18px; box-shadow: 0 28px 70px rgba(0,0,0,0.52); }
+    .film-topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .film-live-badge { display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 700; color: #fde68a; background: rgba(251,191,36,0.14); border: 1px solid rgba(251,191,36,0.35); padding: 5px 12px; border-radius: 999px; }
+    .film-stage { position: relative; border-radius: 16px; overflow: hidden; background: #03081a; aspect-ratio: 16 / 9; border: 1px solid rgba(255,255,255,0.12); }
     #ckFilmCanvas { width: 100%; height: 100%; display: block; }
+    #ckCustomVideoHost { position: absolute; inset: 0; display: none; background: #000; }
+    #ckCustomVideoHost video, #ckCustomVideoHost iframe { width: 100%; height: 100%; border: 0; object-fit: contain; display: block; }
     .film-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
     .film-progress-bar { flex: 1; min-width: 180px; height: 8px; background: rgba(255,255,255,0.12); border-radius: 999px; overflow: hidden; cursor: pointer; }
-    .film-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #fbbf24, #f97316, #ec4899); border-radius: 999px; transition: width 0.12s linear; }
+    .film-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #fbbf24, #f97316, #ec4899, #10b981); border-radius: 999px; transition: width 0.1s linear; }
     .film-chapters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
     .film-chap-btn { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #cbd5e1; border-radius: 999px; padding: 6px 12px; font-size: 11.5px; font-weight: 700; transition: all 0.2s; }
-    .film-chap-btn.active, .film-chap-btn:hover { background: rgba(251,191,36,0.18); border-color: rgba(251,191,36,0.55); color: #fde68a; }
+    .film-chap-btn.active, .film-chap-btn:hover { background: rgba(251,191,36,0.2); border-color: rgba(251,191,36,0.6); color: #fde68a; }
 
-    /* Dynamic Sliding Feature Cards Carousel */
-    .fc-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
+    /* 3D Revolving Globe Feature Carousel */
+    .fc-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
     .fc-filters { display: flex; flex-wrap: wrap; gap: 6px; }
     .fc-filter-btn { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); color: #cbd5e1; border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 700; transition: all 0.2s; }
     .fc-filter-btn.active, .fc-filter-btn:hover { background: linear-gradient(135deg, #fbbf24, #f97316); color: #0b1024; border-color: transparent; }
     .fc-nav-btns { display: flex; align-items: center; gap: 8px; }
-    .fc-arrow { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #fff; font-size: 16px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; transition: all 0.2s; }
+    .fc-arrow { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); color: #fff; font-size: 16px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; transition: all 0.2s; }
     .fc-arrow:hover { background: #fbbf24; color: #050c24; border-color: #fbbf24; }
-    .fc-viewport { overflow: hidden; border-radius: 18px; padding: 4px 0 12px; }
-    .fc-track { display: flex; gap: 16px; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
-    .fc-slide-card { flex: 0 0 320px; max-width: 86vw; background: rgba(14, 27, 66, 0.88); border: 1px solid rgba(255,255,255,0.13); border-top: 3px solid #fbbf24; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 14px 32px rgba(0,0,0,0.32); }
-    .fc-slide-card:hover { border-color: rgba(251,191,36,0.45); transform: translateY(-3px); transition: transform 0.2s; }
-    .fc-tag { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: rgba(251,191,36,0.14); color: #fde68a; margin-bottom: 10px; }
-    .fc-slide-card h3 { margin: 0 0 8px; font-size: 17px; color: #f8fafc; line-height: 1.3; }
-    .fc-slide-card p { margin: 0 0 14px; font-size: 13.5px; color: #cbd5e1; line-height: 1.55; }
-    .fc-card-foot { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; color: #fbbf24; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); }
-    .fc-dots { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .globe-stage { position: relative; height: 430px; display: flex; align-items: center; justify-content: center; perspective: 1350px; overflow: hidden; cursor: grab; user-select: none; margin: 4px 0 8px; }
+    .globe-stage:active { cursor: grabbing; }
+    #ckGlobeCanvas { position: absolute; width: 360px; height: 360px; pointer-events: none; z-index: 1; opacity: 0.92; }
+    .globe-ring { position: relative; width: 310px; height: 290px; transform-style: preserve-3d; z-index: 2; }
+    .globe-card { position: absolute; inset: 0; background: rgba(11, 22, 56, 0.94); border: 1px solid rgba(255,255,255,0.16); border-top: 3.5px solid #fbbf24; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 20px 50px rgba(0,0,0,0.52); backface-visibility: hidden; transition: border-color 0.25s, box-shadow 0.25s; cursor: pointer; }
+    .globe-card.is-front { border-color: rgba(251,191,36,0.75); box-shadow: 0 24px 64px rgba(251,191,36,0.18), 0 18px 46px rgba(0,0,0,0.62); }
+    .fc-tag { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+    .globe-card h3 { margin: 0 0 8px; font-size: 18px; color: #f8fafc; line-height: 1.28; }
+    .globe-card p { margin: 0 0 12px; font-size: 13.5px; color: #cbd5e1; line-height: 1.55; }
+    .fc-card-foot { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; color: #fbbf24; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.1); }
+    .fc-dots { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .fc-dot { width: 8px; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.22); border: none; padding: 0; transition: all 0.25s; }
     .fc-dot.active { width: 24px; background: #fbbf24; }
+    .vid-field { margin-bottom: 12px; text-align: left; }
+    .vid-field label { display: block; font-size: 11.5px; font-weight: 700; color: #cbd5e1; margin-bottom: 5px; }
+    .vid-field input { width: 100%; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.18); color: #fff; border-radius: 10px; padding: 9px 12px; font-size: 13px; font-family: inherit; }
   </style>
 </head>
 <body id="top">
@@ -1079,41 +1088,88 @@
   </section>
 
   <!-- BENTO FEATURE GRID -->
-    <!-- HD 60FPS INTERACTIVE PRODUCT FILM (WITH HINDI VOICEOVER) -->
+    <!-- HD 60FPS INTERACTIVE PRODUCT FILM + ZERO-CODE LIVE VIDEO REPLACER -->
   <section id="film" class="section" style="padding-top:14px; padding-bottom:24px;">
     <div class="wrap">
       <div class="sec-head">
         <div class="sec-kicker" style="background:rgba(251,191,36,0.16);color:#fde68a;">🎬 Official Showroom Film (Hindi VO)</div>
-        <h2 class="sec-title">Watch ChitKriti Turn Your Phone Into a Showroom</h2>
-        <p style="color:#cbd5e1;font-size:14.5px;max-width:640px;margin:8px auto 0;">Zero barcode guns. Just your phone, handwritten Short-Code tags, and instant WhatsApp billing—press play to watch all 6 scenes with Hindi voiceover.</p>
+        <h2 class="sec-title" id="ckFilmSectionTitle">Watch ChitKriti Turn Your Phone Into a Showroom</h2>
+        <p style="color:#cbd5e1;font-size:14.5px;max-width:650px;margin:8px auto 0;">Every feature animated in crisp 60fps—or replace with your own live video anytime directly from this page with zero code push.</p>
       </div>
       <div class="film-wrap">
+        <div class="film-topbar">
+          <span id="ckFilmModeBadge" class="film-live-badge">✨ Built-In 60fps Animated Film + Hindi VO</span>
+          <button type="button" id="ckOpenVideoUploadBtn" class="btn btn-ghost btn-sm">📤 Upload / Replace Live Video (Owner)</button>
+        </div>
         <div class="film-stage">
           <canvas id="ckFilmCanvas" width="1280" height="720"></canvas>
+          <div id="ckCustomVideoHost"></div>
           <audio id="ckFilmAudio" src="chitkriti_vo_hi.mp3" preload="metadata"></audio>
         </div>
-        <div class="film-controls">
-          <div style="display:flex;gap:8px;align-items:center;">
-            <button type="button" id="ckFilmPlayBtn" class="btn btn-gold btn-sm">▶ Play Film + Hindi VO</button>
-            <button type="button" id="ckFilmMuteBtn" class="btn btn-ghost btn-sm">🔊 Sound On</button>
-            <button type="button" id="ckFilmReplayBtn" class="btn btn-ghost btn-sm">↺ Replay</button>
+        <div id="ckBuiltInFilmControls">
+          <div class="film-controls">
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button type="button" id="ckFilmPlayBtn" class="btn btn-gold btn-sm">▶ Play Film + Hindi VO</button>
+              <button type="button" id="ckFilmMuteBtn" class="btn btn-ghost btn-sm">🔊 Sound On</button>
+              <button type="button" id="ckFilmReplayBtn" class="btn btn-ghost btn-sm">↺ Replay</button>
+            </div>
+            <div id="ckFilmProgressBar" class="film-progress-bar" title="Click to jump scene">
+              <div id="ckFilmProgressFill" class="film-progress-fill"></div>
+            </div>
+            <span id="ckFilmTimeLbl" style="font-size:12px;font-weight:700;color:#fde68a;min-width:74px;text-align:right;">0:00 / 0:36</span>
           </div>
-          <div id="ckFilmProgressBar" class="film-progress-bar" title="Click to jump scene">
-            <div id="ckFilmProgressFill" class="film-progress-fill"></div>
-          </div>
-          <span id="ckFilmTimeLbl" style="font-size:12px;font-weight:700;color:#fde68a;min-width:74px;text-align:right;">0:00 / 0:36</span>
+          <div id="ckFilmChapters" class="film-chapters"></div>
         </div>
-        <div id="ckFilmChapters" class="film-chapters"></div>
       </div>
     </div>
   </section>
 
+  <!-- ZERO-CODE SUPERADMIN VIDEO UPLOAD / REPLACE MODAL -->
+  <div id="ckVideoAdminModal" class="modal-bg">
+    <div class="modal-card" style="max-width:480px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <span style="background:rgba(251,191,36,0.18);color:#fde68a;padding:4px 12px;border-radius:999px;font-size:11px;font-weight:800;">🎬 ZERO-CODE LIVE VIDEO MANAGER</span>
+        <button type="button" id="ckCloseVideoAdminBtn" style="background:rgba(255,255,255,0.1);border:none;color:#fff;width:30px;height:30px;border-radius:50%;font-weight:800;">✕</button>
+      </div>
+      <h3 style="margin:0 0 6px;font-size:18px;">Replace Live Showcase Video</h3>
+      <p style="margin:0 0 14px;font-size:12.5px;color:#cbd5e1;line-height:1.5;">Saves straight to Firebase Firestore (<code>saas_config/global</code>) — updates for all visitors instantly with <strong>zero GitHub push</strong>.</p>
+      <div class="vid-field">
+        <label>Option 1 — Paste Video URL (YouTube, Google Drive Share Link, or Direct .MP4)</label>
+        <input id="ckVidUrlInput" type="url" placeholder="https://youtu.be/... or https://drive.google.com/file/d/.../view or .mp4" />
+      </div>
+      <div class="vid-field">
+        <label>Option 2 — Or Pick Local Video File (.MP4 / .WebM) to Preview Instantly</label>
+        <input id="ckVidFileInput" type="file" accept="video/mp4,video/webm,video/quicktime" />
+      </div>
+      <div class="vid-field">
+        <label>Custom Film Headline (optional)</label>
+        <input id="ckVidTitleInput" type="text" placeholder="Watch ChitKriti Live Showroom Demo" />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="vid-field">
+          <label>Superadmin Email *</label>
+          <input id="ckVidAdminEmail" type="email" placeholder="Owner email" />
+        </div>
+        <div class="vid-field">
+          <label>Superadmin Password *</label>
+          <input id="ckVidAdminPass" type="password" placeholder="••••••••" />
+        </div>
+      </div>
+      <div id="ckVidAdminStatus" style="font-size:12px;font-weight:700;min-height:18px;margin-bottom:10px;color:#fde68a;"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;">
+        <button type="button" id="ckVidPublishBtn" class="btn btn-gold btn-sm">🚀 Publish Live Now</button>
+        <button type="button" id="ckVidResetBtn" class="btn btn-ghost btn-sm">↺ Reset to 60fps Film</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D REVOLVING GLOBE FEATURE CAROUSEL -->
   <section id="features" class="section" style="padding-top:20px;">
     <div class="wrap">
       <div class="sec-head">
-        <div class="sec-kicker" style="background:rgba(236,72,153,0.16);color:#f472b6;">⚡ Every Feature · Dynamic Showcase</div>
-        <h2 class="sec-title">Everything Your Showroom Needs — Zero Hardware Bloat</h2>
-        <p style="color:#cbd5e1;font-size:14.5px;max-width:650px;margin:8px auto 0;">Slide through all 14 phone-first capabilities built for Indian saree &amp; retail showrooms—hover or tap any card to pause and explore.</p>
+        <div class="sec-kicker" style="background:rgba(236,72,153,0.16);color:#f472b6;">🌍 3D Orbital Feature Showcase</div>
+        <h2 class="sec-title">Every Feature Revolving Around Your Showroom</h2>
+        <p style="color:#cbd5e1;font-size:14.5px;max-width:650px;margin:8px auto 0;">Scroll, drag, or tap any card to revolve all 14 zero-barcode capabilities around the globe—bringing each feature smoothly to the front.</p>
       </div>
 
       <div class="fc-toolbar">
@@ -1125,14 +1181,15 @@
           <button type="button" class="fc-filter-btn" data-cat="profit">Profit &amp; VIP</button>
         </div>
         <div class="fc-nav-btns">
-          <button type="button" id="ckFcAutoBtn" class="btn btn-ghost btn-sm">⏸ Auto-Slide</button>
+          <button type="button" id="ckFcAutoBtn" class="btn btn-ghost btn-sm">⏸ Auto-Orbit</button>
           <button type="button" id="ckFcPrevBtn" class="fc-arrow" aria-label="Previous feature">←</button>
           <button type="button" id="ckFcNextBtn" class="fc-arrow" aria-label="Next feature">→</button>
         </div>
       </div>
 
-      <div id="ckFcViewport" class="fc-viewport">
-        <div id="ckFcTrack" class="fc-track"></div>
+      <div id="ckGlobeStage" class="globe-stage">
+        <canvas id="ckGlobeCanvas" width="720" height="720"></canvas>
+        <div id="ckGlobeRing" class="globe-ring"></div>
       </div>
       <div id="ckFcDots" class="fc-dots"></div>
     </div>
@@ -1690,6 +1747,7 @@
       if (Number(best.trialDays) > 0) liveCfg.trialDays = Number(best.trialDays);
       renderPricing();
       updateROI();
+      if (best.showcaseVideoUrl && typeof window.applyLiveShowcaseVideo === "function") window.applyLiveShowcaseVideo(best.showcaseVideoUrl, best.showcaseVideoTitle);
       if (best.promoText) {
         const b = document.getElementById("livePromoBanner");
         if (b) { b.textContent = "✨ " + best.promoText; b.style.display = "block"; }
@@ -1718,9 +1776,16 @@
     } catch (_) {}
   })();
   
-    // 13. HD 60fps Product Showcase Film Player (Synced to chitkriti_vo_hi.mp3)
-    (function initChitKritiFilm() {
+    // 13. Zero-Code Live Video Replacer + Upgraded 60fps Smart Motion-Graphics Showroom Film
+    (function initChitKritiCinemaAndUploader() {
+      const FB_API_KEY = "AIzaSyAIKPVwVEKCAGAFWfazwytOO3QnD6hHY9w";
+      const FS_CFG_URL = "https://firestore.googleapis.com/v1/projects/bhabhi-saree-sync/databases/(default)/documents/saas_config/global";
+
       const canvas = document.getElementById("ckFilmCanvas");
+      const customHost = document.getElementById("ckCustomVideoHost");
+      const builtInControls = document.getElementById("ckBuiltInFilmControls");
+      const modeBadge = document.getElementById("ckFilmModeBadge");
+      const secTitle = document.getElementById("ckFilmSectionTitle");
       const audio = document.getElementById("ckFilmAudio");
       const playBtn = document.getElementById("ckFilmPlayBtn");
       const muteBtn = document.getElementById("ckFilmMuteBtn");
@@ -1729,29 +1794,129 @@
       const progFill = document.getElementById("ckFilmProgressFill");
       const timeLbl = document.getElementById("ckFilmTimeLbl");
       const chapHost = document.getElementById("ckFilmChapters");
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-
-      const DURATION = 36;
-      const SCENES = [
-        { t: 0,  accent: "#fbbf24", badge: "SCENE 1 · ZERO HARDWARE", title: "Phone + Handwritten Tag → Showroom OS", sub: "No barcode gun. No ₹35,000 PC setup. Just your phone & Short Codes.", bullets: ["Works offline on Android & Web", "Handwritten Short-Code auto-fill", "10-letter Owner Secret Cost Cipher"] },
-        { t: 6,  accent: "#10b981", badge: "SCENE 2 · 20-SEC WHATSAPP BILLING", title: "Instant WhatsApp Bill + 1-Tap UPI Pay", sub: "Dynamic UPI QR, clickable upi://pay link & 7 Indian bill languages.", bullets: ["Hinglish, Hindi, Marathi, Gujarati, Tamil, Bengali", "Split-Tender (Cash + UPI + Card + Udhaar)", "Price-Hidden Wedding Gift Bills"] },
-        { t: 12, accent: "#38bdf8", badge: "SCENE 3 · ZERO-BARCODE STOCK & AI OCR", title: "Snap Wholesaler Bill → 1-Tap Stock-In", sub: "Free Cloud AI reads Surat/Kolkata bills & auto-deducts Stock-Out on sale.", bullets: ["Fast Mobile Stock-In & Stock-Out Ledger", "Variant Matrix + Lot Landed Costing", "Built-in Hindi & English AI Helper"] },
-        { t: 18, accent: "#ec4899", badge: "SCENE 4 · SHOWROOM WORKFLOWS", title: "Alterations, Ghar Dikhane & Credit Notes", sub: "Built specifically for Indian saree & bridal showrooms.", bullets: ["Fall-Pico / Blouse Karigar Tracker + Ready WA", "Ghar Dikhane 48h Home-Trial Memo", "Store Credit Notes + Bridal Token Layaways"] },
-        { t: 24, accent: "#f97316", badge: "SCENE 5 · 1-CLICK CA & TAX VAULT", title: "GSTR-1/3B, Tally XML & MSME 45-Day Guard", sub: "Your CA gets clean files in 1 click—no Tally add-on fees.", bullets: ["Auto Textile HSN (5007/5208/5407/6204)", "Auto CGST+SGST vs Inter-State IGST", "Immutable Append-Only Bill Audit Trail"] },
-        { t: 30, accent: "#a855f7", badge: "SCENE 6 · PROFIT & VIP GROWTH", title: "Secret Cost Floor, Galla & VIP Win-Back", sub: "Protect margins, spot >90d dusty stock & close Daily Galla in 10 seconds.", bullets: ["Hidden wholesale cost + break-even guard", "Salesman Commission Leaderboard", "VIP Tiers + Zero-API WhatsApp Win-Back"] }
-      ];
 
       let playing = false;
       let elapsed = 0;
       let lastTs = 0;
 
+      function normalizeEmbedVideo(url) {
+        const u = String(url || "").trim();
+        if (!u) return null;
+        // YouTube watch / youtu.be / shorts
+        const yt = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+        if (yt) return { kind: "iframe", src: `https://www.youtube.com/embed/${yt[1]}?rel=0&modestbranding=1` };
+        // Google Drive share link
+        const gd = u.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+        if (gd) return { kind: "iframe", src: `https://drive.google.com/file/d/${gd[1]}/preview` };
+        return { kind: "video", src: u };
+      }
+
+      window.applyLiveShowcaseVideo = function (url, customTitle) {
+        const norm = normalizeEmbedVideo(url);
+        if (!norm || !customHost) {
+          if (customHost) { customHost.style.display = "none"; customHost.innerHTML = ""; }
+          if (canvas) canvas.style.display = "block";
+          if (builtInControls) builtInControls.style.display = "block";
+          if (modeBadge) modeBadge.textContent = "✨ Built-In 60fps Animated Film + Hindi VO";
+          return;
+        }
+        pausePlay();
+        if (canvas) canvas.style.display = "none";
+        if (builtInControls) builtInControls.style.display = "none";
+        customHost.style.display = "block";
+        if (norm.kind === "iframe") {
+          customHost.innerHTML = `<iframe src="${norm.src}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+        } else {
+          customHost.innerHTML = `<video src="${norm.src}" controls playsinline preload="metadata" style="width:100%;height:100%;"></video>`;
+        }
+        if (modeBadge) modeBadge.textContent = "🎥 Live Uploaded Showroom Video";
+        if (customTitle && secTitle) secTitle.textContent = customTitle;
+      };
+
+      // Superadmin Video Modal wiring
+      const vidModal = document.getElementById("ckVideoAdminModal");
+      const vidStatus = document.getElementById("ckVidAdminStatus");
+      document.getElementById("ckOpenVideoUploadBtn")?.addEventListener("click", () => vidModal?.classList.add("open"));
+      document.getElementById("ckCloseVideoAdminBtn")?.addEventListener("click", () => vidModal?.classList.remove("open"));
+      vidModal?.addEventListener("click", e => { if (e.target === vidModal) vidModal.classList.remove("open"); });
+
+      document.getElementById("ckVidFileInput")?.addEventListener("change", e => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const blobUrl = URL.createObjectURL(f);
+        window.applyLiveShowcaseVideo(blobUrl, document.getElementById("ckVidTitleInput")?.value.trim() || "");
+        if (vidStatus) {
+          vidStatus.style.color = "#34d399";
+          vidStatus.textContent = `Previewing "${f.name}" live! To publish for all visitors, upload it to Google Drive/YouTube, paste the share link above, and click Publish Live Now.`;
+        }
+      });
+
+      async function saveShowcaseVideoToFirestore(videoUrl, videoTitle) {
+        const email = (document.getElementById("ckVidAdminEmail")?.value || "").trim();
+        const password = document.getElementById("ckVidAdminPass")?.value || "";
+        if (!email || !password) {
+          if (vidStatus) { vidStatus.style.color = "#f87171"; vidStatus.textContent = "Enter Superadmin Email & Password to publish live."; }
+          return;
+        }
+        if (vidStatus) { vidStatus.style.color = "#fde68a"; vidStatus.textContent = "Authenticating Superadmin & updating live site..."; }
+        try {
+          const authRes = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FB_API_KEY}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password, returnSecureToken: true })
+          });
+          const authJson = await authRes.json();
+          if (!authRes.ok || !authJson.idToken) throw new Error(authJson.error?.message || "Invalid Superadmin credentials");
+
+          const patchUrl = FS_CFG_URL + "?updateMask.fieldPaths=showcaseVideoUrl&updateMask.fieldPaths=showcaseVideoTitle&updateMask.fieldPaths=updatedAt";
+          const fsRes = await fetch(patchUrl, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + authJson.idToken },
+            body: JSON.stringify({
+              fields: {
+                showcaseVideoUrl: { stringValue: String(videoUrl || "") },
+                showcaseVideoTitle: { stringValue: String(videoTitle || "") },
+                updatedAt: { integerValue: String(Date.now()) }
+              }
+            })
+          });
+          if (!fsRes.ok) throw new Error("Firestore rejected write (confirm Superadmin UID)");
+          window.applyLiveShowcaseVideo(videoUrl, videoTitle);
+          if (vidStatus) { vidStatus.style.color = "#34d399"; vidStatus.textContent = videoUrl ? "✅ Live video published for all visitors! Zero code push needed." : "✅ Reset to built-in 60fps Animated Film!"; }
+        } catch (err) {
+          if (vidStatus) { vidStatus.style.color = "#f87171"; vidStatus.textContent = "Error: " + (err.message || "Update failed"); }
+        }
+      }
+
+      document.getElementById("ckVidPublishBtn")?.addEventListener("click", () => {
+        const u = (document.getElementById("ckVidUrlInput")?.value || "").trim();
+        if (!u) { if (vidStatus) { vidStatus.style.color = "#f87171"; vidStatus.textContent = "Paste a YouTube, Google Drive, or direct .MP4 URL first."; } return; }
+        saveShowcaseVideoToFirestore(u, (document.getElementById("ckVidTitleInput")?.value || "").trim());
+      });
+      document.getElementById("ckVidResetBtn")?.addEventListener("click", () => saveShowcaseVideoToFirestore("", ""));
+
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const DURATION = 36;
+      const SCENES = [
+        { t: 0,  accent: "#fbbf24", badge: "01 · ZERO HARDWARE", title: "Handwritten Tag + Phone = Showroom OS", sub: "No barcode gun. No ₹35,000 PC. Type Short Code SR-205 & bill instantly.", pills: ["SR-205 Auto-Fill", "10-Letter Secret Cipher", "Offline Android + Web"] },
+        { t: 6,  accent: "#10b981", badge: "02 · 20-SEC WHATSAPP BILL", title: "WhatsApp Bill + 1-Tap UPI Pay Now", sub: "Dynamic UPI QR, clickable upi://pay link & 7 Indian bill languages.", pills: ["हिन्दी · मराठी · ગુજરાતી · தமிழ்", "Split Cash + UPI + Card", "Gift Bill (Hide Price)"] },
+        { t: 12, accent: "#38bdf8", badge: "03 · AI OCR & STOCK-IN/OUT", title: "Snap Wholesaler Bill → 1-Tap Stock-In", sub: "Free Cloud AI reads Surat/Kolkata bills & auto-deducts Stock-Out on sale.", pills: ["+12 Stock IN", "-1 Auto Stock OUT", "Lot Landed Costing"] },
+        { t: 18, accent: "#ec4899", badge: "04 · SHOWROOM EXCLUSIVES", title: "Fall-Pico, Ghar Dikhane & Credit Notes", sub: "Built exclusively for Indian saree & bridal showrooms.", pills: ["✂️ Karigar Ready WA", "🏠 48h Home-Trial Memo", "🎟️ Store Credit CN-842"] },
+        { t: 24, accent: "#f97316", badge: "05 · 1-CLICK CA & TAX VAULT", title: "GSTR-1/3B, Tally XML & MSME 45-Day Guard", sub: "Auto textile HSN (5007/5208/5407), CGST/IGST & immutable audit trail.", pills: ["GSTR-1 / 3B CSV+JSON", "TallyPrime XML", "MSME 43B(h) Shield"] },
+        { t: 30, accent: "#a855f7", badge: "06 · PROFIT & VIP ENGINE", title: "Secret Cost Floor, Dead-Stock & Daily Galla", sub: "Stop silent losses, spot >90d dusty stock & win back VIPs on WhatsApp.", pills: ["Hidden Break-Even Floor", "Staff Commission Board", "10-Sec Daily Galla ✓"] }
+      ];
+
+      // Ambient floating particles
+      const particles = Array.from({ length: 24 }, (_, i) => ({
+        x: (i * 97) % 1280, y: (i * 53) % 720, r: 2 + (i % 4), speed: 12 + (i % 20)
+      }));
+
       if (chapHost) {
-        chapHost.innerHTML = SCENES.map((s, i) => `<button type="button" class="film-chap-btn ${i === 0 ? "active" : ""}" data-sidx="${i}">${i + 1}. ${s.badge.split("·")[1].trim()}</button>`).join("");
+        chapHost.innerHTML = SCENES.map((s, i) => `<button type="button" class="film-chap-btn ${i === 0 ? "active" : ""}" data-sidx="${i}">${s.badge}</button>`).join("");
         chapHost.querySelectorAll(".film-chap-btn").forEach(btn => {
           btn.addEventListener("click", () => {
-            const idx = Number(btn.dataset.sidx);
-            elapsed = SCENES[idx].t;
+            elapsed = SCENES[Number(btn.dataset.sidx)].t;
             if (audio && audio.readyState >= 1) { try { audio.currentTime = Math.min(elapsed, audio.duration || elapsed); } catch (_) {} }
             if (!playing) startPlay();
             drawFrame();
@@ -1759,160 +1924,255 @@
         });
       }
 
-      function getSceneIndex(t) {
-        let idx = 0;
-        for (let i = 0; i < SCENES.length; i++) if (t >= SCENES[i].t) idx = i;
-        return idx;
+      function rrect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
       }
 
-      function drawRoundedRect(x, y, w, h, r) {
-        ctx.beginPath();
-        ctx.moveTo(x + r, y);
-        ctx.lineTo(x + w - r, y);
-        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-        ctx.lineTo(x + w, y + h - r);
-        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-        ctx.lineTo(x + r, y + h);
-        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-        ctx.lineTo(x, y + r);
-        ctx.quadraticCurveTo(x, y, x + r, y);
-        ctx.closePath();
+      function drawSceneGraphic(sIdx, p, accent) {
+        // Right-side dynamic motion graphics stage (x: 780..1230, y: 110..620)
+        const bx = 790, by = 115, bw = 435, bh = 505;
+        rrect(bx, by, bw, bh, 28);
+        ctx.fillStyle = "rgba(8, 17, 46, 0.94)";
+        ctx.fill();
+        ctx.strokeStyle = accent + "aa";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        const pulse = Math.sin(elapsed * 4) * 0.5 + 0.5;
+        if (sIdx === 0) {
+          // Animated Handwritten Tag flying into Phone
+          const tagY = by + 65 + Math.sin(elapsed * 2.6) * 10;
+          rrect(bx + 42, tagY, 350, 130, 16);
+          ctx.fillStyle = "#fef3c7"; ctx.fill();
+          ctx.fillStyle = "#7c2d12"; ctx.font = "800 16px 'Inter', sans-serif";
+          ctx.fillText("HANDWRITTEN U-LOOP TAG", bx + 66, tagY + 34);
+          ctx.fillStyle = "#0f172a"; ctx.font = "800 32px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText("SR-205  ·  ₹2,995", bx + 66, tagY + 78);
+          ctx.fillStyle = "#475569"; ctx.font = "700 15px monospace";
+          ctx.fillText("OWNER CIPHER: REF HKRC", bx + 66, tagY + 108);
+
+          // Live Counter Card below
+          rrect(bx + 42, by + 235, 350, 220, 18);
+          ctx.fillStyle = "rgba(251,191,36,0.12)"; ctx.fill();
+          ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.fillStyle = "#fbbf24"; ctx.font = "800 15px 'Inter', sans-serif";
+          ctx.fillText("⚡ INSTANT AUTO-FILLED IN POS", bx + 66, by + 275);
+          ctx.fillStyle = "#fff"; ctx.font = "700 22px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText("Red Banarasi Silk Saree", bx + 66, by + 318);
+          ctx.fillStyle = "#34d399"; ctx.font = "800 26px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText("Zero Barcode · 20 Sec Bill ✓", bx + 66, by + 368);
+          ctx.fillStyle = "#cbd5e1"; ctx.font = "600 15px 'Inter', sans-serif";
+          ctx.fillText("Hardware Saved: ₹35,000+", bx + 66, by + 418);
+        } else if (sIdx === 1) {
+          // WhatsApp Green Bubble + UPI Pay Now + QR Grid
+          rrect(bx + 36, by + 40, 363, 250, 18);
+          ctx.fillStyle = "#064e3b"; ctx.fill();
+          ctx.fillStyle = "#6ee7b7"; ctx.font = "800 15px 'Inter', sans-serif";
+          ctx.fillText("WHATSAPP BILL SENT IN 20 SEC ✓✓", bx + 58, by + 76);
+          ctx.fillStyle = "#fff"; ctx.font = "700 20px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText("Bill #842 · Anjali Ji", bx + 58, by + 114);
+          ctx.fillStyle = "#d1fae5"; ctx.font = "600 16px 'Inter', sans-serif";
+          ctx.fillText("Banarasi Silk x1  ·  ₹2,995", bx + 58, by + 150);
+          ctx.fillText("Discount: ₹200  ·  Net: ₹2,795", bx + 58, by + 182);
+          rrect(bx + 58, by + 206, 315, 56, 12);
+          ctx.fillStyle = "#10b981"; ctx.fill();
+          ctx.fillStyle = "#032219"; ctx.font = "800 18px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText("💸 1-Tap upi://pay · Pay ₹2,795", bx + 78, by + 240);
+
+          // Animated Language Pills
+          const langs = ["Hinglish", "हिन्दी", "मराठी", "ગુજરાતી", "தமிழ்", "বাংলা"];
+          langs.forEach((lg, li) => {
+            const lx = bx + 36 + (li % 3) * 122;
+            const ly = by + 320 + Math.floor(li / 3) * 62;
+            const active = Math.floor(elapsed * 2) % langs.length === li;
+            rrect(lx, ly, 112, 46, 12);
+            ctx.fillStyle = active ? "#10b981" : "rgba(255,255,255,0.08)"; ctx.fill();
+            ctx.fillStyle = active ? "#041b13" : "#e2e8f0";
+            ctx.font = "700 15px 'Inter', sans-serif";
+            ctx.fillText(lg, lx + 18, ly + 29);
+          });
+        } else if (sIdx === 2) {
+          // AI OCR Laser Scan Beam over Wholesaler Bill
+          rrect(bx + 42, by + 44, 350, 220, 16);
+          ctx.fillStyle = "#f8fafc"; ctx.fill();
+          ctx.fillStyle = "#0f172a"; ctx.font = "800 16px 'Inter', sans-serif";
+          ctx.fillText("SURAT WHOLESALER BILL #442", bx + 64, by + 82);
+          ctx.fillStyle = "#475569"; ctx.font = "600 15px monospace";
+          ctx.fillText("1. Banarasi Lot  12 pcs  ₹1,250", bx + 64, by + 122);
+          ctx.fillText("2. Cotton Tant   20 pcs    ₹540", bx + 64, by + 156);
+          ctx.fillText("3. Bridal Organza 6 pcs  ₹1,800", bx + 64, by + 190);
+          // Scanning gold laser line
+          const scanY = by + 60 + ((elapsed * 110) % 185);
+          ctx.fillStyle = "rgba(56,189,248,0.85)";
+          ctx.fillRect(bx + 42, scanY, 350, 5);
+
+          // Stock IN / OUT live badges
+          rrect(bx + 42, by + 296, 350, 74, 14);
+          ctx.fillStyle = "rgba(16,185,129,0.18)"; ctx.fill();
+          ctx.fillStyle = "#34d399"; ctx.font = "800 20px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText("➕ STOCK IN: +38 Pcs Logged ✓", bx + 64, by + 340);
+
+          rrect(bx + 42, by + 388, 350, 74, 14);
+          ctx.fillStyle = "rgba(244,63,94,0.18)"; ctx.fill();
+          ctx.fillStyle = "#fb7185"; ctx.font = "800 20px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText("➖ AUTO STOCK OUT on Sale ✓", bx + 64, by + 432);
+        } else if (sIdx === 3) {
+          // 3 Stacked Showroom Workflow Cards
+          const cards = [
+            { c: "#ec4899", t: "✂️ Fall-Pico & Blouse Karigar", s: "Status: Ready → WhatsApp Sent ✓" },
+            { c: "#f59e0b", t: "🏠 Ghar Dikhane Home-Trial", s: "4 Sarees Out · 48h Follow-Up Active" },
+            { c: "#38bdf8", t: "🎟️ Store Credit & Gift Receipt", s: "CN-842 (₹1,500) · MRP Hidden ✓" }
+          ];
+          cards.forEach((cd, ci) => {
+            const cy = by + 48 + ci * 145;
+            rrect(bx + 36, cy, 363, 122, 16);
+            ctx.fillStyle = "rgba(255,255,255,0.07)"; ctx.fill();
+            ctx.strokeStyle = cd.c; ctx.lineWidth = 2; ctx.stroke();
+            ctx.fillStyle = cd.c; ctx.font = "800 20px 'Plus Jakarta Sans', sans-serif";
+            ctx.fillText(cd.t, bx + 58, cy + 48);
+            ctx.fillStyle = "#e2e8f0"; ctx.font = "600 16px 'Inter', sans-serif";
+            ctx.fillText(cd.s, bx + 58, cy + 88);
+          });
+        } else if (sIdx === 4) {
+          // Animated GST 5% / 12% Bars + Tally XML Badge
+          ctx.fillStyle = "#fde68a"; ctx.font = "800 17px 'Inter', sans-serif";
+          ctx.fillText("AUTO TEXTILE GST & TALLY PACK", bx + 42, by + 64);
+          const bar1 = Math.min(260, 80 + p * 180);
+          const bar2 = Math.min(210, 60 + p * 150);
+          ctx.fillStyle = "#10b981"; rrect(bx + 42, by + 100, bar1, 44, 10); ctx.fill();
+          ctx.fillStyle = "#fff"; ctx.font = "700 15px 'Inter', sans-serif";
+          ctx.fillText("5% Slab (≤₹1,000) · HSN 5208", bx + 54, by + 127);
+
+          ctx.fillStyle = "#f97316"; rrect(bx + 42, by + 164, bar2, 44, 10); ctx.fill();
+          ctx.fillStyle = "#fff"; ctx.fillText("12% Slab (>₹1,000) · HSN 5007", bx + 54, by + 191);
+
+          rrect(bx + 42, by + 244, 350, 100, 16);
+          ctx.fillStyle = "rgba(251,191,36,0.14)"; ctx.fill();
+          ctx.fillStyle = "#fbbf24"; ctx.font = "800 21px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText("⬇ GSTR-1 · GSTR-3B · Tally XML", bx + 60, by + 286);
+          ctx.fillStyle = "#cbd5e1"; ctx.font = "600 15px 'Inter', sans-serif";
+          ctx.fillText("CGST + SGST / IGST Auto-Split ✓", bx + 60, by + 320);
+
+          rrect(bx + 42, by + 368, 350, 96, 16);
+          ctx.fillStyle = "rgba(239,68,68,0.16)"; ctx.fill();
+          ctx.fillStyle = "#fca5a5"; ctx.font = "800 19px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText("🛡️ MSME 43B(h) + Audit Trail", bx + 60, by + 410);
+          ctx.fillStyle = "#e2e8f0"; ctx.font = "600 15px 'Inter', sans-serif";
+          ctx.fillText("45-Day Supplier Alert · Append-Only", bx + 60, by + 442);
+        } else {
+          // Profit Vault + Daily Galla Closing Ring
+          const cx = bx + bw / 2, cy = by + 195;
+          ctx.beginPath(); ctx.arc(cx, cy, 108, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(168,85,247,0.22)"; ctx.lineWidth = 18; ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx, cy, 108, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, 0.25 + p * 0.75));
+          ctx.strokeStyle = "#a855f7"; ctx.lineWidth = 18; ctx.stroke();
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#fff"; ctx.font = "800 34px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText("₹48,250", cx, cy + 4);
+          ctx.fillStyle = "#34d399"; ctx.font = "700 16px 'Inter', sans-serif";
+          ctx.fillText("DAILY GALLA TALLIED ✓", cx, cy + 36);
+          ctx.fillStyle = "#e2e8f0"; ctx.font = "700 17px 'Inter', sans-serif";
+          ctx.fillText("Cash ₹21,400  ·  UPI ₹26,850", cx, by + 370);
+          ctx.fillStyle = "#fbbf24"; ctx.font = "800 18px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText("Start 14-Day Free Trial Today →", cx, by + 432);
+          ctx.textAlign = "left";
+        }
       }
 
       function drawFrame() {
         const w = canvas.width, h = canvas.height;
-        const sIdx = getSceneIndex(elapsed);
+        let sIdx = 0;
+        for (let i = 0; i < SCENES.length; i++) if (elapsed >= SCENES[i].t) sIdx = i;
         const sc = SCENES[sIdx];
-        const localT = Math.min(1, (elapsed - sc.t) / 0.65);
+        const localP = Math.min(1, Math.max(0, (elapsed - sc.t) / 0.75));
+        const ease = 1 - Math.pow(1 - localP, 3);
 
-        // Background gradient
+        // Deep cinematic backdrop
         const bg = ctx.createLinearGradient(0, 0, w, h);
-        bg.addColorStop(0, "#050d26");
-        bg.addColorStop(0.55, "#0d1b46");
-        bg.addColorStop(1, "#04091b");
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, w, h);
+        bg.addColorStop(0, "#040b22"); bg.addColorStop(0.55, "#0c1944"); bg.addColorStop(1, "#030716");
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
 
-        // Soft accent glow orb
-        const orb = ctx.createRadialGradient(w * 0.78, h * 0.35, 20, w * 0.78, h * 0.35, 360);
-        orb.addColorStop(0, sc.accent + "38");
-        orb.addColorStop(1, "transparent");
-        ctx.fillStyle = orb;
-        ctx.fillRect(0, 0, w, h);
-
-        // Top brand bar
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "800 24px 'Plus Jakarta Sans', 'Inter', sans-serif";
-        ctx.fillText("चित्कृति · ChitKriti V2.9", 56, 68);
-        ctx.fillStyle = sc.accent;
-        ctx.font = "700 16px 'Inter', sans-serif";
-        ctx.fillText(sc.badge, 56, 108);
-
-        // Main headline (crisp slide-in)
-        const slideY = (1 - localT) * 18;
-        ctx.save();
-        ctx.globalAlpha = Math.max(0.2, localT);
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "800 46px 'Plus Jakarta Sans', 'Inter', sans-serif";
-        ctx.fillText(sc.title, 56, 186 + slideY);
-
-        ctx.fillStyle = "#cbd5e1";
-        ctx.font = "500 23px 'Inter', sans-serif";
-        ctx.fillText(sc.sub, 56, 234 + slideY);
-
-        // Feature bullet cards
-        sc.bullets.forEach((b, bi) => {
-          const by = 296 + bi * 92 + slideY;
-          drawRoundedRect(56, by, 720, 72, 16);
-          ctx.fillStyle = "rgba(255,255,255,0.06)";
+        // Ambient particles
+        particles.forEach(pt => {
+          const py = (pt.y - elapsed * pt.speed) % h;
+          ctx.beginPath();
+          ctx.arc(pt.x, py < 0 ? py + h : py, pt.r, 0, Math.PI * 2);
+          ctx.fillStyle = sc.accent + "33";
           ctx.fill();
-          ctx.strokeStyle = sc.accent + "66";
-          ctx.lineWidth = 2;
-          ctx.stroke();
-
-          ctx.fillStyle = sc.accent;
-          ctx.font = "800 22px 'Inter', sans-serif";
-          ctx.fillText("✓", 82, by + 44);
-
-          ctx.fillStyle = "#f8fafc";
-          ctx.font = "600 22px 'Inter', sans-serif";
-          ctx.fillText(b, 118, by + 44);
         });
 
-        // Right-side phone mockup card
-        drawRoundedRect(840, 120, 380, 500, 32);
-        ctx.fillStyle = "#081232";
-        ctx.fill();
-        ctx.strokeStyle = sc.accent;
-        ctx.lineWidth = 3;
-        ctx.stroke();
+        // Accent radial glow
+        const orb = ctx.createRadialGradient(w * 0.76, h * 0.45, 30, w * 0.76, h * 0.45, 420);
+        orb.addColorStop(0, sc.accent + "36"); orb.addColorStop(1, "transparent");
+        ctx.fillStyle = orb; ctx.fillRect(0, 0, w, h);
 
-        ctx.fillStyle = sc.accent;
-        ctx.font = "800 16px 'Inter', sans-serif";
-        ctx.fillText("LIVE COUNTER PREVIEW", 880, 174);
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "800 28px 'Plus Jakarta Sans', sans-serif";
-        ctx.fillText("Scene " + (sIdx + 1) + " of 6", 880, 222);
+        // Header
+        ctx.fillStyle = "#f8fafc"; ctx.font = "800 24px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText("चित्कृति · ChitKriti V2.9", 54, 68);
+        rrect(54, 92, 270, 34, 999);
+        ctx.fillStyle = sc.accent + "26"; ctx.fill();
+        ctx.fillStyle = sc.accent; ctx.font = "800 14px 'Inter', sans-serif";
+        ctx.fillText(sc.badge, 72, 114);
 
-        // Animated progress ring inside phone
-        const pct = Math.min(1, elapsed / DURATION);
-        ctx.beginPath();
-        ctx.arc(1030, 380, 92, 0, Math.PI * 2);
-        ctx.strokeStyle = "rgba(255,255,255,0.12)";
-        ctx.lineWidth = 14;
-        ctx.stroke();
+        // Left Kinetic Typography
+        const dy = (1 - ease) * 22;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0.15, ease);
+        ctx.fillStyle = "#ffffff"; ctx.font = "800 42px 'Plus Jakarta Sans', sans-serif";
+        // Wrap headline cleanly if needed
+        const words = sc.title.split(" ");
+        let line1 = "", line2 = "";
+        words.forEach(wd => { if ((line1 + " " + wd).length <= 24) line1 += (line1 ? " " : "") + wd; else line2 += (line2 ? " " : "") + wd; });
+        ctx.fillText(line1, 54, 192 + dy);
+        if (line2) ctx.fillText(line2, 54, 244 + dy);
 
-        ctx.beginPath();
-        ctx.arc(1030, 380, 92, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct);
-        ctx.strokeStyle = sc.accent;
-        ctx.lineWidth = 14;
-        ctx.stroke();
+        ctx.fillStyle = "#cbd5e1"; ctx.font = "500 21px 'Inter', sans-serif";
+        ctx.fillText(sc.sub.slice(0, 56), 54, (line2 ? 294 : 246) + dy);
+        if (sc.sub.length > 56) ctx.fillText(sc.sub.slice(56).trim(), 54, (line2 ? 324 : 276) + dy);
 
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "800 34px 'Plus Jakarta Sans', sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(Math.round(pct * 100) + "%", 1030, 392);
-        ctx.font = "600 16px 'Inter', sans-serif";
-        ctx.fillStyle = "#cbd5e1";
-        ctx.fillText("₹0 Hardware · 14-Day Free Trial", 1030, 545);
-        ctx.textAlign = "left";
+        sc.pills.forEach((pl, pi) => {
+          const py = 376 + pi * 80 + dy;
+          rrect(54, py, 680, 62, 16);
+          ctx.fillStyle = "rgba(255,255,255,0.06)"; ctx.fill();
+          ctx.strokeStyle = sc.accent + "66"; ctx.lineWidth = 1.8; ctx.stroke();
+          ctx.fillStyle = sc.accent; ctx.font = "800 20px 'Inter', sans-serif";
+          ctx.fillText("✦", 78, py + 38);
+          ctx.fillStyle = "#f8fafc"; ctx.font = "700 20px 'Inter', sans-serif";
+          ctx.fillText(pl, 114, py + 38);
+        });
         ctx.restore();
 
-        // Update UI controls
+        drawSceneGraphic(sIdx, ease, sc.accent);
+
+        const pct = Math.min(1, elapsed / DURATION);
         if (progFill) progFill.style.width = (pct * 100).toFixed(1) + "%";
-        if (timeLbl) {
-          const cur = Math.floor(elapsed);
-          timeLbl.textContent = `0:${String(cur).padStart(2, "0")} / 0:${DURATION}`;
-        }
-        if (chapHost) {
-          chapHost.querySelectorAll(".film-chap-btn").forEach((b, i) => b.classList.toggle("active", i === sIdx));
-        }
+        if (timeLbl) timeLbl.textContent = `0:${String(Math.floor(elapsed)).padStart(2, "0")} / 0:${DURATION}`;
+        if (chapHost) chapHost.querySelectorAll(".film-chap-btn").forEach((b, i) => b.classList.toggle("active", i === sIdx));
       }
 
       function tick(ts) {
         if (!playing) return;
         if (!lastTs) lastTs = ts;
-        const dt = Math.min(0.1, (ts - lastTs) / 1000);
+        elapsed += Math.min(0.1, (ts - lastTs) / 1000);
         lastTs = ts;
-        elapsed += dt;
         if (elapsed >= DURATION) {
           elapsed = 0;
-          if (audio) { try { audio.currentTime = 0; audio.play().catch(() => {}); } catch (_) {} }
+          if (audio && !audio.muted) { try { audio.currentTime = 0; audio.play().catch(() => {}); } catch (_) {} }
         }
         drawFrame();
         requestAnimationFrame(tick);
       }
 
       function startPlay() {
-        playing = true;
-        lastTs = 0;
+        playing = true; lastTs = 0;
         if (playBtn) playBtn.textContent = "⏸ Pause Film";
-        if (audio && !audio.muted) {
-          try { audio.currentTime = Math.min(elapsed, audio.duration || 0); audio.play().catch(() => {}); } catch (_) {}
-        }
+        if (audio && !audio.muted) { try { audio.currentTime = Math.min(elapsed, audio.duration || 0); audio.play().catch(() => {}); } catch (_) {} }
         requestAnimationFrame(tick);
       }
-
       function pausePlay() {
         playing = false;
         if (playBtn) playBtn.textContent = "▶ Play Film + Hindi VO";
@@ -1925,15 +2185,10 @@
         audio.muted = !audio.muted;
         muteBtn.textContent = audio.muted ? "🔇 Muted" : "🔊 Sound On";
       });
-      replayBtn?.addEventListener("click", () => {
-        elapsed = 0;
-        if (audio) { try { audio.currentTime = 0; } catch (_) {} }
-        startPlay();
-      });
+      replayBtn?.addEventListener("click", () => { elapsed = 0; if (audio) { try { audio.currentTime = 0; } catch (_) {} } startPlay(); });
       progBar?.addEventListener("click", e => {
         const rect = progBar.getBoundingClientRect();
-        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-        elapsed = ratio * DURATION;
+        elapsed = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * DURATION;
         if (audio && audio.readyState >= 1) { try { audio.currentTime = Math.min(elapsed, audio.duration || elapsed); } catch (_) {} }
         drawFrame();
       });
@@ -1941,45 +2196,60 @@
       drawFrame();
     })();
 
-    // 14. Dynamic Auto-Sliding Feature Cards Carousel (All 14 Capabilities)
-    (function initSlidingFeatureDeck() {
+    // 14. True 3D Revolving Globe Feature Carousel (Scroll-Driven + Drag + Auto-Orbit)
+    (function initRevolvingGlobeCarousel() {
       const FEATURES = [
-        { cat: "pos", color: "#fbbf24", ico: "🧾", tag: "20-Sec Counter", title: "WhatsApp Bills + 1-Tap UPI Pay", desc: "Send sleek bills straight to WhatsApp with embedded UPI QR, clickable upi://pay Pay Now links, and Exchange QR." },
-        { cat: "pos", color: "#38bdf8", ico: "🗣️", tag: "7 Indian Languages", title: "Regional Language WhatsApp Bills", desc: "Switch bills instantly between Hinglish, English, Hindi, Marathi, Gujarati, Tamil, and Bengali—zero translation API cost." },
-        { cat: "stock", color: "#14b8a6", ico: "📦", tag: "Zero Barcode", title: "Mobile Stock-In & Stock-Out Ledger", desc: "Just your phone and handwritten Short-Code tags—no barcode gun needed. Auto-deducts Stock-Out on every bill." },
+        { cat: "pos", color: "#fbbf24", ico: "🧾", tag: "20-Sec Counter", title: "WhatsApp Bills + 1-Tap UPI Pay", desc: "Send sleek bills straight to WhatsApp with embedded UPI QR, clickable upi://pay links, and Exchange QR." },
+        { cat: "pos", color: "#38bdf8", ico: "🗣️", tag: "7 Indian Languages", title: "Regional Language WhatsApp Bills", desc: "Switch bills instantly between Hinglish, English, Hindi, Marathi, Gujarati, Tamil, and Bengali—₹0 API cost." },
+        { cat: "stock", color: "#14b8a6", ico: "📦", tag: "Zero Barcode", title: "Mobile Stock-In & Stock-Out Ledger", desc: "Just your phone and handwritten Short-Code tags—no barcode gun needed. Auto-deducts Stock-Out on sale." },
         { cat: "stock", color: "#a855f7", ico: "📸", tag: "Free Cloud AI", title: "AI Wholesaler Bill Photo OCR", desc: "Snap a photo of any Surat/Kolkata/Benaras wholesaler bill—AI extracts items & costs straight into Stock-In." },
-        { cat: "pos", color: "#6366f1", ico: "💳", tag: "Bridal & Rush POS", title: "Split-Tender, Park Cart & Token Layaway", desc: "Mix Cash + UPI + Card + Udhaar on one bill, park indecisive shoppers without losing carts, and reserve bridal pieces on token." },
-        { cat: "pos", color: "#ec4899", ico: "🎁", tag: "Zero Cash Refunds", title: "Store Credit Notes & Gift Receipts", desc: "Issue redeemable CN-XXXXXX credit notes instead of cash refunds, and toggle Price-Hidden Gift Bills for wedding shagun." },
-        { cat: "pos", color: "#f43f5e", ico: "✂️", tag: "Showroom Exclusive", title: "Fall-Pico, Blouse & Karigar Tracker", desc: "Track Pending → At Karigar → Ready → Delivered, manage karigar dues, and send 1-tap WhatsApp 'Ready for pickup' alerts." },
-        { cat: "pos", color: "#f59e0b", ico: "🏠", tag: "Family Approval", title: '"Ghar Dikhane" Home-Trial Memo', desc: "Log sarees taken home for family approval with automatic 48h overdue alerts and 1-tap conversion of kept pieces to a bill." },
-        { cat: "ca", color: "#eab308", ico: "🏛️", tag: "1-Click CA Ready", title: "CA GST (GSTR-1/3B) & Tally XML Pack", desc: "Pre-loaded textile HSN (5007/5208/5407/6204), 5%/12% slab split, auto CGST+SGST vs IGST, and TallyPrime XML export." },
+        { cat: "pos", color: "#6366f1", ico: "💳", tag: "Bridal & Rush POS", title: "Split-Tender, Park Cart & Layaway", desc: "Mix Cash + UPI + Card + Udhaar on one bill, park indecisive shoppers, and reserve bridal pieces on token." },
+        { cat: "pos", color: "#ec4899", ico: "🎁", tag: "Zero Cash Refunds", title: "Store Credit Notes & Gift Receipts", desc: "Issue redeemable CN-XXXXXX credit notes instead of cash refunds, and hide prices on wedding shagun gifts." },
+        { cat: "pos", color: "#f43f5e", ico: "✂️", tag: "Showroom Exclusive", title: "Fall-Pico, Blouse & Karigar Tracker", desc: "Track Pending → At Karigar → Ready → Delivered, manage karigar dues, and send 1-tap WhatsApp pickup alerts." },
+        { cat: "pos", color: "#f59e0b", ico: "🏠", tag: "Family Approval", title: '"Ghar Dikhane" Home-Trial Memo', desc: "Log sarees taken home for family approval with 48h overdue alerts and 1-tap conversion of kept pieces to a bill." },
+        { cat: "ca", color: "#eab308", ico: "🏛️", tag: "1-Click CA Ready", title: "CA GST (GSTR-1/3B) & Tally XML", desc: "Pre-loaded textile HSN (5007/5208/5407/6204), 5%/12% slab split, auto CGST/IGST, and TallyPrime XML export." },
         { cat: "ca", color: "#ef4444", ico: "🛡️", tag: "Anti-Theft Proof", title: "Immutable Audit Trail & MSME 43B(h)", desc: "Append-only log of every bill creation & status change plus 45-day statutory MSME supplier countdown alerts." },
-        { cat: "profit", color: "#10b981", ico: "🔒", tag: "Margin Guard", title: "Secret Cost Cipher & Break-Even Floor", desc: "Hide purchase costs from staff, encode wholesale cost into a 10-letter owner cipher, and enforce owner discount approvals." },
+        { cat: "profit", color: "#10b981", ico: "🔒", tag: "Margin Guard", title: "Secret Cost Cipher & Break-Even", desc: "Hide purchase costs from staff, encode wholesale cost into a 10-letter owner cipher, and enforce owner approvals." },
         { cat: "profit", color: "#f97316", ico: "📊", tag: "Cash Recovery", title: "Dead-Stock (>60/90/180d) & Margins", desc: "Surface aging 'Dusty Sarees' and exact locked wholesale ₹ on shelves, plus category-wise profit margins." },
-        { cat: "profit", color: "#06b6d4", ico: "🏆", tag: "Team Incentives", title: "Staff Commissions & 1-Tap Daily Galla", desc: "Auto-attribute bills to salesmen with slab commissions, reconcile evening Cash vs UPI in 10 seconds, and track Udhaar." },
-        { cat: "stock", color: "#22c55e", ico: "👑", tag: "Repeat Buyers", title: "Variant Matrix, Landed Cost & VIP WA", desc: "Spread transport + hamali onto landed cost, bulk import CSV, and win back Silver/Gold/Bridal VIPs via zero-fee WhatsApp." }
+        { cat: "profit", color: "#06b6d4", ico: "🏆", tag: "Team Incentives", title: "Staff Commissions & Daily Galla", desc: "Auto-attribute bills to salesmen with slab commissions, close Cash vs UPI in 10 seconds, and track Udhaar." },
+        { cat: "stock", color: "#22c55e", ico: "👑", tag: "Repeat Buyers", title: "Variant Matrix, Landed Cost & VIP", desc: "Spread transport + hamali onto landed cost, bulk import CSV, and win back Silver/Gold/Bridal VIPs on WhatsApp." }
       ];
 
-      const track = document.getElementById("ckFcTrack");
+      const stage = document.getElementById("ckGlobeStage");
+      const ring = document.getElementById("ckGlobeRing");
+      const globeCanvas = document.getElementById("ckGlobeCanvas");
       const dotsHost = document.getElementById("ckFcDots");
       const filtersHost = document.getElementById("ckFcFilters");
       const prevBtn = document.getElementById("ckFcPrevBtn");
       const nextBtn = document.getElementById("ckFcNextBtn");
       const autoBtn = document.getElementById("ckFcAutoBtn");
-      const viewport = document.getElementById("ckFcViewport");
-      if (!track) return;
+      const featSec = document.getElementById("features");
+      if (!ring || !stage) return;
 
       let activeCat = "all";
       let filtered = FEATURES.slice();
-      let idx = 0;
-      let autoPlay = true;
-      let timer = null;
+      let currentAngle = 0; // degrees
+      let targetAngle = 0;
+      let autoOrbit = true;
+      let isHovering = false;
+      let isDragging = false;
+      let dragStartX = 0;
+      let dragStartAngle = 0;
+      let cardEls = [];
 
-      function renderDeck() {
+      function getStepDeg() { return 360 / Math.max(1, filtered.length); }
+      function getRadius() {
+        const w = window.innerWidth;
+        if (w < 640) return Math.min(260, Math.max(185, filtered.length * 20));
+        return Math.min(470, Math.max(270, filtered.length * 34));
+      }
+
+      function renderCards() {
         filtered = activeCat === "all" ? FEATURES.slice() : FEATURES.filter(f => f.cat === activeCat);
-        idx = 0;
-        track.innerHTML = filtered.map(f => `
-          <article class="fc-slide-card" style="border-top-color:${f.color};">
+        currentAngle = 0;
+        targetAngle = 0;
+        ring.innerHTML = filtered.map((f, i) => `
+          <article class="globe-card" data-ci="${i}" style="border-top-color:${f.color};">
             <div>
               <span class="fc-tag" style="color:${f.color};background:${f.color}22;">${f.ico} ${f.tag}</span>
               <h3>${f.title}</h3>
@@ -1987,55 +2257,155 @@
             </div>
             <div class="fc-card-foot">
               <span>₹0 Extra Hardware</span>
-              <a href="index.html?mode=signup" style="color:${f.color};">Try Free →</a>
+              <a href="index.html?mode=signup" style="color:${f.color};" onclick="event.stopPropagation();">Try Free →</a>
             </div>
           </article>
         `).join("");
-        dotsHost.innerHTML = filtered.map((_, i) => `<button type="button" class="fc-dot ${i === 0 ? "active" : ""}" data-di="${i}" aria-label="Slide ${i + 1}"></button>`).join("");
-        dotsHost.querySelectorAll(".fc-dot").forEach(d => {
-          d.addEventListener("click", () => { idx = Number(d.dataset.di); updateSlide(); });
+        cardEls = Array.from(ring.querySelectorAll(".globe-card"));
+        cardEls.forEach((el, i) => {
+          el.addEventListener("click", () => {
+            targetAngle = -i * getStepDeg();
+            autoOrbit = false;
+            if (autoBtn) autoBtn.textContent = "▶ Resume Orbit";
+          });
         });
-        updateSlide();
+
+        dotsHost.innerHTML = filtered.map((_, i) => `<button type="button" class="fc-dot ${i === 0 ? "active" : ""}" data-di="${i}" aria-label="Feature ${i + 1}"></button>`).join("");
+        dotsHost.querySelectorAll(".fc-dot").forEach(d => {
+          d.addEventListener("click", () => {
+            targetAngle = -Number(d.dataset.di) * getStepDeg();
+          });
+        });
       }
 
-      function updateSlide() {
-        const cardW = 336; // 320px card + 16px gap
-        const maxIdx = Math.max(0, filtered.length - 1);
-        if (idx > maxIdx) idx = 0;
-        if (idx < 0) idx = maxIdx;
-        track.style.transform = `translate3d(-${idx * cardW}px, 0, 0)`;
-        dotsHost.querySelectorAll(".fc-dot").forEach((d, i) => d.classList.toggle("active", i === idx));
-      }
+      // Draw luminous rotating wireframe Globe on HiDPI canvas
+      function drawGlobe(rotDeg) {
+        if (!globeCanvas) return;
+        const gctx = globeCanvas.getContext("2d");
+        const w = globeCanvas.width, h = globeCanvas.height;
+        const cx = w / 2, cy = h / 2, R = 250;
+        gctx.clearRect(0, 0, w, h);
 
-      function resetTimer() {
-        if (timer) clearInterval(timer);
-        if (autoPlay) {
-          timer = setInterval(() => { idx++; updateSlide(); }, 3400);
+        // Outer soft halo
+        const halo = gctx.createRadialGradient(cx, cy, R * 0.45, cx, cy, R * 1.32);
+        halo.addColorStop(0, "rgba(251, 191, 36, 0.16)");
+        halo.addColorStop(0.55, "rgba(56, 189, 248, 0.10)");
+        halo.addColorStop(1, "transparent");
+        gctx.fillStyle = halo;
+        gctx.fillRect(0, 0, w, h);
+
+        // Sphere outline
+        gctx.beginPath(); gctx.arc(cx, cy, R, 0, Math.PI * 2);
+        gctx.strokeStyle = "rgba(251, 191, 36, 0.35)"; gctx.lineWidth = 2; gctx.stroke();
+
+        // Latitude rings
+        [-0.65, -0.35, 0, 0.35, 0.65].forEach(lat => {
+          const y = cy + lat * R;
+          const rx = Math.sqrt(Math.max(0, 1 - lat * lat)) * R;
+          gctx.beginPath();
+          gctx.ellipse(cx, y, rx, rx * 0.18, 0, 0, Math.PI * 2);
+          gctx.strokeStyle = lat === 0 ? "rgba(251,191,36,0.45)" : "rgba(148,163,184,0.22)";
+          gctx.lineWidth = lat === 0 ? 2 : 1.2;
+          gctx.stroke();
+        });
+
+        // Rotating Longitude meridians
+        const radBase = (rotDeg * Math.PI) / 180;
+        for (let m = 0; m < 6; m++) {
+          const a = radBase + (m * Math.PI) / 6;
+          const rx = Math.abs(Math.cos(a)) * R;
+          gctx.beginPath();
+          gctx.ellipse(cx, cy, Math.max(2, rx), R, 0, 0, Math.PI * 2);
+          gctx.strokeStyle = m % 2 === 0 ? "rgba(56,189,248,0.25)" : "rgba(251,191,36,0.22)";
+          gctx.lineWidth = 1.4;
+          gctx.stroke();
         }
       }
 
-      prevBtn?.addEventListener("click", () => { idx--; updateSlide(); resetTimer(); });
-      nextBtn?.addEventListener("click", () => { idx++; updateSlide(); resetTimer(); });
+      let frontIdx = 0;
+      function animateGlobe() {
+        if (autoOrbit && !isHovering && !isDragging) {
+          targetAngle -= 0.14; // Smooth gentle continuous orbit
+        }
+        currentAngle += (targetAngle - currentAngle) * 0.09;
+
+        const step = getStepDeg();
+        const rad = getRadius();
+        let bestCos = -2, bestIdx = 0;
+
+        cardEls.forEach((el, i) => {
+          const deg = currentAngle + i * step;
+          const theta = (deg * Math.PI) / 180;
+          const cos = Math.cos(theta);
+          const sin = Math.sin(theta);
+          if (cos > bestCos) { bestCos = cos; bestIdx = i; }
+
+          const x = sin * rad;
+          const z = cos * rad - rad; // Front card sits at z = 0 (crisp, zero perspective blur!)
+          const scale = 0.64 + 0.42 * ((cos + 1) / 2);
+          const opacity = Math.max(0.14, 0.14 + 0.86 * Math.pow((cos + 1) / 2, 1.4));
+          const rotY = Math.max(-55, Math.min(55, sin * 48));
+
+          el.style.transform = `translate3d(${x.toFixed(1)}px, 0px, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+          el.style.opacity = opacity.toFixed(3);
+          el.style.zIndex = String(Math.round((cos + 1) * 50));
+          el.classList.toggle("is-front", cos > 0.92);
+        });
+
+        if (bestIdx !== frontIdx) {
+          frontIdx = bestIdx;
+          dotsHost.querySelectorAll(".fc-dot").forEach((d, i) => d.classList.toggle("active", i === frontIdx));
+        }
+
+        drawGlobe(currentAngle * 1.4);
+        requestAnimationFrame(animateGlobe);
+      }
+
+      // Scroll-driven revolution around the globe!
+      let lastScrollY = window.scrollY;
+      window.addEventListener("scroll", () => {
+        if (!featSec) return;
+        const rect = featSec.getBoundingClientRect();
+        const inView = rect.top < window.innerHeight * 0.9 && rect.bottom > window.innerHeight * 0.1;
+        const dy = window.scrollY - lastScrollY;
+        lastScrollY = window.scrollY;
+        if (inView && !isDragging && Math.abs(dy) < 180) {
+          targetAngle -= dy * 0.18;
+        }
+      }, { passive: true });
+
+      // Drag / Touch swipe to revolve
+      function startDrag(x) { isDragging = true; dragStartX = x; dragStartAngle = targetAngle; }
+      function moveDrag(x) { if (!isDragging) return; targetAngle = dragStartAngle + (x - dragStartX) * 0.35; }
+      function endDrag() { isDragging = false; }
+
+      stage.addEventListener("mousedown", e => startDrag(e.clientX));
+      window.addEventListener("mousemove", e => moveDrag(e.clientX));
+      window.addEventListener("mouseup", endDrag);
+      stage.addEventListener("touchstart", e => startDrag(e.touches[0].clientX), { passive: true });
+      stage.addEventListener("touchmove", e => moveDrag(e.touches[0].clientX), { passive: true });
+      stage.addEventListener("touchend", endDrag);
+      stage.addEventListener("mouseenter", () => { isHovering = true; });
+      stage.addEventListener("mouseleave", () => { isHovering = false; });
+
+      prevBtn?.addEventListener("click", () => { targetAngle += getStepDeg(); });
+      nextBtn?.addEventListener("click", () => { targetAngle -= getStepDeg(); });
       autoBtn?.addEventListener("click", () => {
-        autoPlay = !autoPlay;
-        autoBtn.textContent = autoPlay ? "⏸ Auto-Slide" : "▶ Resume Slide";
-        resetTimer();
+        autoOrbit = !autoOrbit;
+        autoBtn.textContent = autoOrbit ? "⏸ Auto-Orbit" : "▶ Resume Orbit";
       });
-      viewport?.addEventListener("mouseenter", () => { if (timer) clearInterval(timer); });
-      viewport?.addEventListener("mouseleave", resetTimer);
 
       filtersHost?.querySelectorAll(".fc-filter-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           filtersHost.querySelectorAll(".fc-filter-btn").forEach(b => b.classList.remove("active"));
           btn.classList.add("active");
           activeCat = btn.dataset.cat;
-          renderDeck();
-          resetTimer();
+          renderCards();
         });
       });
 
-      renderDeck();
-      resetTimer();
+      renderCards();
+      requestAnimationFrame(animateGlobe);
     })();
   </script>
 </body>
