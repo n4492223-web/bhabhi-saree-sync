@@ -25,7 +25,7 @@ class BankSmsReceiver : BroadcastReceiver() {
         for (sms in messages) {
             val sender = (sms.originatingAddress ?: "").trim().uppercase()
             // Security: reject personal phone numbers (+91... / all-digit senders) to block fake SMS spoofing
-            val isPhoneNumber = sender.startsWith("+") || sender.matches(Regex("^\d{6,}$"))
+            val isPhoneNumber = sender.startsWith("+") || sender.matches(Regex("^\\d{6,}$"))
             if (sender.isEmpty() || isPhoneNumber || !dltSenderPattern.matcher(sender).matches()) continue
 
             val body = sms.messageBody ?: continue
