@@ -222,8 +222,10 @@
       '    </div>',
       '    <button type="button" class="ck-picker-close" id="ckPickerCloseBtn" aria-label="Close">×</button>',
       '  </div>',
+      '  <div id="ckSaasCmdStrip" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:10px;"></div>',
       '  <div class="ck-picker-controls">',
       '    <input type="search" id="ckPickerSearch" class="ck-picker-search" placeholder="Search shop name, city, or plan..." autocomplete="off" />',
+      '    <button type="button" id="ckPickerPlanMgrBtn" class="ck-picker-refresh" title="Edit Live Website & Plan Prices">👑 Prices</button>',
       '    <button type="button" id="ckPickerRefreshBtn" class="ck-picker-refresh">Refresh</button>',
       '  </div>',
       '  <div id="ckPickerStatus" class="ck-picker-status"></div>',
@@ -239,6 +241,11 @@
     modal.querySelector("#ckPickerCloseBtn").addEventListener("click", closeCkShopPicker);
     modal.querySelector("#ckPickerSearch").addEventListener("input", () => renderCkShopPicker(currentPickerShops));
     modal.querySelector("#ckPickerRefreshBtn").addEventListener("click", () => loadShopsFromRegistry(true));
+    const pmBtn = modal.querySelector("#ckPickerPlanMgrBtn");
+    if (pmBtn) pmBtn.addEventListener("click", () => {
+      closeCkShopPicker();
+      if (typeof window.openCkPlanManager === "function") window.openCkPlanManager();
+    });
     document.addEventListener("keydown", e => {
       if (e.key === "Escape" && !modal.classList.contains("hidden")) closeCkShopPicker();
     });
@@ -248,7 +255,70 @@
 
   let currentPickerShops = getCachedShops();
 
+  function renderSaasCommandStrip(shops) {
+    const strip = document.getElementById("ckSaasCmdStrip");
+    if (!strip) return;
+    const cfg = (typeof window.ckGetSaasConfig === "function") ? window.ckGetSaasConfig() : { monthlyPrice: 700, annualPrice: 6000 };
+    const now = Date.now();
+    let paid = 0, trials = 0, expiring = 0, estMrr = 0;
+    (shops || []).forEach(s => {
+      const plan = String(s.planType || "TRIAL_14").toUpperCase();
+      const status = String(s.status || "ACTIVE").toUpperCase();
+      const exp = Number(s.expiresAt || 0);
+      if (status !== "ACTIVE") return;
+      if (plan === "MONTHLY") { paid++; estMrr += (Number(cfg.monthlyPrice) || 700); }
+      else if (plan === "ANNUAL") { paid++; estMrr += Math.round((Number(cfg.annualPrice) || 6000) / 12); }
+      else if (plan === "TRIAL_14") { trials++; }
+      if (plan !== "LIFETIME_FREE" && exp > now && (exp - now) <= 7 * 86400000) expiring++;
+    });
+    const card = (lbl, val, color) =>
+      '<div style="padding:8px 10px;border-radius:10px;border:1px solid var(--border,#e2e8f0);background:var(--surface-2,#f8fafc);">' +
+      '<div style="font-size:10px;font-weight:700;color:var(--muted,#64748b);text-transform:uppercase;">' + lbl + '</div>' +
+      '<div style="font-size:18px;font-weight:900;color:' + color + ';">' + val + '</div></div>';
+    strip.innerHTML = [
+      card("Active Paid", paid, "#16a34a"),
+      card("Active Trials", trials, "#2563eb"),
+      card("Expiring ≤ 7d", expiring, expiring > 0 ? "#d97706" : "var(--text,#0f172a)"),
+      card("Est. MRR", "₹" + estMrr.toLocaleString("en-IN"), "#7c3aed")
+    ].join("");
+  }
+
+  async function updateShopSubscription(shopId, action) {
+    if (!isSuperAdmin() || !shopId) return;
+    const statusEl = document.getElementById("ckPickerStatus");
+    const now = Date.now();
+    let patch = { updatedAt: now };
+    if (action === "trial14") {
+      patch = { planType: "TRIAL_14", status: "ACTIVE", expiresAt: now + 14 * 86400000, updatedAt: now };
+    } else if (action === "monthly") {
+      patch = { planType: "MONTHLY", status: "ACTIVE", expiresAt: now + 30 * 86400000, updatedAt: now };
+    } else if (action === "annual") {
+      patch = { planType: "ANNUAL", status: "ACTIVE", expiresAt: now + 365 * 86400000, updatedAt: now };
+    } else if (action === "pause") {
+      patch = { status: "PAUSED", updatedAt: now };
+    } else if (action === "lifetime") {
+      patch = { planType: "LIFETIME_FREE", status: "ACTIVE", expiresAt: null, updatedAt: now };
+    }
+    if (statusEl) statusEl.textContent = "Updating " + shopId + " → " + (patch.planType || patch.status) + "...";
+    try {
+      if (window.fbDb && navigator.onLine) {
+        await window.fbDb.collection("saas_registry").doc(shopId).set(patch, { merge: true });
+        await window.fbDb.collection("shops").doc(shopId).set(patch, { merge: true });
+      }
+      currentPickerShops = currentPickerShops.map(s => s.shopId === shopId ? Object.assign({}, s, patch) : s);
+      saveCachedShops(currentPickerShops);
+      renderCkShopPicker(currentPickerShops);
+      if (typeof window.showCkToast === "function") {
+        window.showCkToast("Updated " + shopId + " → " + (patch.planType || patch.status));
+      }
+      if (statusEl) statusEl.textContent = "✅ Updated " + shopId + " live.";
+    } catch (e) {
+      if (statusEl) statusEl.textContent = "Cloud update failed: " + (e.message || e);
+    }
+  }
+
   function renderCkShopPicker(shops) {
+    renderSaasCommandStrip(shops);
     const listEl = document.getElementById("ckPickerList");
     const searchEl = document.getElementById("ckPickerSearch");
     if (!listEl) return;
@@ -257,7 +327,7 @@
     const activeId = getActiveShopMeta().shopId;
     const filtered = (shops || []).filter(s => {
       if (!q) return true;
-      return [s.shopName, s.city, s.planType, s.shopId, s.status]
+      return [s.shopName, s.city, s.planType, s.shopId, s.status, s.referredBy]
         .some(v => String(v || "").toLowerCase().includes(q));
     });
 
@@ -272,21 +342,34 @@
       const city = String(s.city || "Location not set");
       const plan = String(s.planType || "TRIAL_14");
       const status = String(s.status || "ACTIVE").toUpperCase();
+      const exp = Number(s.expiresAt || 0);
+      const expTxt = plan === "LIFETIME_FREE" ? "Never expires" : (exp ? ("Exp: " + new Date(exp).toLocaleDateString("en-IN")) : "No expiry");
+      const refTxt = s.referredBy ? (" · Ref: " + esc(s.referredBy)) : "";
       const isCurrent = activeId && activeId === id;
       const statusClass = status === "ACTIVE" ? "is-active" : "is-paused";
 
       return [
-        '<div class="ck-shop-row' + (isCurrent ? ' is-current' : '') + '">',
-        '  <div class="ck-shop-info">',
-        '    <div class="ck-shop-name-line">',
-        '      <span class="ck-status-dot ' + statusClass + '" aria-hidden="true"></span>',
-        '      <strong class="ck-shop-name">' + esc(name) + '</strong>',
-        '      <span class="ck-plan-chip">' + esc(plan) + '</span>',
-        (isCurrent ? '      <span class="ck-current-chip">Open</span>' : ''),
+        '<div class="ck-shop-row' + (isCurrent ? ' is-current' : '') + '" style="flex-direction:column;align-items:stretch;gap:8px;">',
+        '  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">',
+        '    <div class="ck-shop-info">',
+        '      <div class="ck-shop-name-line">',
+        '        <span class="ck-status-dot ' + statusClass + '" aria-hidden="true"></span>',
+        '        <strong class="ck-shop-name">' + esc(name) + '</strong>',
+        '        <span class="ck-plan-chip">' + esc(plan) + '</span>',
+        '        <span class="ck-plan-chip" style="opacity:0.8;">' + esc(status) + '</span>',
+        (isCurrent ? '        <span class="ck-current-chip">Open</span>' : ''),
+        '      </div>',
+        '      <div class="ck-shop-meta">' + esc(city) + ' · ID: ' + esc(id) + ' · ' + esc(expTxt) + refTxt + '</div>',
         '    </div>',
-        '    <div class="ck-shop-meta">' + esc(city) + ' · ID: ' + esc(id) + '</div>',
+        '    <button type="button" class="ck-enter-shop-btn" data-shop-id="' + esc(id) + '" data-shop-name="' + esc(name) + '" data-shop-city="' + esc(city) + '">Enter Shop →</button>',
         '  </div>',
-        '  <button type="button" class="ck-enter-shop-btn" data-shop-id="' + esc(id) + '" data-shop-name="' + esc(name) + '" data-shop-city="' + esc(city) + '">Enter Shop →</button>',
+        '  <div style="display:flex;gap:5px;flex-wrap:wrap;padding-top:6px;border-top:1px dashed var(--border,#e2e8f0);">',
+        '    <button type="button" class="ck-sub-act-btn" data-sub-id="' + esc(id) + '" data-sub-act="trial14" style="font-size:11px;padding:4px 8px;border-radius:6px;border:1px solid var(--border,#cbd5e1);background:var(--surface,#fff);color:var(--text,#0f172a);cursor:pointer;">+14d Trial</button>',
+        '    <button type="button" class="ck-sub-act-btn" data-sub-id="' + esc(id) + '" data-sub-act="monthly" style="font-size:11px;padding:4px 8px;border-radius:6px;border:1px solid #2563eb;background:rgba(37,99,235,0.08);color:#2563eb;font-weight:700;cursor:pointer;">Activate Monthly</button>',
+        '    <button type="button" class="ck-sub-act-btn" data-sub-id="' + esc(id) + '" data-sub-act="annual" style="font-size:11px;padding:4px 8px;border-radius:6px;border:1px solid #16a34a;background:rgba(22,163,74,0.08);color:#16a34a;font-weight:700;cursor:pointer;">Activate Annual</button>',
+        '    <button type="button" class="ck-sub-act-btn" data-sub-id="' + esc(id) + '" data-sub-act="pause" style="font-size:11px;padding:4px 8px;border-radius:6px;border:1px solid #dc2626;background:rgba(220,38,38,0.08);color:#dc2626;cursor:pointer;">Pause</button>',
+        '    <button type="button" class="ck-sub-act-btn" data-sub-id="' + esc(id) + '" data-sub-act="lifetime" style="font-size:11px;padding:4px 8px;border-radius:6px;border:1px solid #7c3aed;background:rgba(124,58,237,0.08);color:#7c3aed;cursor:pointer;">Lifetime Free</button>',
+        '  </div>',
         '</div>'
       ].join("");
     }).join("");
@@ -297,6 +380,12 @@
         const shopName = btn.getAttribute("data-shop-name") || shopId;
         const shopCity = btn.getAttribute("data-shop-city") || "";
         selectShop(shopId, shopName, shopCity);
+      });
+    });
+
+    listEl.querySelectorAll(".ck-sub-act-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        updateShopSubscription(btn.getAttribute("data-sub-id"), btn.getAttribute("data-sub-act"));
       });
     });
   }

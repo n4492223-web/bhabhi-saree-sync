@@ -84,6 +84,12 @@ service cloud.firestore {
       allow write: if isSuperAdmin() && reasonableDoc();
     }
 
+    // Global SaaS website & plan pricing config (public read for saas.html, superadmin write)
+    match /saas_config/{docId} {
+      allow read: if true;
+      allow write: if isSuperAdmin() && reasonableDoc();
+    }
+
     match /settings/public_shop {
       allow read: if true;
       allow write: if isSuperAdmin() && reasonableDoc();

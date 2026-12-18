@@ -1120,18 +1120,21 @@ async function createSelfServeTrialShop() {
     const baseSlug = shopName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 22) || "shop";
     const shopId = baseSlug + "-" + uid.slice(0, 5).toLowerCase();
     const now = Date.now();
-    const expiresAt = now + 14 * 24 * 60 * 60 * 1000;
+    const trialDays = (window.CK_SAAS_CONFIG && Number(window.CK_SAAS_CONFIG.trialDays)) || 14;
+    const expiresAt = now + trialDays * 24 * 60 * 60 * 1000;
+    let referredBy = "";
+    try { referredBy = (new URLSearchParams(window.location.search).get("ref") || sessionStorage.getItem("ck_ref_by") || "").trim().slice(0, 60); } catch (_) {}
     const shopDoc = {
       shopId, shopName, city, ownerUid: uid, ownerEmail: email,
       planType: "TRIAL_14", status: "ACTIVE",
-      trialStartsAt: now, expiresAt, createdAt: now
+      trialStartsAt: now, expiresAt, createdAt: now, referredBy
     };
     await fbDb.collection("shops").doc(shopId).set(shopDoc);
     await fbDb.collection("shops").doc(shopId).collection("members").doc(uid).set({
       uid, email, role: "owner", joinedAt: now
     });
     await fbDb.collection("saas_registry").doc(shopId).set({
-      shopId, shopName, city, ownerUid: uid, planType: "TRIAL_14", status: "ACTIVE", expiresAt
+      shopId, shopName, city, ownerUid: uid, planType: "TRIAL_14", status: "ACTIVE", expiresAt, referredBy
     });
     state.settings.shopName = shopName;
     state.settings.shopAddr = city;
@@ -3071,5 +3074,6 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) { navi
 <script src="staff_ops.js"></script>
 <script src="chitkriti_extras.js"></script>
 <script src="shop_switcher.js"></script>
+<script src="chitkriti_saas_os.js"></script>
 </body>
 </html>

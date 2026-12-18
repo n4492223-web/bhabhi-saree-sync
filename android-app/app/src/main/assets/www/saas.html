@@ -1485,7 +1485,7 @@
         <div>
           <div style="font-size:12px;font-weight:800;color:var(--gold-300);letter-spacing:0.5px;" data-i18n="roiYrLbl">ESTIMATED YEAR-1 SHOWROOM BENEFIT</div>
           <div class="roi-big" id="roiTotalBenefit">₹1,19,480</div>
-          <div style="font-size:13px;color:#a7f3d0;font-weight:700;" id="roiPayback">Annual Plan (₹2,999) pays for itself in ~9 days</div>
+          <div style="font-size:13px;color:#a7f3d0;font-weight:700;" id="roiPayback">Annual Plan (₹6,000) pays for itself in ~18 days</div>
           <div class="roi-breakdown">
             <div class="roi-tile">
               <div class="roi-tile-lbl" data-i18n="roiT1">POS Hardware Saved</div>
@@ -1520,7 +1520,7 @@
     <div class="pricing-grid">
       <div class="p-card">
         <h3 data-i18n="p1t">Monthly Starter</h3>
-        <div class="p-price">₹399 <span style="font-size:14px;font-weight:600;color:var(--muted);" data-i18n="perMo">/ month</span></div>
+        <div class="p-price"><span id="saasMonthlyAmt">₹700</span> <span style="font-size:14px;font-weight:600;color:var(--muted);" data-i18n="perMo">/ month</span></div>
         <ul class="p-list">
           <li data-i18n="p1a">✓ Unlimited Bills &amp; U-Loop Tags</li>
           <li data-i18n="p1b">✓ Website + Android App Sync</li>
@@ -1530,9 +1530,9 @@
         <a href="#onboarding" class="btn btn-outline-dark" style="width:100%;" data-i18n="p1btn">Start 14-Day Free Trial</a>
       </div>
       <div class="p-card featured">
-        <span class="p-badge" data-i18n="pBadge">Most Popular · Save 37%</span>
+        <span class="p-badge" id="saasSaveBadge" data-i18n="pBadge">Most Popular · Save 29%</span>
         <h3 data-i18n="p2t">Annual Showroom Plan</h3>
-        <div class="p-price">₹2,999 <span style="font-size:14px;font-weight:600;color:var(--muted);" data-i18n="perYr">/ year</span></div>
+        <div class="p-price"><span id="saasAnnualAmt">₹6,000</span> <span style="font-size:14px;font-weight:600;color:var(--muted);" data-i18n="perYr">/ year</span></div>
         <ul class="p-list">
           <li data-i18n="p2a">✓ Everything in Monthly + Custom Shop Logo</li>
           <li data-i18n="p2b">✓ Secret Part Code &amp; Charm Pricing</li>
@@ -1748,7 +1748,7 @@ const I18N = {
     prTag: "Transparent Pricing", prTitle: "Start Free for 14 Days. Grow Without Limits.",
     prSub: "No hidden per-bill fees. Full ownership of your customer list and sales history.",
     p1t: "Monthly Starter", perMo: "/ month", p1a: "✓ Unlimited Bills & U-Loop Tags", p1b: "✓ Website + Android App Sync", p1c: "✓ Thermal & A4 B&W Printing", p1d: "✓ Animated WhatsApp GIF Bills", p1btn: "Start 14-Day Free Trial",
-    pBadge: "Most Popular · Save 37%", p2t: "Annual Showroom Plan", perYr: "/ year", p2a: "✓ Everything in Monthly + Custom Shop Logo", p2b: "✓ Secret Part Code & Charm Pricing", p2c: "✓ Owner UPI/SMS Auto-Verify APK", p2d: "✓ Loyalty Credits & Section 44AD CA Pack", p2btn: "Claim Annual Plan Trial",
+    pBadge: "Most Popular · Save 29%", p2t: "Annual Showroom Plan", perYr: "/ year", p2a: "✓ Everything in Monthly + Custom Shop Logo", p2b: "✓ Secret Part Code & Charm Pricing", p2c: "✓ Owner UPI/SMS Auto-Verify APK", p2d: "✓ Loyalty Credits & Section 44AD CA Pack", p2btn: "Claim Annual Plan Trial",
     dlPill: "Direct Website Install · No Play Store", dlTitle: "Download Official Android APKs",
     dlSub: "Install directly on your counter phone and owner phone. Future updates install cleanly inside Settings → Check for Updates without losing logins or data.",
     dlBtn1: "⬇ Download Main Shop App (.apk)", dlBtn2: "⬇ Download Owner UPI Sync (.apk)",
@@ -1805,7 +1805,7 @@ const I18N = {
     prTag: "सरल और किफायती प्लान", prTitle: "14 दिन फ्री चलाएं। बिना रुकावट आगे बढ़ें।",
     prSub: "प्रति बिल कोई छुपा चार्ज नहीं। आपके ग्राहकों और बिक्री डेटा पर 100% आपका अधिकार।",
     p1t: "मंथली स्टार्टर", perMo: "/ माह", p1a: "✓ अनलिमिटेड बिल और U-लूप टैग", p1b: "✓ वेबसाइट + एंड्रॉइड ऐप सिंक", p1c: "✓ थर्मल व A4 B&W प्रिंटिंग", p1d: "✓ एनिमेटेड WhatsApp GIF बिल", p1btn: "14 दिन फ्री ट्रायल शुरू करें",
-    pBadge: "सबसे लोकप्रिय · 37% बचत", p2t: "वार्षिक शोरूम प्लान", perYr: "/ वर्ष", p2a: "✓ मंथली के सभी फीचर्स + शॉप लोगो", p2b: "✓ गुप्त पार्ट कोड व चार्म प्राइसिंग", p2c: "✓ ओनर UPI/SMS ऑटो-वेरिफाई APK", p2d: "✓ लॉयल्टी क्रेडिट और Section 44AD पैक", p2btn: "वार्षिक प्लान ट्रायल लें",
+    pBadge: "सबसे लोकप्रिय · 29% बचत", p2t: "वार्षिक शोरूम प्लान", perYr: "/ वर्ष", p2a: "✓ मंथली के सभी फीचर्स + शॉप लोगो", p2b: "✓ गुप्त पार्ट कोड व चार्म प्राइसिंग", p2c: "✓ ओनर UPI/SMS ऑटो-वेरिफाई APK", p2d: "✓ लॉयल्टी क्रेडिट और Section 44AD पैक", p2btn: "वार्षिक प्लान ट्रायल लें",
     dlPill: "सीधे वेबसाइट से इंस्टॉल · Play Store की ज़रूरत नहीं", dlTitle: "आधिकारिक Android APK डाउनलोड करें",
     dlSub: "काउंटर और मालिक के फोन में सीधे इंस्टॉल करें। भविष्य के सभी अपडेट Settings → Check for Updates से बिना डेटा खोए हो जाएंगे।",
     dlBtn1: "⬇ मुख्य शॉप ऐप डाउनलोड (.apk)", dlBtn2: "⬇ ओनर UPI सिंक ऐप डाउनलोड (.apk)",
@@ -2545,7 +2545,7 @@ function drawTrailerFrame() {
     ctx.fillStyle = "#ffffff"; ctx.font = `900 ${Math.round(30 + finale * 6)}px Inter, sans-serif`;
     ctx.fillText(`Start ${shop}'s 14-Day Free Trial Today`, 480, 338);
     ctx.fillStyle = "#a7f3d0"; ctx.font = "700 15px Inter, sans-serif";
-    ctx.fillText("चित्कृति · ChitKriti — ₹399/mo or ₹2,999/yr · Zero Hardware Required", 480, 374);
+    ctx.fillText("चित्कृति · ChitKriti — ₹" + (window.CK_LIVE_MONTHLY || 700) + "/mo or ₹" + (window.CK_LIVE_ANNUAL || 6000).toLocaleString("en-IN") + "/yr · Zero Hardware Required", 480, 374);
     ctx.restore();
   }
 
@@ -2895,8 +2895,9 @@ function updateRoi() {
   const leakRate = Math.min(0.018, 0.006 + staff * 0.0015);
   const leakSaved = Math.round(annualSales * leakRate);
   const totalBenefit = hwSaved + tagSaved + leakSaved;
-  const paybackDays = Math.max(1, Math.round((2999 / totalBenefit) * 365));
-  const multiple = (totalBenefit / 2999).toFixed(1);
+  const liveAnnual = Number(window.CK_LIVE_ANNUAL || 6000);
+  const paybackDays = Math.max(1, Math.round((liveAnnual / totalBenefit) * 365));
+  const multiple = (totalBenefit / liveAnnual).toFixed(1);
 
   document.getElementById("roiTotalBenefit").textContent = `₹${totalBenefit.toLocaleString("en-IN")}`;
   document.getElementById("roiHw").textContent = `₹${hwSaved.toLocaleString("en-IN")}`;
@@ -2904,8 +2905,8 @@ function updateRoi() {
   document.getElementById("roiLeak").textContent = `₹${leakSaved.toLocaleString("en-IN")}`;
   document.getElementById("roiMultiple").textContent = `${multiple}×`;
   document.getElementById("roiPayback").textContent = currentLang === "hi"
-    ? `वार्षिक प्लान (₹2,999) की वसूली ~${paybackDays} दिनों में हो जाती है`
-    : `Annual Plan (₹2,999) pays for itself in ~${paybackDays} days`;
+    ? `वार्षिक प्लान (₹${liveAnnual.toLocaleString("en-IN")}) की वसूली ~${paybackDays} दिनों में हो जाती है`
+    : `Annual Plan (₹${liveAnnual.toLocaleString("en-IN")}) pays for itself in ~${paybackDays} days`;
 }
 
 /* =========================================================
@@ -3325,7 +3326,7 @@ function playLionRoarSound(isFinal) {
         const a = Math.max(0, 1 - gateBurstT * 0.85);
         ctx.fillStyle = `rgba(254,240,138,${a})`;
         ctx.beginPath();
-        ctx.arc(cx + s.bx, cy + s.by, s.r * (1.8 - gateBurstT * 0.6), 0, Math.PI * 2);
+        ctx.arc(cx + s.bx, cy + s.by, Math.max(0.5, s.r * (1.8 - gateBurstT * 0.6)), 0, Math.PI * 2);
         ctx.fill();
       }
     } else {
@@ -3461,5 +3462,67 @@ function playLionRoarSound(isFinal) {
 
 </script>
 <script src="chitkriti_help.js"></script>
+
+<!-- V2.4.0 Live No-Code Website & Plan Config Loader (Zero extra SDK; reads Firestore REST) -->
+<div id="ckLivePromoBanner" style="display:none;position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:999;background:linear-gradient(135deg,#071434,#0b1f4d);color:#fde68a;border:1px solid rgba(212,175,55,0.65);border-radius:999px;padding:8px 18px;font-size:12.5px;font-weight:700;box-shadow:0 12px 32px rgba(0,0,0,0.45);max-width:92vw;text-align:center;"></div>
+<script>
+(function () {
+  window.CK_LIVE_MONTHLY = 700;
+  window.CK_LIVE_ANNUAL = 6000;
+  function decodeFsVal(v) {
+    if (!v || typeof v !== "object") return undefined;
+    if ("stringValue" in v) return v.stringValue;
+    if ("integerValue" in v) return Number(v.integerValue);
+    if ("doubleValue" in v) return Number(v.doubleValue);
+    if ("booleanValue" in v) return !!v.booleanValue;
+    if ("mapValue" in v && v.mapValue && v.mapValue.fields) {
+      const out = {};
+      Object.keys(v.mapValue.fields).forEach(k => { out[k] = decodeFsVal(v.mapValue.fields[k]); });
+      return out;
+    }
+    return undefined;
+  }
+  function applyLiveConfig(cfg) {
+    if (!cfg || typeof cfg !== "object") return;
+    const mo = Math.max(1, Number(cfg.monthlyPrice) || 700);
+    const yr = Math.max(1, Number(cfg.annualPrice) || 6000);
+    window.CK_LIVE_MONTHLY = mo;
+    window.CK_LIVE_ANNUAL = yr;
+    const moEl = document.getElementById("saasMonthlyAmt");
+    const yrEl = document.getElementById("saasAnnualAmt");
+    if (moEl) moEl.textContent = "₹" + mo.toLocaleString("en-IN");
+    if (yrEl) yrEl.textContent = "₹" + yr.toLocaleString("en-IN");
+    const savePct = mo > 0 ? Math.max(0, Math.round(((mo * 12 - yr) / (mo * 12)) * 100)) : 29;
+    const badge = document.getElementById("saasSaveBadge");
+    if (badge) badge.textContent = "Most Popular · Save " + savePct + "%";
+    if (cfg.heroSub) {
+      const hs = document.querySelector('[data-i18n="heroSub"]');
+      if (hs) hs.textContent = cfg.heroSub;
+    }
+    const promoEl = document.getElementById("ckLivePromoBanner");
+    if (promoEl && cfg.promoEnabled && cfg.promoText) {
+      promoEl.textContent = "✨ " + cfg.promoText;
+      promoEl.style.display = "block";
+    }
+    if (typeof updateROI === "function") { try { updateROI(); } catch (_) {} }
+  }
+  const base = "https://firestore.googleapis.com/v1/projects/bhabhi-saree-sync/databases/(default)/documents/";
+  Promise.allSettled([
+    fetch(base + "settings/public_shop").then(r => r.ok ? r.json() : null),
+    fetch(base + "saas_config/global").then(r => r.ok ? r.json() : null)
+  ]).then(results => {
+    let best = null;
+    results.forEach((res, idx) => {
+      if (res.status !== "fulfilled" || !res.value || !res.value.fields) return;
+      const fields = res.value.fields;
+      const cfg = idx === 0
+        ? decodeFsVal(fields.saasConfig)
+        : Object.keys(fields).reduce((acc, k) => { acc[k] = decodeFsVal(fields[k]); return acc; }, {});
+      if (cfg && (!best || (Number(cfg.updatedAt) || 0) >= (Number(best.updatedAt) || 0))) best = cfg;
+    });
+    if (best) applyLiveConfig(best);
+  }).catch(() => {});
+})();
+</script>
 </body>
 </html>
