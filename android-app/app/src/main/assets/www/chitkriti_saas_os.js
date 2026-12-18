@@ -630,7 +630,10 @@
         ${btn("extras", "🏛️", "Shop Types & Tax AI")}
         ${btn("help", "🤖", "Help & AI Agent")}
 
-        <div class="ck-sb-group-lbl">Plan &amp; Referrals</div>
+        <div class="ck-sb-group-lbl">Profile, Plan &amp; Referrals</div>
+        <button class="ck-sb-item" data-sb-act="profile" title="Owner Profile Photo &amp; PAN">
+          <span class="ck-sb-icon">🪪</span><span class="ck-sb-lbl">Owner Profile &amp; KYC</span>${getProfileCompletenessBadge()}
+        </button>
         <button class="ck-sb-item ck-sb-accent" data-sb-act="upgrade" title="Renew / Upgrade via UPI">
           <span class="ck-sb-icon">💳</span><span class="ck-sb-lbl">Plan &amp; UPI Renewal</span>
         </button>
@@ -653,7 +656,10 @@
 
     aside.innerHTML = `
       <div class="ck-sb-top">
-        <div class="ck-sb-title">${esc(getActiveShopName())}</div>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+          ${getOwnerAvatarHtml()}
+          <div class="ck-sb-title">${esc(getActiveShopName())}</div>
+        </div>
         <button type="button" class="ck-sb-collapse-btn" id="ckSbCollapseBtn" title="Collapse / Expand Sidebar">⇄</button>
       </div>
       <div class="ck-sb-scroll">${itemsHtml}</div>
@@ -681,6 +687,7 @@
         const act = el.getAttribute("data-sb-act");
         document.body.classList.remove("ck-sidebar-mobile-open");
         if (act === "udhaar") openCkUdhaarModal();
+        else if (act === "profile") openCkOwnerProfileModal();
         else if (act === "galla_wa") openCkDailyGallaReport();
         else if (act === "upgrade") openCkUpgradeModal("annual");
         else if (act === "refer") openCkReferralModal();
@@ -1344,6 +1351,198 @@
   }
 
   /* ------------------------------------------------------------------------
+     8. OWNER PROFILE PHOTO (OPTIONAL, ENCOURAGED) + PAN + OPTIONAL GSTIN (V2.4.2)
+     ------------------------------------------------------------------------ */
+  function profileStorageKey() {
+    return "ck_owner_profile_v1_" + getActiveShopId();
+  }
+
+  function loadOwnerProfile() {
+    return safeJson(localStorage.getItem(profileStorageKey()), {
+      ownerName: "",
+      photoDataUrl: "",
+      pan: "",
+      gstin: "",
+      consentAccepted: false,
+      updatedAt: 0
+    });
+  }
+
+  function saveOwnerProfileLocal(prof) {
+    try { localStorage.setItem(profileStorageKey(), JSON.stringify(prof)); } catch (_) {}
+  }
+
+  function getProfileCompleteness() {
+    const p = loadOwnerProfile();
+    const st = window.state || {};
+    let score = 25; // Base account
+    if (st.settings && st.settings.shopName && st.settings.shopAddr) score += 25;
+    if (p.photoDataUrl) score += 25;
+    if (p.pan) score += 25;
+    return Math.min(100, score);
+  }
+
+  function getProfileCompletenessBadge() {
+    const pct = getProfileCompleteness();
+    return `<span class="ck-sb-badge">${pct}%</span>`;
+  }
+
+  function getOwnerAvatarHtml() {
+    const p = loadOwnerProfile();
+    if (p && p.photoDataUrl) {
+      return `<img src="${esc(p.photoDataUrl)}" alt="Owner" style="width:26px;height:26px;border-radius:50%;object-fit:cover;border:1.5px solid var(--blue,#1d4ed8);flex-shrink:0;" />`;
+    }
+    return "";
+  }
+
+  function isValidPan(pan) {
+    return /^[A-Z]{5}[0-9]{4}[A-Z]$/.test(String(pan || "").trim().toUpperCase());
+  }
+
+  function isValidGstin(gstin) {
+    return /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(String(gstin || "").trim().toUpperCase());
+  }
+
+  function compressImageToAvatar(file, cb) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const size = 200;
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        try {
+          cb(canvas.toDataURL("image/jpeg", 0.72));
+        } catch (_) {
+          cb("");
+        }
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function openCkOwnerProfileModal() {
+    const prof = loadOwnerProfile();
+    const pct = getProfileCompleteness();
+    const modal = ensureModal("ckOwnerProfileModal", "🪪 Owner Profile &amp; Business KYC");
+    const body = modal.querySelector(".ck-os-modal-body");
+    let draftPhoto = prof.photoDataUrl || "";
+
+    body.innerHTML = `
+      <div style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px;">
+          <span>Profile Completeness</span>
+          <span style="color:${pct >= 80 ? "#16a34a" : "var(--blue,#1d4ed8)"};">${pct}% Complete</span>
+        </div>
+        <div style="height:8px;border-radius:999px;background:var(--surface-2,#e2e8f0);overflow:hidden;">
+          <div style="height:100%;width:${pct}%;background:${pct >= 80 ? "#16a34a" : "var(--blue,#1d4ed8)"};border-radius:999px;transition:width 0.25s ease;"></div>
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:5px;">
+          Adding your profile photo is <strong>optional</strong>, but helps complete your verified showroom profile.
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:14px;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);margin-bottom:12px;flex-wrap:wrap;">
+        <div id="ckProfAvatarBox" style="width:68px;height:68px;border-radius:50%;overflow:hidden;border:2px solid var(--blue,#1d4ed8);display:flex;align-items:center;justify-content:center;background:var(--surface);font-size:26px;flex-shrink:0;">
+          ${draftPhoto ? `<img src="${esc(draftPhoto)}" alt="Owner Photo" style="width:100%;height:100%;object-fit:cover;" />` : "👤"}
+        </div>
+        <div style="flex:1;min-width:180px;">
+          <div style="font-weight:800;font-size:13.5px;margin-bottom:4px;">Owner Profile Photo (Optional)</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">Snap a quick selfie or choose from gallery so your showroom profile looks complete.</div>
+          <label class="btn btn-sm btn-primary" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+            📷 Add / Change Photo
+            <input id="ckProfPhotoInput" type="file" accept="image/*" capture="user" style="display:none;" />
+          </label>
+          ${draftPhoto ? `<button type="button" class="btn btn-sm" id="ckProfRemovePhoto" style="margin-left:6px;">Remove</button>` : ""}
+        </div>
+      </div>
+
+      <div class="ck-os-grid2">
+        <div class="field">
+          <label>Owner Full Name</label>
+          <input id="ckProfName" class="input" value="${esc(prof.ownerName || (window.currentUser && window.currentUser.name) || "")}" placeholder="e.g. Rajesh Kumar" />
+        </div>
+        <div class="field">
+          <label>Business / Owner PAN (Optional)</label>
+          <input id="ckProfPan" class="input" maxlength="10" style="text-transform:uppercase;" value="${esc(prof.pan || "")}" placeholder="ABCDE1234F" />
+        </div>
+      </div>
+
+      <label style="display:flex;align-items:flex-start;gap:8px;font-size:11.5px;color:var(--muted);margin-bottom:14px;cursor:pointer;">
+        <input id="ckProfConsent" type="checkbox" ${prof.consentAccepted ? "checked" : ""} style="margin-top:2px;" />
+        <span>I consent to storing my PAN and optional profile photo privately in my ChitKriti showroom record for verification.</span>
+      </label>
+
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+        <button type="button" class="btn" id="ckProfCloseBtn">Close</button>
+        <button type="button" class="btn btn-primary" id="ckProfSaveBtn">💾 Save Profile</button>
+      </div>
+      <div id="ckProfStatus" style="font-size:12px;margin-top:8px;color:var(--muted);"></div>
+    `;
+
+    body.querySelector("#ckProfCloseBtn").onclick = () => closeModalEl("ckOwnerProfileModal");
+    const rmBtn = body.querySelector("#ckProfRemovePhoto");
+    if (rmBtn) {
+      rmBtn.onclick = () => {
+        draftPhoto = "";
+        body.querySelector("#ckProfAvatarBox").innerHTML = "👤";
+      };
+    }
+    body.querySelector("#ckProfPhotoInput").onchange = (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      compressImageToAvatar(file, (dataUrl) => {
+        if (!dataUrl) return toast("Could not process photo.", "error");
+        draftPhoto = dataUrl;
+        body.querySelector("#ckProfAvatarBox").innerHTML = `<img src="${esc(draftPhoto)}" alt="Owner Photo" style="width:100%;height:100%;object-fit:cover;" />`;
+      });
+    };
+
+    body.querySelector("#ckProfSaveBtn").onclick = async () => {
+      const ownerName = body.querySelector("#ckProfName").value.trim();
+      const pan = body.querySelector("#ckProfPan").value.trim().toUpperCase();
+      const consentAccepted = body.querySelector("#ckProfConsent").checked;
+      const stEl = body.querySelector("#ckProfStatus");
+
+      if (pan && !isValidPan(pan)) {
+        stEl.style.color = "#dc2626";
+        stEl.textContent = "Invalid PAN format. Expected 10 characters like ABCDE1234F.";
+        return;
+      }
+      if ((pan || draftPhoto) && !consentAccepted) {
+        stEl.style.color = "#dc2626";
+        stEl.textContent = "Please tick the privacy consent checkbox to save your profile details.";
+        return;
+      }
+
+      const nextProf = { ownerName, photoDataUrl: draftPhoto, pan, consentAccepted, updatedAt: Date.now() };
+      saveOwnerProfileLocal(nextProf);
+      if (window.fbDb && navigator.onLine) {
+        try {
+          await window.fbDb.collection("shops").doc(getActiveShopId()).set({
+            ownerFullName: ownerName,
+            ownerPan: pan,
+            ownerPhotoDataUrl: draftPhoto,
+            kycConsentAccepted: consentAccepted,
+            profileUpdatedAt: nextProf.updatedAt
+          }, { merge: true });
+        } catch (_) {}
+      }
+      renderSidebar();
+      stEl.style.color = "#16a34a";
+      stEl.textContent = "✅ Profile saved! Completeness: " + getProfileCompleteness() + "%.";
+      toast("Owner profile updated (" + getProfileCompleteness() + "% complete)!");
+    };
+  }
+
+  /* ------------------------------------------------------------------------
      Shared Modal Helper
      ------------------------------------------------------------------------ */
   function ensureModal(id, title) {
@@ -1442,6 +1641,7 @@
   window.openCkUdhaarModal = openCkUdhaarModal;
   window.openCkDailyGallaReport = openCkDailyGallaReport;
   window.openCkReferralModal = openCkReferralModal;
+  window.openCkOwnerProfileModal = openCkOwnerProfileModal;
   window.ckRefreshSaasOs = function () {
     renderSidebar();
     refreshShopLicenseAndBanners();

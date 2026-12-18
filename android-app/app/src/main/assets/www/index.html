@@ -818,16 +818,29 @@
         <input id="trialShopCity" class="input" type="text" placeholder="e.g. Ranchi" />
       </div>
       <div class="field">
-        <label>Owner Email</label>
-        <input id="trialEmail" class="input" type="email" placeholder="you@yourshop.com" autocomplete="username" />
+        <label>Active WhatsApp Mobile (10 digits) *</label>
+        <input id="trialPhone" class="input" type="tel" maxlength="10" placeholder="98XXXXXXXX" autocomplete="tel" />
       </div>
       <div class="field">
-        <label>Create Password (min 6 chars)</label>
+        <label>Active Owner Email *</label>
+        <input id="trialEmail" class="input" type="email" placeholder="yourname@gmail.com" autocomplete="username" />
+      </div>
+      <div class="field">
+        <label>Create Password (min 6 chars) *</label>
         <input id="trialPass" class="input" type="password" placeholder="••••••••" autocomplete="new-password" />
       </div>
-      <div style="font-size:11.5px;color:#059669;font-weight:700;margin-bottom:8px;text-align:center;">Step 2 of 2 · No card required · Instant isolated workspace</div>
-      <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="createSelfServeTrialShop()">Start Free 14-Day Trial Automatically</button>
+      <div style="font-size:11.5px;color:#059669;font-weight:700;margin-bottom:8px;text-align:center;">Verified Email + WhatsApp Required · No Card Needed</div>
+      <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="createSelfServeTrialShop()">Verify &amp; Start Free 14-Day Trial</button>
       <div id="trialSignupStatus" style="margin-top:8px; font-size:12px; color:var(--muted); text-align:center;"></div>
+      <div id="trialVerifyPane" class="hidden" style="margin-top:12px;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);">
+        <div style="font-weight:800;font-size:13.5px;margin-bottom:6px;">🔐 Verify Your Email &amp; WhatsApp to Unlock</div>
+        <div id="trialVerifyMsg" style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:10px;"></div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <a id="trialWaVerifyBtn" class="btn btn-primary" style="width:100%;justify-content:center;text-decoration:none;" target="_blank" rel="noopener" href="#">📲 Step 1: Send Verification Code on WhatsApp</a>
+          <button type="button" class="btn btn-primary" style="width:100%;justify-content:center;background:#16a34a;border-color:#16a34a;" onclick="checkTrialEmailVerified()">🔓 Step 2: Check Email + WhatsApp Approval &amp; Open</button>
+          <button type="button" class="btn btn-sm" style="width:100%;justify-content:center;" onclick="resendTrialVerificationEmail()">↻ Resend Verification Email</button>
+        </div>
+      </div>
     </div>
     <div id="loginLocalForm" class="hidden">
       <div class="field">
@@ -1098,22 +1111,77 @@ function switchLoginMode(mode) {
   document.getElementById("loginTabLocal").classList.toggle("btn-primary", isLocal);
 }
 
-// Self-Serve Automated 14-Day Free Trial Creation (no code edits, no admin bottleneck)
+// Disposable / Fake Email & Indian Mobile Validators (V2.4.1)
+const CK_BLOCKED_EMAIL_DOMAINS = new Set([
+  "example.com", "example.org", "test.com", "test.in", "fake.com", "invalid.com",
+  "mailinator.com", "yopmail.com", "tempmail.com", "temp-mail.org", "guerrillamail.com",
+  "10minutemail.com", "sharklasers.com", "trashmail.com", "fakeinbox.com",
+  "dispostable.com", "getnada.com", "maildrop.cc", "throwawaymail.com", "mohmal.com"
+]);
+const CK_EMAIL_TYPO_MAP = {
+  "gmial.com": "gmail.com", "gmal.com": "gmail.com", "gamil.com": "gmail.com",
+  "gnail.com": "gmail.com", "yaho.com": "yahoo.com", "hotmial.com": "hotmail.com"
+};
+
+function validateRealSignupEmail(email) {
+  const clean = String(email || "").trim().toLowerCase();
+  const m = clean.match(/^[^\s@]+@([a-z0-9.-]+\.[a-z]{2,})$/);
+  if (!m) return { ok: false, msg: "Please enter a valid active email address." };
+  const domain = m[1];
+  if (CK_EMAIL_TYPO_MAP[domain]) {
+    return { ok: false, msg: "Did you mean @" + CK_EMAIL_TYPO_MAP[domain] + "? Please fix your email." };
+  }
+  if (CK_BLOCKED_EMAIL_DOMAINS.has(domain)) {
+    return { ok: false, msg: "Disposable or test emails are not allowed. Please use your real active email." };
+  }
+  return { ok: true, email: clean };
+}
+
+function validateRealIndianPhone(raw) {
+  const digits = String(raw || "").replace(/\D/g, "");
+  const ten = digits.length === 12 && digits.startsWith("91") ? digits.slice(2) : digits;
+  if (!/^[6-9]\d{9}$/.test(ten)) {
+    return { ok: false, msg: "Enter a valid 10-digit Indian WhatsApp mobile number (starting with 6–9)." };
+  }
+  if (/^(\d)\1{9}$/.test(ten) || ten === "9876543210" || ten === "6789012345") {
+    return { ok: false, msg: "Please enter your real active WhatsApp number (not a dummy sequence)." };
+  }
+  return { ok: true, phone: ten };
+}
+
+let pendingTrialSignup = null;
+
+// Self-Serve Automated 14-Day Free Trial Creation (Verified Active Email + Reverse WhatsApp Handshake)
 async function createSelfServeTrialShop() {
   const shopName = (document.getElementById("trialShopName")?.value || "").trim();
   const city = (document.getElementById("trialShopCity")?.value || "").trim() || "India";
-  const email = (document.getElementById("trialEmail")?.value || "").trim();
+  const rawPhone = (document.getElementById("trialPhone")?.value || "").trim();
+  const rawEmail = (document.getElementById("trialEmail")?.value || "").trim();
   const pass = document.getElementById("trialPass")?.value || "";
   const statusEl = document.getElementById("trialSignupStatus");
-  if (!shopName || !email || pass.length < 6) {
-    if (statusEl) statusEl.textContent = "Enter Shop Name, valid Email, and a 6+ character password.";
+  if (!shopName || pass.length < 6) {
+    if (statusEl) statusEl.textContent = "Enter Shop Name and a 6+ character password.";
     return;
   }
+  const phCheck = validateRealIndianPhone(rawPhone);
+  if (!phCheck.ok) {
+    if (statusEl) statusEl.textContent = phCheck.msg;
+    showCkToast(phCheck.msg, "error");
+    return;
+  }
+  const emCheck = validateRealSignupEmail(rawEmail);
+  if (!emCheck.ok) {
+    if (statusEl) statusEl.textContent = emCheck.msg;
+    showCkToast(emCheck.msg, "error");
+    return;
+  }
+  const email = emCheck.email;
+  const phone = phCheck.phone;
   if (typeof firebase === "undefined" || !firebase.auth || !fbDb) {
     if (statusEl) statusEl.textContent = "Internet connection required to start your cloud trial.";
     return;
   }
-  if (statusEl) statusEl.textContent = "Creating your isolated showroom workspace...";
+  if (statusEl) statusEl.textContent = "Creating account & sending verification email...";
   try {
     const cred = await firebase.auth().createUserWithEmailAndPassword(email, pass);
     const uid = cred.user.uid;
@@ -1122,31 +1190,113 @@ async function createSelfServeTrialShop() {
     const now = Date.now();
     const trialDays = (window.CK_SAAS_CONFIG && Number(window.CK_SAAS_CONFIG.trialDays)) || 14;
     const expiresAt = now + trialDays * 24 * 60 * 60 * 1000;
+    const waVerifyCode = "CK-" + String(Math.floor(100000 + Math.random() * 900000));
     let referredBy = "";
     try { referredBy = (new URLSearchParams(window.location.search).get("ref") || sessionStorage.getItem("ck_ref_by") || "").trim().slice(0, 60); } catch (_) {}
     const shopDoc = {
-      shopId, shopName, city, ownerUid: uid, ownerEmail: email,
+      shopId, shopName, city, ownerUid: uid, ownerEmail: email, ownerPhone: phone,
+      emailVerified: false, whatsappVerified: false, waVerifyCode,
       planType: "TRIAL_14", status: "ACTIVE",
       trialStartsAt: now, expiresAt, createdAt: now, referredBy
     };
     await fbDb.collection("shops").doc(shopId).set(shopDoc);
     await fbDb.collection("shops").doc(shopId).collection("members").doc(uid).set({
-      uid, email, role: "owner", joinedAt: now
+      uid, email, phone, role: "owner", joinedAt: now
     });
     await fbDb.collection("saas_registry").doc(shopId).set({
-      shopId, shopName, city, ownerUid: uid, planType: "TRIAL_14", status: "ACTIVE", expiresAt, referredBy
+      shopId, shopName, city, ownerUid: uid, ownerEmail: email, ownerPhone: phone,
+      emailVerified: false, whatsappVerified: false, waVerifyCode,
+      planType: "TRIAL_14", status: "ACTIVE", expiresAt, createdAt: now, referredBy
     });
-    state.settings.shopName = shopName;
-    state.settings.shopAddr = city;
-    currentUser = { uid, name: shopName + " Owner", email, phone: "", role: "owner", shopId };
-    localStorage.setItem("bhabhi_session_uid", uid);
+    try { await cred.user.sendEmailVerification(); } catch (_) {}
+
+    pendingTrialSignup = { uid, shopId, shopName, city, email, phone, waVerifyCode };
+    const salesWa = (window.CK_SAAS_CONFIG && window.CK_SAAS_CONFIG.salesWhatsapp) || "918797985306";
+    const waText = [
+      "Namaste ChitKriti! Verify my new showroom trial:",
+      "• Verification Code: " + waVerifyCode,
+      "• Shop: " + shopName + " (" + city + ")",
+      "• Email: " + email,
+      "• Registered Mobile: " + phone
+    ].join("\n");
+    const waBtn = document.getElementById("trialWaVerifyBtn");
+    if (waBtn) waBtn.href = "https://wa.me/" + salesWa + "?text=" + encodeURIComponent(waText);
+    const vMsg = document.getElementById("trialVerifyMsg");
+    if (vMsg) {
+      vMsg.innerHTML = "We sent a verification link to <strong>" + email + "</strong>. Open your inbox (check Spam too), click the link, and tap Step 1 below to confirm your active WhatsApp (<strong>" + phone + "</strong>).";
+    }
+    const vPane = document.getElementById("trialVerifyPane");
+    if (vPane) vPane.classList.remove("hidden");
+    if (statusEl) statusEl.textContent = "Verification email sent! Complete Step 1 & Step 2 below.";
+    showCkToast("Verification link sent to " + email + "!");
+  } catch (err) {
+    const msg = friendlyAuthError(err);
+    if (statusEl) statusEl.textContent = msg;
+    showCkToast(msg, "error");
+  }
+}
+
+async function resendTrialVerificationEmail() {
+  const statusEl = document.getElementById("trialSignupStatus");
+  try {
+    const u = firebase.auth().currentUser;
+    if (!u) return showCkToast("Please sign in first.", "error");
+    await u.sendEmailVerification();
+    if (statusEl) statusEl.textContent = "Verification email resent! Please check your inbox & Spam folder.";
+    showCkToast("Verification email resent!");
+  } catch (err) {
+    const msg = friendlyAuthError(err);
+    if (statusEl) statusEl.textContent = msg;
+    showCkToast(msg, "error");
+  }
+}
+
+async function checkTrialEmailVerified() {
+  const statusEl = document.getElementById("trialSignupStatus");
+  try {
+    const u = firebase.auth().currentUser;
+    if (!u) return showCkToast("Please sign in again.", "error");
+    await u.reload();
+    if (!u.emailVerified) {
+      const m = "Email not verified yet. Open your inbox (check Spam too), click the verification link, then tap again.";
+      if (statusEl) statusEl.textContent = m;
+      showCkToast(m, "error");
+      return;
+    }
+    const info = pendingTrialSignup || {
+      uid: u.uid,
+      shopId: new URLSearchParams(window.location.search).get("shop") || "",
+      shopName: state.settings.shopName || "My Showroom",
+      city: state.settings.shopAddr || "India",
+      email: u.email || "",
+      phone: ""
+    };
+    let waApproved = false;
+    if (fbDb && info.shopId) {
+      try { await fbDb.collection("shops").doc(info.shopId).set({ emailVerified: true }, { merge: true }); } catch (_) {}
+      try {
+        const sDoc = await fbDb.collection("shops").doc(info.shopId).get();
+        if (sDoc.exists && sDoc.data() && sDoc.data().whatsappVerified === true) waApproved = true;
+      } catch (_) {}
+    }
+    if (!waApproved) {
+      const m = "✅ Email verified! Now tap Step 1 to send your WhatsApp code. Once ChitKriti confirms your WhatsApp (usually 1 min), tap this button again to unlock.";
+      if (statusEl) statusEl.textContent = m;
+      showCkToast("Email verified! Waiting for WhatsApp confirmation.", "info");
+      return;
+    }
+    state.settings.shopName = info.shopName;
+    state.settings.shopAddr = info.city;
+    if (info.phone) state.settings.shopPhone = info.phone;
+    currentUser = { uid: u.uid, name: info.shopName + " Owner", email: info.email, phone: info.phone, role: "owner", shopId: info.shopId };
+    localStorage.setItem("bhabhi_session_uid", u.uid);
     localStorage.setItem("ck_cloud_user_v1", JSON.stringify(currentUser));
-    window.history.replaceState({}, "", window.location.pathname + "?shop=" + encodeURIComponent(shopId));
+    if (info.shopId) window.history.replaceState({}, "", window.location.pathname + "?shop=" + encodeURIComponent(info.shopId));
     closeModal("loginModal");
     enterWorkspace();
     startRealtimeCloudSync();
     if (statusEl) statusEl.textContent = "";
-    showCkToast("Welcome! Your 14-day free trial for " + shopName + " is live.");
+    showCkToast("Email verified! Welcome to " + info.shopName + ".");
   } catch (err) {
     const msg = friendlyAuthError(err);
     if (statusEl) statusEl.textContent = msg;
@@ -1277,6 +1427,13 @@ async function loginWithCloudEmail() {
         const saDoc = await fbDb.collection("superadmins").doc(fbUser.uid).get();
         if (saDoc.exists) role = "superadmin";
       } catch (_) {}
+    }
+    if (role !== "superadmin" && !matched && fbUser && !fbUser.emailVerified) {
+      try { await fbUser.sendEmailVerification(); } catch (_) {}
+      const msg = "Please verify your email first! We just sent a fresh verification link to " + email + ".";
+      if (statusEl) statusEl.textContent = msg;
+      showCkToast(msg, "error");
+      return;
     }
     currentUser = matched || {
       uid: fbUser.uid,

@@ -226,6 +226,7 @@
       '  <div class="ck-picker-controls">',
       '    <input type="search" id="ckPickerSearch" class="ck-picker-search" placeholder="Search shop name, city, or plan..." autocomplete="off" />',
       '    <button type="button" id="ckPickerPlanMgrBtn" class="ck-picker-refresh" title="Edit Live Website & Plan Prices">👑 Prices</button>',
+      '    <button type="button" id="ckPickerExportCsvBtn" class="ck-picker-refresh" title="Export All Verified Shop Leads as CSV">📥 Leads CSV</button>',
       '    <button type="button" id="ckPickerRefreshBtn" class="ck-picker-refresh">Refresh</button>',
       '  </div>',
       '  <div id="ckPickerStatus" class="ck-picker-status"></div>',
@@ -246,6 +247,8 @@
       closeCkShopPicker();
       if (typeof window.openCkPlanManager === "function") window.openCkPlanManager();
     });
+    const csvBtn = modal.querySelector("#ckPickerExportCsvBtn");
+    if (csvBtn) csvBtn.addEventListener("click", () => exportShopLeadsCsv(currentPickerShops));
     document.addEventListener("keydown", e => {
       if (e.key === "Escape" && !modal.classList.contains("hidden")) closeCkShopPicker();
     });
@@ -254,6 +257,30 @@
   }
 
   let currentPickerShops = getCachedShops();
+
+  function exportShopLeadsCsv(shops) {
+    const header = ["Shop Name", "Shop ID", "City", "Owner Email", "Owner Phone", "Email Verified", "WhatsApp Verified", "Plan", "Status", "Referred By", "Expires At"];
+    const cell = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+    const rows = [header.map(cell).join(",")];
+    (shops || []).forEach(s => {
+      rows.push([
+        s.shopName || "", s.shopId || "", s.city || "", s.ownerEmail || "", s.ownerPhone || "",
+        s.emailVerified ? "YES" : "NO", s.whatsappVerified ? "YES" : "NO",
+        s.planType || "", s.status || "", s.referredBy || "",
+        s.expiresAt ? new Date(Number(s.expiresAt)).toISOString().slice(0, 10) : ""
+      ].map(cell).join(","));
+    });
+    const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "chitkriti_shop_leads_" + new Date().toISOString().slice(0, 10) + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    if (typeof window.showCkToast === "function") window.showCkToast("Exported " + (shops || []).length + " shop lead(s) to CSV!");
+  }
 
   function renderSaasCommandStrip(shops) {
     const strip = document.getElementById("ckSaasCmdStrip");
@@ -298,6 +325,8 @@
       patch = { status: "PAUSED", updatedAt: now };
     } else if (action === "lifetime") {
       patch = { planType: "LIFETIME_FREE", status: "ACTIVE", expiresAt: null, updatedAt: now };
+    } else if (action === "verify_wa") {
+      patch = { whatsappVerified: true, updatedAt: now };
     }
     if (statusEl) statusEl.textContent = "Updating " + shopId + " → " + (patch.planType || patch.status) + "...";
     try {
@@ -359,7 +388,9 @@
         '        <span class="ck-plan-chip" style="opacity:0.8;">' + esc(status) + '</span>',
         (isCurrent ? '        <span class="ck-current-chip">Open</span>' : ''),
         '      </div>',
-        '      <div class="ck-shop-meta">' + esc(city) + ' · ID: ' + esc(id) + ' · ' + esc(expTxt) + refTxt + '</div>',
+        '      <div class="ck-shop-meta">' + esc(city) + ' · ID: ' + esc(id) + ' · ' + esc(expTxt) + refTxt +
+        (s.ownerPhone ? (' · 📱 ' + esc(s.ownerPhone) + (s.whatsappVerified ? ' ✅' : ' (WA Pending)')) : '') +
+        (s.ownerEmail ? (' · ✉️ ' + esc(s.ownerEmail)) : '') + '</div>',
         '    </div>',
         '    <button type="button" class="ck-enter-shop-btn" data-shop-id="' + esc(id) + '" data-shop-name="' + esc(name) + '" data-shop-city="' + esc(city) + '">Enter Shop →</button>',
         '  </div>',
@@ -369,6 +400,7 @@
         '    <button type="button" class="ck-sub-act-btn" data-sub-id="' + esc(id) + '" data-sub-act="annual" style="font-size:11px;padding:4px 8px;border-radius:6px;border:1px solid #16a34a;background:rgba(22,163,74,0.08);color:#16a34a;font-weight:700;cursor:pointer;">Activate Annual</button>',
         '    <button type="button" class="ck-sub-act-btn" data-sub-id="' + esc(id) + '" data-sub-act="pause" style="font-size:11px;padding:4px 8px;border-radius:6px;border:1px solid #dc2626;background:rgba(220,38,38,0.08);color:#dc2626;cursor:pointer;">Pause</button>',
         '    <button type="button" class="ck-sub-act-btn" data-sub-id="' + esc(id) + '" data-sub-act="lifetime" style="font-size:11px;padding:4px 8px;border-radius:6px;border:1px solid #7c3aed;background:rgba(124,58,237,0.08);color:#7c3aed;cursor:pointer;">Lifetime Free</button>',
+        (!s.whatsappVerified ? '    <button type="button" class="ck-sub-act-btn" data-sub-id="' + esc(id) + '" data-sub-act="verify_wa" style="font-size:11px;padding:4px 8px;border-radius:6px;border:1px solid #059669;background:rgba(5,150,105,0.08);color:#059669;font-weight:700;cursor:pointer;">✅ Verify WA</button>' : ''),
         '  </div>',
         '</div>'
       ].join("");
