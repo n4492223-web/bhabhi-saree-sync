@@ -24,7 +24,7 @@
     trialDays: 14,
     upiId: "cprajwal5@oksbi",
     payeeName: "ChitKriti",
-    salesWhatsapp: "918797985306",
+    salesWhatsapp: "916204003259",
     promoEnabled: false,
     promoText: "Launch Offer: 14-Day Free Trial — Zero Hardware Required",
     heroSub: "Run your entire saree & garment showroom from one phone—from secret cost tags to sparkling WhatsApp bills.",
@@ -70,7 +70,7 @@
     merged.trialDays = Math.max(1, Math.min(90, Number(merged.trialDays) || 14));
     merged.upiId = String(merged.upiId || "cprajwal5@oksbi").trim();
     merged.payeeName = String(merged.payeeName || "ChitKriti").trim();
-    merged.salesWhatsapp = String(merged.salesWhatsapp || "918797985306").replace(/\D/g, "") || "918797985306";
+    merged.salesWhatsapp = String(merged.salesWhatsapp || "916204003259").replace(/\D/g, "") || "916204003259";
     merged.promoEnabled = !!merged.promoEnabled;
     merged.promoText = String(merged.promoText || "").trim();
     merged.heroSub = String(merged.heroSub || "").trim();
@@ -174,54 +174,130 @@
     const st = document.createElement("style");
     st.id = "ckSaasOsStyles";
     st.textContent = `
-      /* Collapsible Left Sidebar */
+      /* Collapsible Left Sidebar (Always Available via Top-Left ☰) */
+      #ckGlobalHamburgerBtn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        border: 1px solid var(--border, #e2e8f0);
+        background: var(--surface-2, #f8fafc);
+        color: var(--text, #0f172a);
+        cursor: pointer;
+        flex-shrink: 0;
+        margin-right: 10px;
+        transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+      }
+      #ckGlobalHamburgerBtn:hover {
+        border-color: var(--blue, #1d4ed8);
+        background: var(--surface, #ffffff);
+      }
+      #ckGlobalHamburgerBtn svg { width: 20px; height: 20px; display: block; }
       #ckSidebar {
         position: fixed;
-        top: 56px;
+        top: 0;
         left: 0;
         bottom: 0;
-        width: 248px;
+        width: 268px;
         background: var(--surface, #ffffff);
         border-right: 1px solid var(--border, #e2e8f0);
-        z-index: 950;
-        display: none;
+        z-index: 1120;
+        display: flex;
         flex-direction: column;
-        transition: width 0.2s ease, transform 0.22s ease;
+        transform: translateX(-105%);
+        transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), width 0.2s ease;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
         overflow: hidden;
       }
-      body.ck-sidebar-visible #ckSidebar { display: flex; }
-      body.ck-sidebar-visible.ck-sidebar-collapsed #ckSidebar { width: 64px; }
-      body.ck-sidebar-visible #adminView,
-      body.ck-sidebar-visible #staffView {
-        margin-left: 248px;
-        max-width: calc(100% - 248px);
-        transition: margin-left 0.2s ease, max-width 0.2s ease;
+      body.ck-sb-open #ckSidebar {
+        transform: translateX(0);
       }
-      body.ck-sidebar-visible.ck-sidebar-collapsed #adminView,
-      body.ck-sidebar-visible.ck-sidebar-collapsed #staffView {
-        margin-left: 64px;
-        max-width: calc(100% - 64px);
+      #ckSidebarBackdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 6, 23, 0.48);
+        backdrop-filter: blur(2px);
+        z-index: 1110;
       }
-      body.ck-sidebar-visible #adminView > .tabs {
-        display: none !important;
+      body.ck-sb-open #ckSidebarBackdrop { display: block; }
+
+      /* Desktop docked rail when logged in & pinned open */
+      @media (min-width: 960px) {
+        body.ck-sidebar-docked #ckSidebar {
+          top: 60px;
+          transform: translateX(0);
+          box-shadow: none;
+          z-index: 950;
+        }
+        body.ck-sidebar-docked #ckSidebarBackdrop { display: none !important; }
+        body.ck-sidebar-docked.ck-sidebar-collapsed #ckSidebar { width: 68px; }
+        body.ck-sidebar-docked #adminView,
+        body.ck-sidebar-docked #staffView {
+          margin-left: 268px;
+          max-width: calc(100% - 268px);
+          transition: margin-left 0.2s ease, max-width 0.2s ease;
+        }
+        body.ck-sidebar-docked.ck-sidebar-collapsed #adminView,
+        body.ck-sidebar-docked.ck-sidebar-collapsed #staffView {
+          margin-left: 68px;
+          max-width: calc(100% - 68px);
+        }
+        body.ck-sidebar-docked #adminView > .tabs { display: none !important; }
+      }
+      @media (max-width: 959px) {
+        body.ck-sidebar-docked #adminView > .tabs { display: none !important; }
       }
       .ck-sb-top {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 10px 12px;
+        padding: 12px 14px;
         border-bottom: 1px solid var(--border, #e2e8f0);
         gap: 8px;
-        min-height: 46px;
+        min-height: 54px;
       }
       .ck-sb-title {
-        font-size: 12px;
+        font-size: 13px;
         font-weight: 800;
         color: var(--text, #0f172a);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
+      .ck-sb-me-card {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        margin: 8px 10px 4px 10px;
+        border-radius: 12px;
+        border: 1px solid var(--border, #e2e8f0);
+        background: var(--surface-2, #f8fafc);
+        cursor: pointer;
+        text-align: left;
+        transition: border-color 0.15s ease;
+      }
+      .ck-sb-me-card:hover { border-color: var(--blue, #1d4ed8); }
+      .ck-sb-me-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--blue, #1d4ed8);
+        color: #fff;
+        font-weight: 800;
+        font-size: 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        flex-shrink: 0;
+      }
+      .ck-sb-me-info { min-width: 0; flex: 1; }
+      .ck-sb-me-name { font-size: 12.5px; font-weight: 800; color: var(--text, #0f172a); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .ck-sb-me-sub { font-size: 10.5px; color: var(--muted, #64748b); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .ck-sb-collapse-btn {
         background: var(--surface-2, #f8fafc);
         border: 1px solid var(--border, #e2e8f0);
@@ -239,7 +315,15 @@
       .ck-sb-scroll {
         flex: 1;
         overflow-y: auto;
-        padding: 8px 8px 24px 8px;
+        padding: 6px 10px 16px 10px;
+      }
+      .ck-sb-footer {
+        border-top: 1px solid var(--border, #e2e8f0);
+        padding: 8px 10px;
+        background: var(--surface, #ffffff);
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
       }
       .ck-sb-group-lbl {
         font-size: 10px;
@@ -247,14 +331,15 @@
         letter-spacing: 0.06em;
         text-transform: uppercase;
         color: var(--muted, #64748b);
-        padding: 10px 10px 4px 10px;
+        padding: 10px 8px 4px 8px;
         white-space: nowrap;
         overflow: hidden;
       }
-      body.ck-sidebar-collapsed .ck-sb-group-lbl,
-      body.ck-sidebar-collapsed .ck-sb-lbl,
-      body.ck-sidebar-collapsed .ck-sb-title,
-      body.ck-sidebar-collapsed .ck-sb-badge {
+      body.ck-sidebar-docked.ck-sidebar-collapsed .ck-sb-group-lbl,
+      body.ck-sidebar-docked.ck-sidebar-collapsed .ck-sb-lbl,
+      body.ck-sidebar-docked.ck-sidebar-collapsed .ck-sb-title,
+      body.ck-sidebar-docked.ck-sidebar-collapsed .ck-sb-badge,
+      body.ck-sidebar-docked.ck-sidebar-collapsed .ck-sb-me-info {
         display: none;
       }
       .ck-sb-item {
@@ -263,7 +348,7 @@
         align-items: center;
         gap: 10px;
         padding: 9px 10px;
-        margin-bottom: 3px;
+        margin-bottom: 2px;
         border: 1px solid transparent;
         border-radius: 10px;
         background: transparent;
@@ -283,21 +368,10 @@
         color: #ffffff;
         border-color: var(--blue, #1d4ed8);
       }
-      .ck-sb-item.ck-sb-accent {
-        border: 1px dashed var(--blue, #1d4ed8);
-      }
-      .ck-sb-icon {
-        font-size: 16px;
-        width: 22px;
-        text-align: center;
-        flex-shrink: 0;
-      }
-      .ck-sb-lbl {
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        flex: 1;
-      }
+      .ck-sb-item.ck-sb-accent { border: 1px dashed var(--blue, #1d4ed8); }
+      .ck-sb-item.ck-sb-danger { color: #dc2626; }
+      .ck-sb-icon { font-size: 16px; width: 22px; text-align: center; flex-shrink: 0; }
+      .ck-sb-lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
       .ck-sb-badge {
         font-size: 10px;
         font-weight: 800;
@@ -306,61 +380,7 @@
         background: rgba(29, 78, 216, 0.12);
         color: var(--blue, #1d4ed8);
       }
-      .ck-sb-item.active .ck-sb-badge {
-        background: rgba(255,255,255,0.22);
-        color: #fff;
-      }
-      #ckSidebarBackdrop {
-        display: none;
-        position: fixed;
-        inset: 0;
-        background: rgba(2, 6, 23, 0.55);
-        z-index: 940;
-      }
-      #ckMobileMenuBtn {
-        display: none;
-        align-items: center;
-        gap: 6px;
-        padding: 6px 10px;
-        border-radius: 8px;
-        border: 1px solid var(--border, #e2e8f0);
-        background: var(--surface-2, #f8fafc);
-        color: var(--text, #0f172a);
-        font-size: 13px;
-        font-weight: 700;
-        cursor: pointer;
-      }
-      @media (max-width: 920px) {
-        body.ck-sidebar-visible #adminView,
-        body.ck-sidebar-visible #staffView,
-        body.ck-sidebar-visible.ck-sidebar-collapsed #adminView,
-        body.ck-sidebar-visible.ck-sidebar-collapsed #staffView {
-          margin-left: 0 !important;
-          max-width: 100% !important;
-        }
-        body.ck-sidebar-visible #ckMobileMenuBtn {
-          display: inline-flex;
-        }
-        #ckSidebar {
-          width: 272px !important;
-          top: 0;
-          z-index: 1050;
-          transform: translateX(-105%);
-          box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-        }
-        body.ck-sidebar-mobile-open #ckSidebar {
-          transform: translateX(0);
-        }
-        body.ck-sidebar-mobile-open #ckSidebarBackdrop {
-          display: block;
-        }
-        body.ck-sidebar-mobile-open .ck-sb-group-lbl,
-        body.ck-sidebar-mobile-open .ck-sb-lbl,
-        body.ck-sidebar-mobile-open .ck-sb-title,
-        body.ck-sidebar-mobile-open .ck-sb-badge {
-          display: block !important;
-        }
-      }
+      .ck-sb-item.active .ck-sb-badge { background: rgba(255,255,255,0.22); color: #fff; }
 
       /* Trial / License Banner & Welcome Bar */
       .ck-os-banner {
@@ -505,28 +525,44 @@
   let currentAdminTab = "audit";
   let currentStaffTab = "bill";
 
+  function toggleGlobalSidebar() {
+    const isDesktop = window.innerWidth >= 960;
+    const isDocked = document.body.classList.contains("ck-sidebar-docked");
+    if (isDesktop && isDocked) {
+      toggleSidebarCollapse();
+    } else {
+      document.body.classList.toggle("ck-sb-open");
+    }
+  }
+
+  function closeMobileSidebar() {
+    document.body.classList.remove("ck-sb-open");
+  }
+
   function ensureSidebarDom() {
     if (!document.getElementById("ckSidebarBackdrop")) {
       const bd = document.createElement("div");
       bd.id = "ckSidebarBackdrop";
-      bd.onclick = () => document.body.classList.remove("ck-sidebar-mobile-open");
+      bd.onclick = closeMobileSidebar;
       document.body.appendChild(bd);
     }
     if (!document.getElementById("ckSidebar")) {
       const aside = document.createElement("aside");
       aside.id = "ckSidebar";
-      aside.setAttribute("aria-label", "Workspace Navigation");
+      aside.setAttribute("aria-label", "Main Navigation Sidebar");
       document.body.appendChild(aside);
     }
-    // Add mobile hamburger button in top header
-    const hdr = document.querySelector("header .row, header");
-    if (hdr && !document.getElementById("ckMobileMenuBtn")) {
+    // Always inject the 3-line hamburger button at the very top-left of header .brand
+    const brandEl = document.querySelector("header.topbar .brand") || document.querySelector("header");
+    if (brandEl && !document.getElementById("ckGlobalHamburgerBtn")) {
       const btn = document.createElement("button");
-      btn.id = "ckMobileMenuBtn";
+      btn.id = "ckGlobalHamburgerBtn";
       btn.type = "button";
-      btn.innerHTML = "☰ Menu";
-      btn.onclick = () => document.body.classList.toggle("ck-sidebar-mobile-open");
-      hdr.insertBefore(btn, hdr.firstChild);
+      btn.setAttribute("aria-label", "Toggle Side Panel");
+      btn.title = "Open / Collapse Menu";
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>';
+      btn.onclick = toggleGlobalSidebar;
+      brandEl.insertBefore(btn, brandEl.firstChild);
     }
   }
 
@@ -536,25 +572,18 @@
     let matchedBtn = null;
     tabs.forEach((b) => {
       const oc = b.getAttribute("onclick") || "";
-      if (oc.indexOf("'" + tabKey + "'") !== -1 || oc.indexOf('"' + tabKey + '"') !== -1) {
-        matchedBtn = b;
-      }
+      if (oc.indexOf("'" + tabKey + "'") !== -1 || oc.indexOf('"' + tabKey + '"') !== -1) matchedBtn = b;
     });
-    if (typeof window.showAdminTab === "function") {
-      window.showAdminTab(tabKey, matchedBtn || undefined);
-    } else if (matchedBtn) {
-      matchedBtn.click();
-    }
-    document.body.classList.remove("ck-sidebar-mobile-open");
+    if (typeof window.showAdminTab === "function") window.showAdminTab(tabKey, matchedBtn || undefined);
+    else if (matchedBtn) matchedBtn.click();
+    closeMobileSidebar();
     renderSidebar();
   }
 
   function triggerStaffTab(tabKey) {
     currentStaffTab = tabKey;
-    if (typeof window.showStaffTab === "function") {
-      window.showStaffTab(tabKey);
-    }
-    document.body.classList.remove("ck-sidebar-mobile-open");
+    if (typeof window.showStaffTab === "function") window.showStaffTab(tabKey);
+    closeMobileSidebar();
     renderSidebar();
   }
 
@@ -570,38 +599,69 @@
 
     const adminVis = document.getElementById("adminView") && !document.getElementById("adminView").classList.contains("hidden");
     const staffVis = document.getElementById("staffView") && !document.getElementById("staffView").classList.contains("hidden");
+    const loggedIn = !!(window.currentUser && (adminVis || staffVis));
 
-    if (!window.currentUser || (!adminVis && !staffVis)) {
-      document.body.classList.remove("ck-sidebar-visible", "ck-sidebar-mobile-open");
-      return;
-    }
-
-    document.body.classList.add("ck-sidebar-visible");
-    if (localStorage.getItem(SIDEBAR_COLLAPSE_KEY) === "1") {
+    document.body.classList.toggle("ck-sidebar-docked", loggedIn);
+    if (loggedIn && localStorage.getItem(SIDEBAR_COLLAPSE_KEY) === "1") {
       document.body.classList.add("ck-sidebar-collapsed");
+    } else if (!loggedIn) {
+      document.body.classList.remove("ck-sidebar-collapsed");
     }
 
-    const udhaarDue = getTotalPendingUdhaar();
-    const udhaarBadge = udhaarDue > 0 ? `<span class="ck-sb-badge">${esc(fmtInr(udhaarDue))}</span>` : "";
+    const u = window.currentUser || null;
+    const prof = loadOwnerProfile();
+    const initials = (u && u.name ? u.name : "CK").trim().split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+    const meAvatar = (prof && prof.photoDataUrl)
+      ? `<img src="${esc(prof.photoDataUrl)}" alt="Me" style="width:100%;height:100%;object-fit:cover;" />`
+      : esc(initials);
 
-    let itemsHtml = "";
-    if (staffVis && isStaff()) {
-      itemsHtml = `
-        <div class="ck-sb-group-lbl">Counter POS</div>
-        <button class="ck-sb-item ${currentStaffTab === "bill" ? "active" : ""}" data-sb-staff="bill" title="New Bill">
-          <span class="ck-sb-icon">🧾</span><span class="ck-sb-lbl">New Bill</span>
-        </button>
-        <button class="ck-sb-item ${currentStaffTab === "photo" ? "active" : ""}" data-sb-staff="photo" title="Upload Photo">
-          <span class="ck-sb-icon">📷</span><span class="ck-sb-lbl">Bill Photo</span>
-        </button>
-        <button class="ck-sb-item ${currentStaffTab === "expense" ? "active" : ""}" data-sb-staff="expense" title="Chai / Expense">
-          <span class="ck-sb-icon">☕</span><span class="ck-sb-lbl">Chai / Expense</span>
-        </button>
-        <button class="ck-sb-item ${currentStaffTab === "galla" ? "active" : ""}" data-sb-staff="galla" title="Close Cash Count">
-          <span class="ck-sb-icon">💵</span><span class="ck-sb-lbl">Close Cash Count</span>
+    let meCardHtml = "";
+    if (u) {
+      meCardHtml = `
+        <button type="button" class="ck-sb-me-card" data-sb-act="me_account" title="My Account &amp; Password">
+          <div class="ck-sb-me-avatar">${meAvatar}</div>
+          <div class="ck-sb-me-info">
+            <div class="ck-sb-me-name">${esc(u.name || "Account")}</div>
+            <div class="ck-sb-me-sub">${esc((u.role || "owner").toUpperCase())} · ${esc(u.email || u.phone || getActiveShopName())}</div>
+          </div>
         </button>
       `;
+    }
+
+    let itemsHtml = "";
+    let footerHtml = "";
+
+    if (!loggedIn) {
+      itemsHtml = `
+        <div class="ck-sb-group-lbl">Explore ChitKriti</div>
+        <button class="ck-sb-item active" data-sb-act="close_only"><span class="ck-sb-icon">🏠</span><span class="ck-sb-lbl">Portal Home</span></button>
+        <button class="ck-sb-item" data-sb-act="go_showcase"><span class="ck-sb-icon">✨</span><span class="ck-sb-lbl">Showcase &amp; Pricing</span></button>
+        <div class="ck-sb-group-lbl">Account</div>
+        <button class="ck-sb-item ck-sb-accent" data-sb-act="open_signup"><span class="ck-sb-icon">🚀</span><span class="ck-sb-lbl">Start Free 14-Day Trial</span></button>
+        <button class="ck-sb-item" data-sb-act="open_signin"><span class="ck-sb-icon">🔐</span><span class="ck-sb-lbl">Sign In</span></button>
+        <div class="ck-sb-group-lbl">Contact Us</div>
+        <button class="ck-sb-item" data-sb-act="contact_wa"><span class="ck-sb-icon">💬</span><span class="ck-sb-lbl">WhatsApp (+91 62040 03259)</span></button>
+        <button class="ck-sb-item" data-sb-act="contact_email"><span class="ck-sb-icon">✉️</span><span class="ck-sb-lbl">Email Support</span></button>
+      `;
+      footerHtml = `
+        <button class="ck-sb-item" data-sb-act="app_settings"><span class="ck-sb-icon">⚙️</span><span class="ck-sb-lbl">Settings (Theme &amp; Language)</span></button>
+      `;
+    } else if (staffVis && isStaff()) {
+      itemsHtml = `
+        <div class="ck-sb-group-lbl">Counter POS</div>
+        <button class="ck-sb-item ${currentStaffTab === "bill" ? "active" : ""}" data-sb-staff="bill"><span class="ck-sb-icon">🧾</span><span class="ck-sb-lbl">New Bill</span></button>
+        <button class="ck-sb-item ${currentStaffTab === "photo" ? "active" : ""}" data-sb-staff="photo"><span class="ck-sb-icon">📷</span><span class="ck-sb-lbl">Bill Photo</span></button>
+        <button class="ck-sb-item ${currentStaffTab === "expense" ? "active" : ""}" data-sb-staff="expense"><span class="ck-sb-icon">☕</span><span class="ck-sb-lbl">Chai / Expense</span></button>
+        <button class="ck-sb-item ${currentStaffTab === "galla" ? "active" : ""}" data-sb-staff="galla"><span class="ck-sb-icon">💵</span><span class="ck-sb-lbl">Close Cash Count</span></button>
+      `;
+      footerHtml = `
+        <button class="ck-sb-item" data-sb-act="me_account"><span class="ck-sb-icon">👤</span><span class="ck-sb-lbl">Me &amp; Password</span></button>
+        <button class="ck-sb-item" data-sb-act="app_settings"><span class="ck-sb-icon">⚙️</span><span class="ck-sb-lbl">Settings</span></button>
+        <button class="ck-sb-item ck-sb-danger" data-sb-act="sign_out"><span class="ck-sb-icon">🚪</span><span class="ck-sb-lbl">Sign Out</span></button>
+      `;
     } else {
+      const udhaarDue = getTotalPendingUdhaar();
+      const udhaarBadge = udhaarDue > 0 ? `<span class="ck-sb-badge">${esc(fmtInr(udhaarDue))}</span>` : "";
       const btn = (key, icon, label) =>
         `<button class="ck-sb-item ${currentAdminTab === key ? "active" : ""}" data-sb-admin="${key}" title="${esc(label)}">
           <span class="ck-sb-icon">${icon}</span><span class="ck-sb-lbl">${esc(label)}</span>
@@ -611,17 +671,13 @@
         ${btn("audit", "📊", "Bill Audit & Insights")}
         ${btn("stock", "📦", "Stock & Short Codes")}
         ${btn("ratecalc", "🧮", "Silent Rate & Break-Even")}
-        <button class="ck-sb-item" data-sb-act="udhaar" title="Customer Udhaar Khata">
-          <span class="ck-sb-icon">📒</span><span class="ck-sb-lbl">Udhaar / Credit Khata</span>${udhaarBadge}
-        </button>
-        <button class="ck-sb-item" data-sb-act="galla_wa" title="Daily Galla WhatsApp Report">
-          <span class="ck-sb-icon">📲</span><span class="ck-sb-lbl">Daily Galla Report</span>
-        </button>
+        <button class="ck-sb-item" data-sb-act="udhaar"><span class="ck-sb-icon">📒</span><span class="ck-sb-lbl">Udhaar / Credit Khata</span>${udhaarBadge}</button>
+        <button class="ck-sb-item" data-sb-act="galla_wa"><span class="ck-sb-icon">📲</span><span class="ck-sb-lbl">Daily Galla Report</span></button>
 
         <div class="ck-sb-group-lbl">Team &amp; Customers</div>
         ${btn("crm", "💌", "Customer CRM & Promos")}
-        ${btn("staff", "⚙️", "Staff & Settings")}
-        ${btn("staffops", "👥", "Staff Monitor & 2FA")}
+        ${btn("staff", "👥", "Staff & Shop Config")}
+        ${btn("staffops", "🛡️", "Staff Monitor & 2FA")}
         ${btn("wholesalers", "🏭", "Wholesalers & Cheques")}
         ${btn("banks", "🏦", "Banks & Cash Out")}
 
@@ -630,51 +686,37 @@
         ${btn("extras", "🏛️", "Shop Types & Tax AI")}
         ${btn("help", "🤖", "Help & AI Agent")}
 
-        <div class="ck-sb-group-lbl">Profile, Plan &amp; Referrals</div>
-        <button class="ck-sb-item" data-sb-act="profile" title="Owner Profile Photo &amp; PAN">
-          <span class="ck-sb-icon">🪪</span><span class="ck-sb-lbl">Owner Profile &amp; KYC</span>${getProfileCompletenessBadge()}
-        </button>
-        <button class="ck-sb-item ck-sb-accent" data-sb-act="upgrade" title="Renew / Upgrade via UPI">
-          <span class="ck-sb-icon">💳</span><span class="ck-sb-lbl">Plan &amp; UPI Renewal</span>
-        </button>
-        <button class="ck-sb-item" data-sb-act="refer" title="Refer a Shop — Get 1 Month Free">
-          <span class="ck-sb-icon">🎁</span><span class="ck-sb-lbl">Refer Shop (+1 Mo Free)</span>
-        </button>
+        <div class="ck-sb-group-lbl">Account, Plan &amp; Referrals</div>
+        <button class="ck-sb-item" data-sb-act="me_account"><span class="ck-sb-icon">👤</span><span class="ck-sb-lbl">Me &amp; Security</span>${getProfileCompletenessBadge()}</button>
+        <button class="ck-sb-item ck-sb-accent" data-sb-act="upgrade"><span class="ck-sb-icon">💳</span><span class="ck-sb-lbl">Plan &amp; UPI Renewal</span></button>
+        <button class="ck-sb-item" data-sb-act="refer"><span class="ck-sb-icon">🎁</span><span class="ck-sb-lbl">Refer Shop (+1 Mo Free)</span></button>
       `;
       if (isSuperAdmin()) {
         itemsHtml += `
           <div class="ck-sb-group-lbl">Superadmin Only</div>
-          <button class="ck-sb-item ck-sb-accent" data-sb-act="plan_mgr" title="Website & Plan Manager">
-            <span class="ck-sb-icon">👑</span><span class="ck-sb-lbl">Website &amp; Plan Manager</span>
-          </button>
-          <button class="ck-sb-item" data-sb-act="switch_shop" title="Switch or Manage Shops">
-            <span class="ck-sb-icon">🏬</span><span class="ck-sb-lbl">Manage All Shops</span>
-          </button>
+          <button class="ck-sb-item ck-sb-accent" data-sb-act="visitors_leads"><span class="ck-sb-icon">📋</span><span class="ck-sb-lbl">Visitors &amp; Enrollments</span></button>
+          <button class="ck-sb-item" data-sb-act="plan_mgr"><span class="ck-sb-icon">👑</span><span class="ck-sb-lbl">Website &amp; Plan Manager</span></button>
+          <button class="ck-sb-item" data-sb-act="switch_shop"><span class="ck-sb-icon">🏬</span><span class="ck-sb-lbl">Manage All Shops</span></button>
         `;
       }
+      footerHtml = `
+        <button class="ck-sb-item" data-sb-act="app_settings"><span class="ck-sb-icon">⚙️</span><span class="ck-sb-lbl">App Settings</span></button>
+        <button class="ck-sb-item ck-sb-danger" data-sb-act="sign_out"><span class="ck-sb-icon">🚪</span><span class="ck-sb-lbl">Sign Out</span></button>
+      `;
     }
 
     aside.innerHTML = `
       <div class="ck-sb-top">
-        <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
-          ${getOwnerAvatarHtml()}
-          <div class="ck-sb-title">${esc(getActiveShopName())}</div>
-        </div>
-        <button type="button" class="ck-sb-collapse-btn" id="ckSbCollapseBtn" title="Collapse / Expand Sidebar">⇄</button>
+        <div class="ck-sb-title">${esc(loggedIn ? getActiveShopName() : "चित्कृति · ChitKriti")}</div>
+        <button type="button" class="ck-sb-collapse-btn" id="ckSbCollapseBtn" title="Close / Collapse">${loggedIn && window.innerWidth >= 960 ? "⇄" : "✕"}</button>
       </div>
+      ${meCardHtml}
       <div class="ck-sb-scroll">${itemsHtml}</div>
+      <div class="ck-sb-footer">${footerHtml}</div>
     `;
 
     const cBtn = aside.querySelector("#ckSbCollapseBtn");
-    if (cBtn) {
-      cBtn.onclick = () => {
-        if (window.innerWidth <= 920) {
-          document.body.classList.remove("ck-sidebar-mobile-open");
-        } else {
-          toggleSidebarCollapse();
-        }
-      };
-    }
+    if (cBtn) cBtn.onclick = toggleGlobalSidebar;
 
     aside.querySelectorAll("[data-sb-admin]").forEach((el) => {
       el.onclick = () => triggerAdminTab(el.getAttribute("data-sb-admin"));
@@ -685,16 +727,197 @@
     aside.querySelectorAll("[data-sb-act]").forEach((el) => {
       el.onclick = () => {
         const act = el.getAttribute("data-sb-act");
-        document.body.classList.remove("ck-sidebar-mobile-open");
+        closeMobileSidebar();
         if (act === "udhaar") openCkUdhaarModal();
-        else if (act === "profile") openCkOwnerProfileModal();
+        else if (act === "me_account" || act === "profile") openCkMeAccountModal();
+        else if (act === "app_settings") openCkAppSettingsModal();
         else if (act === "galla_wa") openCkDailyGallaReport();
         else if (act === "upgrade") openCkUpgradeModal("annual");
         else if (act === "refer") openCkReferralModal();
         else if (act === "plan_mgr") openCkPlanManager();
+        else if (act === "visitors_leads") openCkVisitorsAndEnrollments();
         else if (act === "switch_shop" && typeof window.openCkShopPicker === "function") window.openCkShopPicker();
+        else if (act === "open_signup" && typeof window.openSignupModal === "function") window.openSignupModal();
+        else if (act === "open_signin" && typeof window.openLoginModal === "function") window.openLoginModal();
+        else if (act === "go_showcase") window.location.href = "./saas.html";
+        else if (act === "contact_wa") window.open("https://wa.me/916204003259", "_blank", "noopener");
+        else if (act === "contact_email") window.location.href = "mailto:cheragstudent@gmail.com";
+        else if (act === "sign_out" && typeof window.logoutUser === "function") window.logoutUser();
       };
     });
+  }
+
+  /* ------------------------------------------------------------------------
+     ME / MY ACCOUNT & CHANGE PASSWORD MODAL + APP SETTINGS MODAL (V2.5.0)
+     ------------------------------------------------------------------------ */
+  function openCkMeAccountModal() {
+    const u = window.currentUser;
+    if (!u) {
+      if (typeof window.openLoginModal === "function") window.openLoginModal();
+      return;
+    }
+    const prof = loadOwnerProfile();
+    const modal = ensureModal("ckMeAccountModal", "👤 Me — Account &amp; Security");
+    const body = modal.querySelector(".ck-os-modal-body");
+    let tab = "details";
+
+    function renderMe() {
+      const pct = getProfileCompleteness();
+      const initials = (u.name || "CK").trim().split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+      body.innerHTML = `
+        <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);margin-bottom:12px;">
+          <div style="width:52px;height:52px;border-radius:50%;background:var(--blue,#1d4ed8);color:#fff;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">
+            ${prof.photoDataUrl ? `<img src="${esc(prof.photoDataUrl)}" style="width:100%;height:100%;object-fit:cover;" />` : esc(initials)}
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:15px;font-weight:800;">${esc(u.name || "Owner")} <span class="pill pill-blue" style="font-size:10px;margin-left:4px;">${esc((u.role || "owner").toUpperCase())}</span></div>
+            <div style="font-size:12px;color:var(--muted);">${esc(u.email || "Offline Session")} ${u.phone ? (" · 📱 " + esc(u.phone)) : ""}</div>
+            <div style="font-size:11.5px;color:var(--muted);">Shop: <strong>${esc(getActiveShopName())}</strong> (${esc(getActiveShopId())}) · Profile ${pct}% complete</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:6px;margin-bottom:12px;">
+          <button type="button" class="btn btn-sm ${tab === "details" ? "btn-primary" : ""}" id="meTabDetails">Personal Details &amp; PAN</button>
+          <button type="button" class="btn btn-sm ${tab === "password" ? "btn-primary" : ""}" id="meTabPass">🔑 Change Password</button>
+        </div>
+
+        <div id="meTabBody"></div>
+
+        <div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <button type="button" class="btn btn-sm" style="color:#dc2626;border-color:#dc2626;" id="meSignOutBtn">🚪 Sign Out</button>
+          <button type="button" class="btn btn-sm" id="meCloseBtn">Close</button>
+        </div>
+      `;
+
+      body.querySelector("#meTabDetails").onclick = () => { tab = "details"; renderMe(); };
+      body.querySelector("#meTabPass").onclick = () => { tab = "password"; renderMe(); };
+      body.querySelector("#meCloseBtn").onclick = () => closeModalEl("ckMeAccountModal");
+      body.querySelector("#meSignOutBtn").onclick = () => {
+        closeModalEl("ckMeAccountModal");
+        if (typeof window.logoutUser === "function") window.logoutUser();
+      };
+
+      const tb = body.querySelector("#meTabBody");
+      if (tab === "details") {
+        tb.innerHTML = `
+          <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">
+            Manage your optional profile photo and PAN details to reach 100% profile completeness.
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="meEditKycBtn">🪪 Edit Profile Photo &amp; PAN</button>
+        `;
+        tb.querySelector("#meEditKycBtn").onclick = () => {
+          closeModalEl("ckMeAccountModal");
+          openCkOwnerProfileModal();
+        };
+      } else {
+        tb.innerHTML = `
+          <div class="field" style="margin-bottom:8px;">
+            <label>Current Password *</label>
+            <input id="meCurPass" class="input" type="password" placeholder="••••••••" autocomplete="current-password" />
+          </div>
+          <div class="ck-os-grid2">
+            <div class="field">
+              <label>New Password (min 6 chars) *</label>
+              <input id="meNewPass" class="input" type="password" placeholder="••••••••" autocomplete="new-password" />
+            </div>
+            <div class="field">
+              <label>Confirm New Password *</label>
+              <input id="meNewPass2" class="input" type="password" placeholder="••••••••" autocomplete="new-password" />
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="meUpdatePassBtn">🔑 Update Password</button>
+          <div id="mePassStatus" style="font-size:12px;margin-top:8px;color:var(--muted);"></div>
+        `;
+        tb.querySelector("#meUpdatePassBtn").onclick = async () => {
+          const curP = tb.querySelector("#meCurPass").value || "";
+          const newP = tb.querySelector("#meNewPass").value || "";
+          const newP2 = tb.querySelector("#meNewPass2").value || "";
+          const st = tb.querySelector("#mePassStatus");
+          if (!curP || newP.length < 6) {
+            st.style.color = "#dc2626"; st.textContent = "Enter current password and a new password (min 6 chars)."; return;
+          }
+          if (newP !== newP2) {
+            st.style.color = "#dc2626"; st.textContent = "New password and Confirm Password do not match."; return;
+          }
+          if (typeof firebase === "undefined" || !firebase.auth || !firebase.auth().currentUser) {
+            st.style.color = "#dc2626"; st.textContent = "Sign in with Cloud Email & Password first to update your password."; return;
+          }
+          st.style.color = "var(--muted)"; st.textContent = "Updating password...";
+          try {
+            const fbU = firebase.auth().currentUser;
+            const cred = firebase.auth.EmailAuthProvider.credential(fbU.email, curP);
+            await fbU.reauthenticateWithCredential(cred);
+            await fbU.updatePassword(newP);
+            st.style.color = "#16a34a"; st.textContent = "✅ Password updated successfully!";
+            toast("Password changed!");
+            tb.querySelector("#meCurPass").value = "";
+            tb.querySelector("#meNewPass").value = "";
+            tb.querySelector("#meNewPass2").value = "";
+          } catch (e) {
+            st.style.color = "#dc2626"; st.textContent = e.message || "Could not update password. Check your current password.";
+          }
+        };
+      }
+    }
+    renderMe();
+  }
+
+  function openCkAppSettingsModal() {
+    const modal = ensureModal("ckAppSettingsModal", "⚙️ Settings &amp; Preferences");
+    const body = modal.querySelector(".ck-os-modal-body");
+    const isLoggedIn = !!window.currentUser;
+    body.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="ck-udhaar-row">
+          <div><strong>Appearance / Theme</strong><div style="font-size:11.5px;color:var(--muted);">Switch between Light and Dark mode</div></div>
+          <button type="button" class="btn btn-sm" id="setThemeBtn">Toggle Theme</button>
+        </div>
+        <div class="ck-udhaar-row">
+          <div><strong>Language (English / हिंदी)</strong><div style="font-size:11.5px;color:var(--muted);">Switch interface language</div></div>
+          <button type="button" class="btn btn-sm" id="setLangBtn">EN / हिंदी</button>
+        </div>
+        ${isLoggedIn ? `
+          <div class="ck-udhaar-row">
+            <div>
+              <strong>Stay Signed In on This Device</strong>
+              <div style="font-size:11.5px;color:var(--muted);" id="setKeepSignedInDesc">${(typeof window.getKeepSignedInPref === "function" && window.getKeepSignedInPref() === "1") ? "ON — Reloads &amp; restarts open your workspace directly" : "OFF — Signs out when you close this browser/app"}</div>
+            </div>
+            <button type="button" class="btn btn-sm" id="setKeepSignedInBtn">${(typeof window.getKeepSignedInPref === "function" && window.getKeepSignedInPref() === "1") ? "✅ ON (Turn Off)" : "Turn ON"}</button>
+          </div>
+          <div class="ck-udhaar-row">
+            <div><strong>My Account &amp; Password</strong><div style="font-size:11.5px;color:var(--muted);">View signed-in profile, PAN, photo &amp; change password</div></div>
+            <button type="button" class="btn btn-primary btn-sm" id="setMeBtn">Open Me →</button>
+          </div>
+          ${isOwnerOrAdmin() ? `
+            <div class="ck-udhaar-row">
+              <div><strong>Showroom &amp; Staff Settings</strong><div style="font-size:11.5px;color:var(--muted);">Edit shop address, UPI ID, and counter staff</div></div>
+              <button type="button" class="btn btn-sm" id="setShopCfgBtn">Open Shop Config →</button>
+            </div>
+          ` : ""}
+        ` : `
+          <div class="ck-udhaar-row">
+            <div><strong>Account Access</strong><div style="font-size:11.5px;color:var(--muted);">Sign in or start your free 14-day showroom trial</div></div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-sm" id="setSignInBtn">Sign In</button>
+              <button type="button" class="btn btn-primary btn-sm" id="setSignUpBtn">Start Trial</button>
+            </div>
+          </div>
+        `}
+      </div>
+    `;
+    body.querySelector("#setThemeBtn").onclick = () => { if (typeof window.cycleTheme === "function") window.cycleTheme(); };
+    body.querySelector("#setLangBtn").onclick = () => { if (typeof window.toggleLang === "function") window.toggleLang(); };
+    body.querySelector("#setKeepSignedInBtn")?.addEventListener("click", async () => {
+      const currentlyOn = typeof window.getKeepSignedInPref === "function" && window.getKeepSignedInPref() === "1";
+      if (typeof window.applyKeepSignedInChoice === "function") {
+        await window.applyKeepSignedInChoice(!currentlyOn, false);
+        openCkAppSettingsModal();
+      }
+    });
+    body.querySelector("#setMeBtn")?.addEventListener("click", () => { closeModalEl("ckAppSettingsModal"); openCkMeAccountModal(); });
+    body.querySelector("#setShopCfgBtn")?.addEventListener("click", () => { closeModalEl("ckAppSettingsModal"); triggerAdminTab("staff"); });
+    body.querySelector("#setSignInBtn")?.addEventListener("click", () => { closeModalEl("ckAppSettingsModal"); if (typeof window.openLoginModal === "function") window.openLoginModal(); });
+    body.querySelector("#setSignUpBtn")?.addEventListener("click", () => { closeModalEl("ckAppSettingsModal"); if (typeof window.openSignupModal === "function") window.openSignupModal(); });
   }
 
   /* ------------------------------------------------------------------------
@@ -749,7 +972,7 @@
         </div>
         <div class="field">
           <label>Sales / Verification WhatsApp (with 91)</label>
-          <input id="pmWhatsapp" class="input" value="${esc(cfg.salesWhatsapp)}" placeholder="918797985306" />
+          <input id="pmWhatsapp" class="input" value="${esc(cfg.salesWhatsapp)}" placeholder="916204003259" />
         </div>
       </div>
       <div class="field" style="margin-bottom:10px;">
@@ -791,7 +1014,7 @@
         trialDays: Number(body.querySelector("#pmTrialDays").value) || 14,
         upiId: body.querySelector("#pmUpiId").value.trim() || "cprajwal5@oksbi",
         payeeName: body.querySelector("#pmPayee").value.trim() || "ChitKriti",
-        salesWhatsapp: body.querySelector("#pmWhatsapp").value.replace(/\D/g, "") || "918797985306",
+        salesWhatsapp: body.querySelector("#pmWhatsapp").value.replace(/\D/g, "") || "916204003259",
         promoEnabled: body.querySelector("#pmPromoOn").checked,
         promoText: body.querySelector("#pmPromoText").value.trim(),
         heroSub: body.querySelector("#pmHeroSub").value.trim(),
@@ -1543,6 +1766,144 @@
   }
 
   /* ------------------------------------------------------------------------
+     9. SUPERADMIN VISITORS & ENROLLMENTS TABLE + LIVE OTP DESK (V2.5.0)
+     ------------------------------------------------------------------------ */
+  async function openCkVisitorsAndEnrollments() {
+    if (!isSuperAdmin()) {
+      toast("Superadmin access required.", "error");
+      return;
+    }
+    const modal = ensureModal("ckVisitorsLeadsModal", "📋 Visitors &amp; Enrollments Dashboard");
+    const box = modal.querySelector(".ck-os-modal");
+    if (box) box.style.maxWidth = "860px";
+    const body = modal.querySelector(".ck-os-modal-body");
+    body.innerHTML = `<div style="padding:18px;text-align:center;color:var(--muted);">Loading live site visitors &amp; enrollments from Firestore...</div>`;
+
+    let leads = [];
+    let visitors = [];
+    if (window.fbDb && navigator.onLine) {
+      try {
+        const lSnap = await window.fbDb.collection("saas_leads").get();
+        lSnap.forEach((d) => leads.push(Object.assign({ id: d.id }, d.data() || {})));
+        leads.sort((a, b) => (Number(b.updatedAt || b.createdAt) || 0) - (Number(a.updatedAt || a.createdAt) || 0));
+      } catch (_) {}
+      try {
+        const vSnap = await window.fbDb.collection("saas_visitors").get();
+        vSnap.forEach((d) => visitors.push(Object.assign({ id: d.id }, d.data() || {})));
+        visitors.sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+      } catch (_) {}
+    }
+
+    let activeTab = "leads";
+    function renderTable() {
+      const enrolledCount = leads.filter((l) => l.status === "ENROLLED").length;
+      const pendingCount = leads.filter((l) => l.status !== "ENROLLED").length;
+      const leadsRows = leads.length === 0
+        ? `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:16px;">No signup attempts or enrollments yet.</td></tr>`
+        : leads.map((l) => {
+            const dt = l.createdAt ? new Date(Number(l.createdAt)).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "-";
+            const waOtp = l.waOtp || "";
+            const emOtp = l.emailOtp || "";
+            const ph = String(l.phone || "").replace(/\D/g, "");
+            const waMsg = `Namaste ${l.shopName || ""}! Your ChitKriti WhatsApp Verification OTP is: *${waOtp}*. Enter this 6-digit OTP on the signup screen and click Validate.`;
+            const sendBtn = (ph.length >= 10 && waOtp && !l.whatsappVerified)
+              ? `<a class="btn btn-primary btn-sm" style="text-decoration:none;font-size:11px;padding:3px 7px;" target="_blank" rel="noopener" href="https://wa.me/91${ph.slice(-10)}?text=${encodeURIComponent(waMsg)}">📲 Send OTP (${esc(waOtp)})</a>`
+              : (l.whatsappVerified ? `<span style="color:#16a34a;font-weight:700;font-size:11px;">✅ Verified</span>` : `<span style="color:var(--muted);font-size:11px;">—</span>`);
+            return `<tr>
+              <td style="font-size:11.5px;white-space:nowrap;">${esc(dt)}</td>
+              <td><strong>${esc(l.shopName || "-")}</strong><br><span style="font-size:11px;color:var(--muted);">${esc(l.city || "")}</span></td>
+              <td style="font-size:11.5px;">${esc(l.email || "-")}<br>${l.emailVerified ? '<span style="color:#16a34a;font-weight:700;">✅ Verified</span>' : ('<span style="color:#d97706;">⏳ OTP: ' + esc(emOtp || "-") + '</span>')}</td>
+              <td style="font-size:11.5px;">${esc(ph || "-")}<br>${sendBtn}</td>
+              <td><span class="pill" style="font-size:10.5px;background:${l.status === "ENROLLED" ? "rgba(22,163,74,0.14)" : "rgba(217,119,6,0.14)"};color:${l.status === "ENROLLED" ? "#15803d" : "#b45309"};">${esc(l.status || "OTP_PENDING")}</span></td>
+              <td style="font-size:11px;color:var(--muted);">${esc(l.referredBy || "Direct")}</td>
+            </tr>`;
+          }).join("");
+
+      const visitorRows = visitors.length === 0
+        ? `<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:16px;">No site visits recorded yet.</td></tr>`
+        : visitors.slice(0, 120).map((v) => {
+            const dt = v.ts ? new Date(Number(v.ts)).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "-";
+            return `<tr>
+              <td style="font-size:11.5px;white-space:nowrap;">${esc(dt)}</td>
+              <td style="font-size:12px;font-weight:700;">${esc(v.page || "index.html")}</td>
+              <td style="font-size:11.5px;">${esc(v.ref || v.referrer || "Direct")}</td>
+              <td style="font-size:11.5px;color:var(--muted);">${esc(v.device || "Web")}</td>
+            </tr>`;
+          }).join("");
+
+      body.innerHTML = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px;">
+          <div class="card" style="padding:10px;margin:0;"><div style="font-size:10px;color:var(--muted);font-weight:700;">TOTAL SITE VISITS</div><div style="font-size:20px;font-weight:900;color:#2563eb;">${visitors.length}</div></div>
+          <div class="card" style="padding:10px;margin:0;"><div style="font-size:10px;color:var(--muted);font-weight:700;">ENROLLED SHOPS</div><div style="font-size:20px;font-weight:900;color:#16a34a;">${enrolledCount}</div></div>
+          <div class="card" style="padding:10px;margin:0;"><div style="font-size:10px;color:var(--muted);font-weight:700;">PENDING OTP LEADS</div><div style="font-size:20px;font-weight:900;color:#d97706;">${pendingCount}</div></div>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px;">
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-sm ${activeTab === "leads" ? "btn-primary" : ""}" id="ckTabLeads">Enrollments &amp; OTP Desk (${leads.length})</button>
+            <button type="button" class="btn btn-sm ${activeTab === "visitors" ? "btn-primary" : ""}" id="ckTabVisitors">Site Visitors (${visitors.length})</button>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-sm" id="ckRefreshLeadsBtn">↻ Refresh</button>
+            <button type="button" class="btn btn-sm" id="ckExportLeadsCsvBtn">📥 Export CSV</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;border:1px solid var(--border);border-radius:10px;">
+          ${activeTab === "leads" ? `
+            <table style="width:100%;border-collapse:collapse;font-size:12px;">
+              <thead><tr style="background:var(--surface-2);text-align:left;"><th style="padding:8px;">Date</th><th style="padding:8px;">Shop &amp; City</th><th style="padding:8px;">Email</th><th style="padding:8px;">WhatsApp &amp; OTP</th><th style="padding:8px;">Status</th><th style="padding:8px;">Source</th></tr></thead>
+              <tbody>${leadsRows}</tbody>
+            </table>
+          ` : `
+            <table style="width:100%;border-collapse:collapse;font-size:12px;">
+              <thead><tr style="background:var(--surface-2);text-align:left;"><th style="padding:8px;">Date &amp; Time</th><th style="padding:8px;">Page</th><th style="padding:8px;">Referral / Source</th><th style="padding:8px;">Device</th></tr></thead>
+              <tbody>${visitorRows}</tbody>
+            </table>
+          `}
+        </div>
+      `;
+
+      body.querySelector("#ckTabLeads").onclick = () => { activeTab = "leads"; renderTable(); };
+      body.querySelector("#ckTabVisitors").onclick = () => { activeTab = "visitors"; renderTable(); };
+      body.querySelector("#ckRefreshLeadsBtn").onclick = () => openCkVisitorsAndEnrollments();
+      body.querySelector("#ckExportLeadsCsvBtn").onclick = () => {
+        const hdr = ["Date", "Shop Name", "City", "Email", "Email Verified", "WhatsApp", "WhatsApp Verified", "Status", "Source"];
+        const c = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+        const rows = [hdr.map(c).join(",")].concat(leads.map((l) => [
+          l.createdAt ? new Date(Number(l.createdAt)).toISOString() : "",
+          l.shopName || "", l.city || "", l.email || "", l.emailVerified ? "YES" : "NO",
+          l.phone || "", l.whatsappVerified ? "YES" : "NO", l.status || "", l.referredBy || ""
+        ].map(c).join(",")));
+        const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = "chitkriti_visitors_enrollments_" + new Date().toISOString().slice(0, 10) + ".csv";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        toast("Exported " + leads.length + " enrollment row(s)!");
+      };
+    }
+
+    renderTable();
+  }
+
+  // Log anonymous portal visit once per session to saas_visitors
+  (function logPortalVisit() {
+    try {
+      if (sessionStorage.getItem("ck_visit_logged_index")) return;
+      sessionStorage.setItem("ck_visit_logged_index", "1");
+      setTimeout(() => {
+        if (!window.fbDb || !navigator.onLine) return;
+        const ref = (new URLSearchParams(window.location.search).get("ref") || "").trim().slice(0, 60);
+        const device = /Mobi|Android|iPhone/i.test(navigator.userAgent) ? "Mobile" : "Desktop";
+        window.fbDb.collection("saas_visitors").add({
+          ts: Date.now(), page: "index.html", ref: ref || "Direct",
+          referrer: (document.referrer || "").slice(0, 120), device
+        }).catch(() => {});
+      }, 1500);
+    } catch (_) {}
+  })();
+
+  /* ------------------------------------------------------------------------
      Shared Modal Helper
      ------------------------------------------------------------------------ */
   function ensureModal(id, title) {
@@ -1601,7 +1962,7 @@
       const origPub = window.switchToPublic;
       const wrappedPub = function () {
         const res = origPub.apply(this, arguments);
-        document.body.classList.remove("ck-sidebar-visible", "ck-sidebar-mobile-open");
+        document.body.classList.remove("ck-sidebar-docked", "ck-sb-open"); renderSidebar();
         return res;
       };
       wrappedPub.__ckSaasHooked = true;
@@ -1642,6 +2003,10 @@
   window.openCkDailyGallaReport = openCkDailyGallaReport;
   window.openCkReferralModal = openCkReferralModal;
   window.openCkOwnerProfileModal = openCkOwnerProfileModal;
+  window.openCkVisitorsAndEnrollments = openCkVisitorsAndEnrollments;
+  window.openCkMeAccountModal = openCkMeAccountModal;
+  window.openCkAppSettingsModal = openCkAppSettingsModal;
+  window.toggleGlobalSidebar = toggleGlobalSidebar;
   window.ckRefreshSaasOs = function () {
     renderSidebar();
     refreshShopLicenseAndBanners();
@@ -1655,8 +2020,8 @@
     installLifecycleHooks();
     installReadOnlyBillGuard();
     loadCloudSaasConfig();
+    renderSidebar();
     if (window.currentUser) {
-      renderSidebar();
       refreshShopLicenseAndBanners();
     }
   }

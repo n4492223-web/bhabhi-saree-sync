@@ -1,4 +1,4 @@
-const CACHE = "bhabhi-sarees-v2.4.2";
+const CACHE = "bhabhi-sarees-v2.5.1";
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll([
     "./",

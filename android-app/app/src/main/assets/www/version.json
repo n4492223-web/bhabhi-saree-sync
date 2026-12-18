@@ -4,6 +4,7 @@
   "apkUrl": "https://github.com/n4492223-web/bhabhi-saree-sync/releases/latest/download/BhabhiSarees-Staff-APK.apk",
   "fatherApkUrl": "https://github.com/n4492223-web/bhabhi-saree-sync/releases/latest/download/BhabhiSarees-Father-UPI-APK.apk",
   "notes": "V2.1.0 Unified Release: MGM Roaring-Lion Intro + Hindi VO 60fps Film, AI Help & Superadmin Multi-AI Control Tower, Hybrid 2FA, GPS Attendance, 2026 Marketplace Pricing AI, Multi-Shop Types, Tax Regime Advisor, 144Hz Smooth CSS & Hardened Security.",
-  "version": "2.4.2",
-  "cache": "bhabhi-sarees-v2.4.2"
+  "version": "2.5.1",
+  "cache": "bhabhi-sarees-v2.5.0",
+  "releaseNotes": "V2.5.1: Stay Signed In popup after sign-in/sign-up, persistent LOCAL auth across reloads & app restarts, cloud user auto-restore fix, App Settings Stay Signed In toggle, and ?mode=signup query fix."
 }

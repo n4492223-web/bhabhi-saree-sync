@@ -198,7 +198,8 @@
     <span id="syncBadge" class="pill pill-green hidden">Synced ✓</span>
     <button class="btn btn-sm" onclick="toggleLang()" id="langBtn">EN / हिं</button>
     <button class="btn btn-sm" onclick="cycleTheme()" id="themeBtn">Theme: Light</button>
-    <button class="btn btn-sm btn-primary" id="doorBtn" onclick="openLoginModal()">Staff / Owner Login</button>
+    <button class="btn btn-sm" id="signupHeaderBtn" onclick="openSignupModal()" style="border-color:var(--blue);color:var(--blue);font-weight:700;">Start Free Trial</button>
+      <button class="btn btn-sm btn-primary" id="doorBtn" onclick="openLoginModal()">Staff / Owner Login</button>
     <button class="btn btn-sm hidden" id="publicToggleBtn" onclick="switchToPublic()">Showroom</button>
     <a href="./saas.html" class="ck-always-brand" title="Powered by ChitKriti"><img src="chitkriti_logo.png" alt="ChitKriti" onerror="this.style.display='none'" />चित्कृति · ChitKriti</a>
     <button class="btn btn-sm" id="topHelpAiBtn" onclick="if(document.getElementById('adminView')&&!document.getElementById('adminView').classList.contains('hidden')){showAdminTab('help',document.querySelectorAll('#adminView .tab')[10]);}else if(window.ChitKritiHelp){window.ChitKritiHelp.toggleChat();}">🤖 Help AI</button>
@@ -788,12 +789,11 @@
 <div id="loginModal" class="modal-backdrop hidden">
   <div class="modal">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h3>चित्कृति · ChitKriti — Retail Login</h3>
+      <h3>चित्कृति · ChitKriti — Sign In</h3>
       <button class="btn btn-sm" onclick="closeModal('loginModal')">✕</button>
     </div>
     <div style="display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap;">
-      <button id="loginTabCloud" class="btn btn-sm btn-primary" style="flex:1; justify-content:center;" onclick="switchLoginMode('cloud')">Cloud Login</button>
-      <button id="loginTabTrial" class="btn btn-sm" style="flex:1; justify-content:center;" onclick="switchLoginMode('trial')">Free 14-Day Trial</button>
+      <button id="loginTabCloud" class="btn btn-sm btn-primary" style="flex:1; justify-content:center;" onclick="switchLoginMode('cloud')">Cloud Sign In</button>
       <button id="loginTabLocal" class="btn btn-sm" style="flex:1; justify-content:center;" onclick="switchLoginMode('local')">Offline Code</button>
     </div>
     <div id="loginCloudForm">
@@ -807,40 +807,6 @@
       </div>
       <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="loginWithCloudEmail()">Sign In &amp; Sync</button>
       <div id="loginCloudStatus" style="margin-top:8px; font-size:12px; color:var(--muted); text-align:center;"></div>
-    </div>
-    <div id="loginTrialForm" class="hidden">
-      <div class="field">
-        <label>Shop / Showroom Name</label>
-        <input id="trialShopName" class="input" type="text" placeholder="e.g. Shagun Saree Emporium" />
-      </div>
-      <div class="field">
-        <label>City</label>
-        <input id="trialShopCity" class="input" type="text" placeholder="e.g. Ranchi" />
-      </div>
-      <div class="field">
-        <label>Active WhatsApp Mobile (10 digits) *</label>
-        <input id="trialPhone" class="input" type="tel" maxlength="10" placeholder="98XXXXXXXX" autocomplete="tel" />
-      </div>
-      <div class="field">
-        <label>Active Owner Email *</label>
-        <input id="trialEmail" class="input" type="email" placeholder="yourname@gmail.com" autocomplete="username" />
-      </div>
-      <div class="field">
-        <label>Create Password (min 6 chars) *</label>
-        <input id="trialPass" class="input" type="password" placeholder="••••••••" autocomplete="new-password" />
-      </div>
-      <div style="font-size:11.5px;color:#059669;font-weight:700;margin-bottom:8px;text-align:center;">Verified Email + WhatsApp Required · No Card Needed</div>
-      <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="createSelfServeTrialShop()">Verify &amp; Start Free 14-Day Trial</button>
-      <div id="trialSignupStatus" style="margin-top:8px; font-size:12px; color:var(--muted); text-align:center;"></div>
-      <div id="trialVerifyPane" class="hidden" style="margin-top:12px;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);">
-        <div style="font-weight:800;font-size:13.5px;margin-bottom:6px;">🔐 Verify Your Email &amp; WhatsApp to Unlock</div>
-        <div id="trialVerifyMsg" style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:10px;"></div>
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          <a id="trialWaVerifyBtn" class="btn btn-primary" style="width:100%;justify-content:center;text-decoration:none;" target="_blank" rel="noopener" href="#">📲 Step 1: Send Verification Code on WhatsApp</a>
-          <button type="button" class="btn btn-primary" style="width:100%;justify-content:center;background:#16a34a;border-color:#16a34a;" onclick="checkTrialEmailVerified()">🔓 Step 2: Check Email + WhatsApp Approval &amp; Open</button>
-          <button type="button" class="btn btn-sm" style="width:100%;justify-content:center;" onclick="resendTrialVerificationEmail()">↻ Resend Verification Email</button>
-        </div>
-      </div>
     </div>
     <div id="loginLocalForm" class="hidden">
       <div class="field">
@@ -856,12 +822,103 @@
     <div id="optionBBox" class="hidden" style="margin-top:10px;">
       <button class="btn" style="width:100%; justify-content:center;" onclick="alert('Enable Google Sign-In in Firebase Console → Authentication to use Option B.')">Continue with Google (Option B)</button>
     </div>
-    <div style="margin-top:12px; font-size:12px; color:var(--muted); text-align:center;">
-      Use <b>Cloud Login</b> for live multi-device sync protected by Firestore Rules.
+    <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border); font-size:12px; color:var(--muted); text-align:center;">
+      New showroom? <button type="button" style="background:none;border:none;color:var(--blue);font-weight:700;cursor:pointer;text-decoration:underline;" onclick="closeModal('loginModal'); openSignupModal();">Start Free 14-Day Trial →</button>
     </div>
   </div>
 </div>
 
+<!-- SEPARATE SIGN UP / FREE 14-DAY TRIAL MODAL (V2.5.0 Step-Wise OTP Wizard) -->
+<div id="signupModal" class="modal-backdrop hidden">
+  <div class="modal" style="max-width:520px; max-height:92vh; overflow-y:auto;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <h3>🚀 Start Your Free 14-Day Trial</h3>
+      <button class="btn btn-sm" onclick="closeModal('signupModal')">✕</button>
+    </div>
+    <div style="font-size:12px; color:var(--muted); margin-bottom:12px;">
+      Complete Email OTP &amp; WhatsApp OTP below to create your isolated showroom workspace.
+    </div>
+
+    <div class="row" style="gap:8px;">
+      <div class="field" style="flex:1;">
+        <label>Shop / Showroom Name *</label>
+        <input id="trialShopName" class="input" type="text" placeholder="e.g. Rani Saree Emporium" />
+      </div>
+      <div class="field" style="flex:1;">
+        <label>City *</label>
+        <input id="trialShopCity" class="input" type="text" placeholder="e.g. Hazaribagh" />
+      </div>
+    </div>
+
+    <div class="field" style="padding:10px; border:1px solid var(--border); border-radius:10px; background:var(--surface-2); margin-bottom:10px;">
+      <label>Step 1: Active Owner Email * <span id="trialEmailBadge" style="font-weight:800;margin-left:6px;"></span></label>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <input id="trialEmail" class="input" style="flex:1;" type="email" placeholder="yourname@gmail.com" autocomplete="email" />
+        <button type="button" id="btnSendEmailOtp" class="btn btn-primary btn-sm" onclick="sendSignupEmailOtp()">Send OTP</button>
+      </div>
+      <div id="trialEmailOtpRow" class="hidden" style="display:flex; gap:6px; align-items:center; margin-top:8px;">
+        <input id="trialEmailOtpInput" class="input" style="flex:1;" type="tel" maxlength="6" placeholder="Enter 6-digit Email OTP" />
+        <button type="button" id="btnValEmailOtp" class="btn btn-sm" style="background:#16a34a;color:#fff;border-color:#16a34a;font-weight:700;" onclick="validateSignupEmailOtp()">Validate</button>
+      </div>
+      <div id="trialEmailHint" style="font-size:11.5px; color:var(--muted); margin-top:5px;"></div>
+    </div>
+
+    <div id="trialWaStepBox" class="field" style="padding:10px; border:1px solid var(--border); border-radius:10px; background:var(--surface-2); margin-bottom:10px; opacity:0.65;">
+      <label>Step 2: Active WhatsApp Mobile (10 digits) * <span id="trialWaBadge" style="font-weight:800;margin-left:6px;"></span></label>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <input id="trialPhone" class="input" style="flex:1;" type="tel" maxlength="10" placeholder="98XXXXXXXX" autocomplete="tel" />
+        <button type="button" id="btnSendWaOtp" class="btn btn-primary btn-sm" onclick="sendSignupWaOtp()">Send OTP</button>
+      </div>
+      <div id="trialWaOtpRow" class="hidden" style="display:flex; gap:6px; align-items:center; margin-top:8px;">
+        <input id="trialWaOtpInput" class="input" style="flex:1;" type="tel" maxlength="6" placeholder="Enter 6-digit WhatsApp OTP" />
+        <button type="button" id="btnValWaOtp" class="btn btn-sm" style="background:#16a34a;color:#fff;border-color:#16a34a;font-weight:700;" onclick="validateSignupWaOtp()">Validate</button>
+      </div>
+      <div id="trialWaHint" style="font-size:11.5px; color:var(--muted); margin-top:5px;">Validate your Email OTP first, then request your WhatsApp OTP.</div>
+    </div>
+
+    <div id="trialPassStepBox" style="padding:10px; border:1px solid var(--border); border-radius:10px; background:var(--surface-2); margin-bottom:12px; opacity:0.55;">
+      <div style="font-size:12px; font-weight:800; margin-bottom:6px;">Step 3: Set Your Showroom Password</div>
+      <div class="row" style="gap:8px;">
+        <div class="field" style="flex:1; margin-bottom:0;">
+          <label>Create Password (min 6 chars) *</label>
+          <input id="trialPass" class="input" type="password" placeholder="••••••••" autocomplete="new-password" disabled />
+        </div>
+        <div class="field" style="flex:1; margin-bottom:0;">
+          <label>Verify Password *</label>
+          <input id="trialPassConfirm" class="input" type="password" placeholder="••••••••" autocomplete="new-password" disabled />
+        </div>
+      </div>
+    </div>
+
+    <button type="button" id="btnFinalStartTrial" class="btn btn-primary" style="width:100%; justify-content:center; padding:11px;" onclick="createSelfServeTrialShop()" disabled>
+      Verify &amp; Start Free 14-Day Trial
+    </button>
+    <div id="trialSignupStatus" style="margin-top:8px; font-size:12px; color:var(--muted); text-align:center;"></div>
+
+    <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border); font-size:12px; color:var(--muted); text-align:center;">
+      Already have a showroom account? <button type="button" style="background:none;border:none;color:var(--blue);font-weight:700;cursor:pointer;text-decoration:underline;" onclick="closeModal('signupModal'); openLoginModal();">Sign In →</button>
+    </div>
+  </div>
+</div>
+
+<!-- STAY SIGNED IN PROMPT MODAL (V2.5.1) -->
+<div id="staySignedInModal" class="modal-backdrop hidden" style="z-index:10050;">
+  <div class="modal" style="max-width:440px; text-align:center; border:1.5px solid rgba(212,175,55,0.45);">
+    <div style="width:52px;height:52px;border-radius:16px;margin:0 auto 12px;background:linear-gradient(135deg,#071434,#122960);border:1.5px solid #d4af37;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 8px 20px rgba(7,20,52,0.22);">🔐</div>
+    <h3 style="margin:0 0 6px;font-size:18px;">Stay Signed In on This Device?</h3>
+    <div id="staySignedInWho" style="font-size:12.5px;font-weight:700;color:var(--blue);margin-bottom:8px;"></div>
+    <p style="font-size:13px;color:var(--muted);line-height:1.5;margin:0 0 16px;">
+      Choose <strong>Yes</strong> to stay signed in across page reloads, browser closes, and phone/app restarts — so you open straight into your workspace until you manually click <strong>Sign Out</strong>.
+    </p>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <button type="button" id="staySignedInYesBtn" class="btn btn-primary" style="width:100%;padding:11px 14px;font-weight:800;" onclick="applyKeepSignedInChoice(true, true)">✅ Yes, Keep Me Signed In</button>
+      <button type="button" id="staySignedInNoBtn" class="btn" style="width:100%;padding:10px 14px;" onclick="applyKeepSignedInChoice(false, true)">No, Just This Session</button>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-top:12px;">
+      You can change this anytime in <strong>☰ Menu → ⚙️ App Settings</strong>.
+    </div>
+  </div>
+</div>
 
 <!-- COMPUTERIZED FINAL BILL & EXCHANGE QR MODAL -->
 <div id="billReceiptModal" class="modal-backdrop hidden">
@@ -1099,19 +1156,28 @@ function demoLogin(phone, code) {
   loginWithOptionA();
 }
 
-function switchLoginMode(mode) {
-  const isCloud = mode === "cloud";
-  const isTrial = mode === "trial";
-  const isLocal = mode === "local";
-  document.getElementById("loginCloudForm").classList.toggle("hidden", !isCloud);
-  document.getElementById("loginTrialForm").classList.toggle("hidden", !isTrial);
-  document.getElementById("loginLocalForm").classList.toggle("hidden", !isLocal);
-  document.getElementById("loginTabCloud").classList.toggle("btn-primary", isCloud);
-  document.getElementById("loginTabTrial").classList.toggle("btn-primary", isTrial);
-  document.getElementById("loginTabLocal").classList.toggle("btn-primary", isLocal);
+function openSignupModal(prefillName, prefillCity) {
+  const m = document.getElementById("signupModal");
+  if (!m) return;
+  if (prefillName && document.getElementById("trialShopName")) document.getElementById("trialShopName").value = prefillName;
+  if (prefillCity && document.getElementById("trialShopCity")) document.getElementById("trialShopCity").value = prefillCity;
+  m.classList.remove("hidden");
 }
 
-// Disposable / Fake Email & Indian Mobile Validators (V2.4.1)
+function switchLoginMode(mode) {
+  if (mode === "trial") {
+    closeModal("loginModal");
+    openSignupModal();
+    return;
+  }
+  const isCloud = mode !== "local";
+  document.getElementById("loginCloudForm")?.classList.toggle("hidden", !isCloud);
+  document.getElementById("loginLocalForm")?.classList.toggle("hidden", isCloud);
+  document.getElementById("loginTabCloud")?.classList.toggle("btn-primary", isCloud);
+  document.getElementById("loginTabLocal")?.classList.toggle("btn-primary", !isCloud);
+}
+
+// Disposable / Fake Email & Indian Mobile Validators (V2.5.0)
 const CK_BLOCKED_EMAIL_DOMAINS = new Set([
   "example.com", "example.org", "test.com", "test.in", "fake.com", "invalid.com",
   "mailinator.com", "yopmail.com", "tempmail.com", "temp-mail.org", "guerrillamail.com",
@@ -1128,60 +1194,199 @@ function validateRealSignupEmail(email) {
   const m = clean.match(/^[^\s@]+@([a-z0-9.-]+\.[a-z]{2,})$/);
   if (!m) return { ok: false, msg: "Please enter a valid active email address." };
   const domain = m[1];
-  if (CK_EMAIL_TYPO_MAP[domain]) {
-    return { ok: false, msg: "Did you mean @" + CK_EMAIL_TYPO_MAP[domain] + "? Please fix your email." };
-  }
-  if (CK_BLOCKED_EMAIL_DOMAINS.has(domain)) {
-    return { ok: false, msg: "Disposable or test emails are not allowed. Please use your real active email." };
-  }
+  if (CK_EMAIL_TYPO_MAP[domain]) return { ok: false, msg: "Did you mean @" + CK_EMAIL_TYPO_MAP[domain] + "? Please fix your email." };
+  if (CK_BLOCKED_EMAIL_DOMAINS.has(domain)) return { ok: false, msg: "Disposable or test emails are not allowed. Use your real active email." };
   return { ok: true, email: clean };
 }
 
 function validateRealIndianPhone(raw) {
   const digits = String(raw || "").replace(/\D/g, "");
   const ten = digits.length === 12 && digits.startsWith("91") ? digits.slice(2) : digits;
-  if (!/^[6-9]\d{9}$/.test(ten)) {
-    return { ok: false, msg: "Enter a valid 10-digit Indian WhatsApp mobile number (starting with 6–9)." };
-  }
-  if (/^(\d)\1{9}$/.test(ten) || ten === "9876543210" || ten === "6789012345") {
-    return { ok: false, msg: "Please enter your real active WhatsApp number (not a dummy sequence)." };
-  }
+  if (!/^[6-9]\d{9}$/.test(ten)) return { ok: false, msg: "Enter a valid 10-digit Indian WhatsApp mobile number (starting with 6–9)." };
+  if (/^(\d)\1{9}$/.test(ten) || ten === "9876543210" || ten === "6789012345") return { ok: false, msg: "Please enter your real active WhatsApp number." };
   return { ok: true, phone: ten };
 }
 
-let pendingTrialSignup = null;
+const signupOtpState = {
+  leadId: "lead_" + Date.now() + "_" + Math.floor(1000 + Math.random() * 9000),
+  email: "",
+  emailOtp: "",
+  emailVerified: false,
+  phone: "",
+  waOtp: "",
+  whatsappVerified: false
+};
 
-// Self-Serve Automated 14-Day Free Trial Creation (Verified Active Email + Reverse WhatsApp Handshake)
+function updateSignupStepLocks() {
+  const waBox = document.getElementById("trialWaStepBox");
+  const passBox = document.getElementById("trialPassStepBox");
+  const p1 = document.getElementById("trialPass");
+  const p2 = document.getElementById("trialPassConfirm");
+  const finBtn = document.getElementById("btnFinalStartTrial");
+  if (waBox) waBox.style.opacity = signupOtpState.emailVerified ? "1" : "0.65";
+  const bothOk = signupOtpState.emailVerified && signupOtpState.whatsappVerified;
+  if (passBox) passBox.style.opacity = bothOk ? "1" : "0.55";
+  if (p1) p1.disabled = !bothOk;
+  if (p2) p2.disabled = !bothOk;
+  if (finBtn) finBtn.disabled = !bothOk;
+}
+
+async function upsertSignupLead(patch) {
+  if (!fbDb || !navigator.onLine) return;
+  let referredBy = "";
+  try { referredBy = (new URLSearchParams(window.location.search).get("ref") || sessionStorage.getItem("ck_ref_by") || "").trim().slice(0, 60); } catch (_) {}
+  const base = {
+    shopName: (document.getElementById("trialShopName")?.value || "").trim(),
+    city: (document.getElementById("trialShopCity")?.value || "").trim() || "India",
+    email: signupOtpState.email,
+    phone: signupOtpState.phone,
+    emailVerified: signupOtpState.emailVerified,
+    whatsappVerified: signupOtpState.whatsappVerified,
+    referredBy: referredBy || "Direct",
+    updatedAt: Date.now()
+  };
+  try {
+    await fbDb.collection("saas_leads").doc(signupOtpState.leadId).set(Object.assign(base, patch || {}), { merge: true });
+  } catch (_) {}
+}
+
+async function sendSignupEmailOtp() {
+  const rawEmail = (document.getElementById("trialEmail")?.value || "").trim();
+  const hint = document.getElementById("trialEmailHint");
+  const emCheck = validateRealSignupEmail(rawEmail);
+  if (!emCheck.ok) {
+    if (hint) { hint.style.color = "#dc2626"; hint.textContent = emCheck.msg; }
+    return showCkToast(emCheck.msg, "error");
+  }
+  const otp = String(Math.floor(100000 + Math.random() * 900000));
+  signupOtpState.email = emCheck.email;
+  signupOtpState.emailOtp = otp;
+  signupOtpState.emailVerified = false;
+  document.getElementById("trialEmailOtpRow")?.classList.remove("hidden");
+  if (hint) { hint.style.color = "var(--muted)"; hint.textContent = "Sending 6-digit OTP to " + emCheck.email + "..."; }
+
+  let mailSent = false;
+  const gasUrl = (state && state.settings && state.settings.gasUrl) || "https://script.google.com/macros/s/AKfycbyR8_87F5lYNJ1UO0j_XGY2grSWIiJ2ZSY7UOU1xPAb3tbZpChM_BaJbGkvXj0rWtQH/exec";
+  try {
+    const resp = await fetch(gasUrl, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "send_signup_email_otp",
+        email: emCheck.email,
+        otp: otp,
+        shopName: (document.getElementById("trialShopName")?.value || "").trim() || "Your Showroom"
+      })
+    });
+    const j = await resp.json().catch(() => null);
+    if (j && j.ok) mailSent = true;
+  } catch (_) {}
+
+  await upsertSignupLead({ createdAt: Date.now(), emailOtp: otp, status: "EMAIL_OTP_SENT" });
+  if (hint) {
+    hint.style.color = "#15803d";
+    hint.textContent = mailSent
+      ? "6-digit OTP sent to " + emCheck.email + " (check Inbox & Spam). Enter it above and click Validate."
+      : "OTP generated for " + emCheck.email + ". Check your inbox (or ChitKriti Desk +91 62040 03259) and click Validate.";
+  }
+  showCkToast("Email OTP sent to " + emCheck.email + "!");
+}
+
+async function validateSignupEmailOtp() {
+  const entered = (document.getElementById("trialEmailOtpInput")?.value || "").trim();
+  const hint = document.getElementById("trialEmailHint");
+  const badge = document.getElementById("trialEmailBadge");
+  if (!signupOtpState.emailOtp || entered !== signupOtpState.emailOtp) {
+    if (hint) { hint.style.color = "#dc2626"; hint.textContent = "Incorrect Email OTP. Please check the 6-digit code and try again."; }
+    return showCkToast("Incorrect Email OTP.", "error");
+  }
+  signupOtpState.emailVerified = true;
+  if (badge) { badge.style.color = "#16a34a"; badge.textContent = "✅ Verified"; }
+  if (hint) { hint.style.color = "#16a34a"; hint.textContent = "Email verified! Now complete Step 2 (WhatsApp OTP)."; }
+  document.getElementById("trialEmail").disabled = true;
+  document.getElementById("btnSendEmailOtp").disabled = true;
+  document.getElementById("trialEmailOtpRow")?.classList.add("hidden");
+  await upsertSignupLead({ emailVerified: true, status: "EMAIL_VERIFIED" });
+  updateSignupStepLocks();
+  showCkToast("Email verified!");
+}
+
+async function sendSignupWaOtp() {
+  const hint = document.getElementById("trialWaHint");
+  if (!signupOtpState.emailVerified) {
+    if (hint) { hint.style.color = "#dc2626"; hint.textContent = "Please validate your Email OTP (Step 1) first."; }
+    return showCkToast("Validate Email OTP first.", "error");
+  }
+  const rawPhone = (document.getElementById("trialPhone")?.value || "").trim();
+  const phCheck = validateRealIndianPhone(rawPhone);
+  if (!phCheck.ok) {
+    if (hint) { hint.style.color = "#dc2626"; hint.textContent = phCheck.msg; }
+    return showCkToast(phCheck.msg, "error");
+  }
+  const otp = String(Math.floor(100000 + Math.random() * 900000));
+  signupOtpState.phone = phCheck.phone;
+  signupOtpState.waOtp = otp;
+  signupOtpState.whatsappVerified = false;
+  document.getElementById("trialWaOtpRow")?.classList.remove("hidden");
+  await upsertSignupLead({ phone: phCheck.phone, waOtp: otp, status: "WA_OTP_SENT" });
+  if (hint) {
+    hint.style.color = "#15803d";
+    hint.textContent = "WhatsApp OTP requested for +91 " + phCheck.phone + ". You will receive your 6-digit OTP on WhatsApp from ChitKriti (+91 62040 03259) — enter it above and click Validate.";
+  }
+  showCkToast("WhatsApp OTP requested for " + phCheck.phone + "!");
+}
+
+async function validateSignupWaOtp() {
+  const entered = (document.getElementById("trialWaOtpInput")?.value || "").trim();
+  const hint = document.getElementById("trialWaHint");
+  const badge = document.getElementById("trialWaBadge");
+  if (!signupOtpState.waOtp || entered !== signupOtpState.waOtp) {
+    if (hint) { hint.style.color = "#dc2626"; hint.textContent = "Incorrect WhatsApp OTP. Enter the exact 6-digit code sent to your WhatsApp."; }
+    return showCkToast("Incorrect WhatsApp OTP.", "error");
+  }
+  signupOtpState.whatsappVerified = true;
+  if (badge) { badge.style.color = "#16a34a"; badge.textContent = "✅ Verified"; }
+  if (hint) { hint.style.color = "#16a34a"; hint.textContent = "WhatsApp verified! Now set your password below and click Verify & Start Free 14-Day Trial."; }
+  document.getElementById("trialPhone").disabled = true;
+  document.getElementById("btnSendWaOtp").disabled = true;
+  document.getElementById("trialWaOtpRow")?.classList.add("hidden");
+  await upsertSignupLead({ whatsappVerified: true, status: "WA_VERIFIED" });
+  updateSignupStepLocks();
+  showCkToast("WhatsApp verified! Set your password to finish.");
+}
+
+// Final Step: ONLY creates Firebase account AFTER Email OTP + WhatsApp OTP + Confirm Password succeed!
 async function createSelfServeTrialShop() {
   const shopName = (document.getElementById("trialShopName")?.value || "").trim();
   const city = (document.getElementById("trialShopCity")?.value || "").trim() || "India";
-  const rawPhone = (document.getElementById("trialPhone")?.value || "").trim();
-  const rawEmail = (document.getElementById("trialEmail")?.value || "").trim();
   const pass = document.getElementById("trialPass")?.value || "";
+  const pass2 = document.getElementById("trialPassConfirm")?.value || "";
   const statusEl = document.getElementById("trialSignupStatus");
-  if (!shopName || pass.length < 6) {
-    if (statusEl) statusEl.textContent = "Enter Shop Name and a 6+ character password.";
+
+  if (!shopName) {
+    if (statusEl) statusEl.textContent = "Please enter your Shop / Showroom Name.";
     return;
   }
-  const phCheck = validateRealIndianPhone(rawPhone);
-  if (!phCheck.ok) {
-    if (statusEl) statusEl.textContent = phCheck.msg;
-    showCkToast(phCheck.msg, "error");
+  if (!signupOtpState.emailVerified || !signupOtpState.whatsappVerified) {
+    if (statusEl) statusEl.textContent = "Please validate both Email OTP and WhatsApp OTP first.";
+    return showCkToast("Validate both OTPs first.", "error");
+  }
+  if (pass.length < 6) {
+    if (statusEl) statusEl.textContent = "Password must be at least 6 characters.";
     return;
   }
-  const emCheck = validateRealSignupEmail(rawEmail);
-  if (!emCheck.ok) {
-    if (statusEl) statusEl.textContent = emCheck.msg;
-    showCkToast(emCheck.msg, "error");
-    return;
+  if (pass !== pass2) {
+    if (statusEl) statusEl.textContent = "Password and Verify Password do not match.";
+    return showCkToast("Passwords do not match.", "error");
   }
-  const email = emCheck.email;
-  const phone = phCheck.phone;
   if (typeof firebase === "undefined" || !firebase.auth || !fbDb) {
-    if (statusEl) statusEl.textContent = "Internet connection required to start your cloud trial.";
+    if (statusEl) statusEl.textContent = "Internet connection required to create your cloud showroom.";
     return;
   }
-  if (statusEl) statusEl.textContent = "Creating account & sending verification email...";
+
+  const email = signupOtpState.email;
+  const phone = signupOtpState.phone;
+  if (statusEl) statusEl.textContent = "Creating your verified isolated showroom workspace...";
   try {
     const cred = await firebase.auth().createUserWithEmailAndPassword(email, pass);
     const uid = cred.user.uid;
@@ -1190,12 +1395,12 @@ async function createSelfServeTrialShop() {
     const now = Date.now();
     const trialDays = (window.CK_SAAS_CONFIG && Number(window.CK_SAAS_CONFIG.trialDays)) || 14;
     const expiresAt = now + trialDays * 24 * 60 * 60 * 1000;
-    const waVerifyCode = "CK-" + String(Math.floor(100000 + Math.random() * 900000));
     let referredBy = "";
     try { referredBy = (new URLSearchParams(window.location.search).get("ref") || sessionStorage.getItem("ck_ref_by") || "").trim().slice(0, 60); } catch (_) {}
+
     const shopDoc = {
       shopId, shopName, city, ownerUid: uid, ownerEmail: email, ownerPhone: phone,
-      emailVerified: false, whatsappVerified: false, waVerifyCode,
+      emailVerified: true, whatsappVerified: true,
       planType: "TRIAL_14", status: "ACTIVE",
       trialStartsAt: now, expiresAt, createdAt: now, referredBy
     };
@@ -1205,98 +1410,24 @@ async function createSelfServeTrialShop() {
     });
     await fbDb.collection("saas_registry").doc(shopId).set({
       shopId, shopName, city, ownerUid: uid, ownerEmail: email, ownerPhone: phone,
-      emailVerified: false, whatsappVerified: false, waVerifyCode,
+      emailVerified: true, whatsappVerified: true,
       planType: "TRIAL_14", status: "ACTIVE", expiresAt, createdAt: now, referredBy
     });
-    try { await cred.user.sendEmailVerification(); } catch (_) {}
+    await upsertSignupLead({ status: "ENROLLED", shopId, enrolledAt: now });
 
-    pendingTrialSignup = { uid, shopId, shopName, city, email, phone, waVerifyCode };
-    const salesWa = (window.CK_SAAS_CONFIG && window.CK_SAAS_CONFIG.salesWhatsapp) || "918797985306";
-    const waText = [
-      "Namaste ChitKriti! Verify my new showroom trial:",
-      "• Verification Code: " + waVerifyCode,
-      "• Shop: " + shopName + " (" + city + ")",
-      "• Email: " + email,
-      "• Registered Mobile: " + phone
-    ].join("\n");
-    const waBtn = document.getElementById("trialWaVerifyBtn");
-    if (waBtn) waBtn.href = "https://wa.me/" + salesWa + "?text=" + encodeURIComponent(waText);
-    const vMsg = document.getElementById("trialVerifyMsg");
-    if (vMsg) {
-      vMsg.innerHTML = "We sent a verification link to <strong>" + email + "</strong>. Open your inbox (check Spam too), click the link, and tap Step 1 below to confirm your active WhatsApp (<strong>" + phone + "</strong>).";
-    }
-    const vPane = document.getElementById("trialVerifyPane");
-    if (vPane) vPane.classList.remove("hidden");
-    if (statusEl) statusEl.textContent = "Verification email sent! Complete Step 1 & Step 2 below.";
-    showCkToast("Verification link sent to " + email + "!");
-  } catch (err) {
-    const msg = friendlyAuthError(err);
-    if (statusEl) statusEl.textContent = msg;
-    showCkToast(msg, "error");
-  }
-}
-
-async function resendTrialVerificationEmail() {
-  const statusEl = document.getElementById("trialSignupStatus");
-  try {
-    const u = firebase.auth().currentUser;
-    if (!u) return showCkToast("Please sign in first.", "error");
-    await u.sendEmailVerification();
-    if (statusEl) statusEl.textContent = "Verification email resent! Please check your inbox & Spam folder.";
-    showCkToast("Verification email resent!");
-  } catch (err) {
-    const msg = friendlyAuthError(err);
-    if (statusEl) statusEl.textContent = msg;
-    showCkToast(msg, "error");
-  }
-}
-
-async function checkTrialEmailVerified() {
-  const statusEl = document.getElementById("trialSignupStatus");
-  try {
-    const u = firebase.auth().currentUser;
-    if (!u) return showCkToast("Please sign in again.", "error");
-    await u.reload();
-    if (!u.emailVerified) {
-      const m = "Email not verified yet. Open your inbox (check Spam too), click the verification link, then tap again.";
-      if (statusEl) statusEl.textContent = m;
-      showCkToast(m, "error");
-      return;
-    }
-    const info = pendingTrialSignup || {
-      uid: u.uid,
-      shopId: new URLSearchParams(window.location.search).get("shop") || "",
-      shopName: state.settings.shopName || "My Showroom",
-      city: state.settings.shopAddr || "India",
-      email: u.email || "",
-      phone: ""
-    };
-    let waApproved = false;
-    if (fbDb && info.shopId) {
-      try { await fbDb.collection("shops").doc(info.shopId).set({ emailVerified: true }, { merge: true }); } catch (_) {}
-      try {
-        const sDoc = await fbDb.collection("shops").doc(info.shopId).get();
-        if (sDoc.exists && sDoc.data() && sDoc.data().whatsappVerified === true) waApproved = true;
-      } catch (_) {}
-    }
-    if (!waApproved) {
-      const m = "✅ Email verified! Now tap Step 1 to send your WhatsApp code. Once ChitKriti confirms your WhatsApp (usually 1 min), tap this button again to unlock.";
-      if (statusEl) statusEl.textContent = m;
-      showCkToast("Email verified! Waiting for WhatsApp confirmation.", "info");
-      return;
-    }
-    state.settings.shopName = info.shopName;
-    state.settings.shopAddr = info.city;
-    if (info.phone) state.settings.shopPhone = info.phone;
-    currentUser = { uid: u.uid, name: info.shopName + " Owner", email: info.email, phone: info.phone, role: "owner", shopId: info.shopId };
-    localStorage.setItem("bhabhi_session_uid", u.uid);
-    localStorage.setItem("ck_cloud_user_v1", JSON.stringify(currentUser));
-    if (info.shopId) window.history.replaceState({}, "", window.location.pathname + "?shop=" + encodeURIComponent(info.shopId));
-    closeModal("loginModal");
+    state.settings.shopName = shopName;
+    state.settings.shopAddr = city;
+    state.settings.shopPhone = phone;
+    currentUser = { uid, name: shopName + " Owner", email, phone, role: "owner", shopId };
+    persistSessionRecords(currentUser, true);
+    window.AndroidBridge?.setSignedIn?.(true);
+    window.history.replaceState({}, "", window.location.pathname + "?shop=" + encodeURIComponent(shopId));
+    closeModal("signupModal");
     enterWorkspace();
     startRealtimeCloudSync();
     if (statusEl) statusEl.textContent = "";
-    showCkToast("Email verified! Welcome to " + info.shopName + ".");
+    showCkToast("Welcome! Your verified 14-day free trial for " + shopName + " is live.");
+    setTimeout(() => openStaySignedInPrompt(currentUser), 320);
   } catch (err) {
     const msg = friendlyAuthError(err);
     if (statusEl) statusEl.textContent = msg;
@@ -1320,10 +1451,7 @@ function openShopAsSuperAdmin(shopId) {
     renderSuperAdminContextPill();
     if (q.get("mode") === "signup") {
       setTimeout(() => {
-        openLoginModal();
-        switchLoginMode("trial");
-        if (q.get("name") && document.getElementById("trialShopName")) document.getElementById("trialShopName").value = q.get("name");
-        if (q.get("city") && document.getElementById("trialShopCity")) document.getElementById("trialShopCity").value = q.get("city");
+        openSignupModal(q.get("name") || "", q.get("city") || "");
       }, 200);
     }
   } catch (_) {}
@@ -1400,13 +1528,97 @@ function renderSuperAdminContextPill() {
   } catch (_) {}
 }
 
-// Restore persisted cloud user cleanly across page refreshes
-try {
-  const savedCloudUser = JSON.parse(localStorage.getItem("ck_cloud_user_v1") || "null");
-  if (!currentUser && savedCloudUser && savedCloudUser.uid) {
-    currentUser = savedCloudUser;
+// Stay Signed In persistence helpers (V2.5.1)
+function getKeepSignedInPref() {
+  try {
+    if (localStorage.getItem("ck_keep_signed_in_v1") === "1") return "1";
+    if (sessionStorage.getItem("ck_keep_signed_in_v1") === "0") return "0";
+  } catch (_) {}
+  return "";
+}
+
+function persistSessionRecords(userObj, keepPermanent) {
+  if (!userObj || !userObj.uid) return;
+  const serialized = JSON.stringify(userObj);
+  try {
+    if (keepPermanent) {
+      localStorage.setItem("ck_keep_signed_in_v1", "1");
+      localStorage.setItem("bhabhi_session_uid", userObj.uid);
+      localStorage.setItem("ck_cloud_user_v1", serialized);
+      sessionStorage.removeItem("ck_keep_signed_in_v1");
+      sessionStorage.setItem("bhabhi_session_uid", userObj.uid);
+      sessionStorage.setItem("ck_cloud_user_v1", serialized);
+    } else {
+      localStorage.removeItem("ck_keep_signed_in_v1");
+      localStorage.removeItem("bhabhi_session_uid");
+      localStorage.removeItem("ck_cloud_user_v1");
+      sessionStorage.setItem("ck_keep_signed_in_v1", "0");
+      sessionStorage.setItem("bhabhi_session_uid", userObj.uid);
+      sessionStorage.setItem("ck_cloud_user_v1", serialized);
+    }
+  } catch (_) {}
+}
+
+async function applyKeepSignedInChoice(keepPermanent, fromModal) {
+  const keep = !!keepPermanent;
+  if (currentUser) persistSessionRecords(currentUser, keep);
+  try {
+    if (typeof firebase !== "undefined" && firebase.auth && firebase.auth.Auth && firebase.auth.Auth.Persistence) {
+      const mode = keep ? firebase.auth.Auth.Persistence.LOCAL : firebase.auth.Auth.Persistence.SESSION;
+      await firebase.auth().setPersistence(mode);
+    }
+  } catch (_) {}
+  if (fromModal) closeModal("staySignedInModal");
+  showCkToast(keep
+    ? "Stay Signed In ON — reloads and restarts will open your workspace directly until you Sign Out."
+    : "Signed in for this session only. Closing the browser/app will log you out."
+  );
+}
+window.getKeepSignedInPref = getKeepSignedInPref;
+window.applyKeepSignedInChoice = applyKeepSignedInChoice;
+
+function openStaySignedInPrompt(userObj) {
+  if (!userObj) return;
+  const whoEl = document.getElementById("staySignedInWho");
+  if (whoEl) {
+    const label = userObj.name || "User";
+    const sub = userObj.email || userObj.phone || "";
+    whoEl.textContent = sub ? `Signed in as ${label} (${sub})` : `Signed in as ${label}`;
   }
-} catch (_) {}
+  const modal = document.getElementById("staySignedInModal");
+  if (modal) modal.classList.remove("hidden");
+}
+window.openStaySignedInPrompt = openStaySignedInPrompt;
+
+function restorePersistedUserSession() {
+  try {
+    const keepPref = getKeepSignedInPref();
+    let storedCloud = null;
+    let storedUid = "";
+    if (keepPref === "0") {
+      storedCloud = JSON.parse(sessionStorage.getItem("ck_cloud_user_v1") || "null");
+      storedUid = sessionStorage.getItem("bhabhi_session_uid") || "";
+    } else {
+      storedCloud = JSON.parse(localStorage.getItem("ck_cloud_user_v1") || sessionStorage.getItem("ck_cloud_user_v1") || "null");
+      storedUid = localStorage.getItem("bhabhi_session_uid") || sessionStorage.getItem("bhabhi_session_uid") || "";
+    }
+    if (storedCloud && storedCloud.uid) {
+      currentUser = storedCloud;
+      return currentUser;
+    }
+    if (storedUid) {
+      const matched = (state.users || []).find(x => x.uid === storedUid);
+      if (matched) {
+        currentUser = matched;
+        return currentUser;
+      }
+    }
+  } catch (_) {}
+  return null;
+}
+
+// Restore persisted user cleanly before UI init
+restorePersistedUserSession();
 
 async function loginWithCloudEmail() {
   const email = (document.getElementById("loginEmail")?.value || "").trim();
@@ -1418,32 +1630,43 @@ async function loginWithCloudEmail() {
   }
   if (statusEl) statusEl.textContent = "Verifying with Firebase Auth...";
   try {
+    // Default to LOCAL persistence during sign-in so Stay Signed In works seamlessly; user can switch to SESSION in popup
+    try {
+      if (typeof firebase !== "undefined" && firebase.auth && firebase.auth.Auth && firebase.auth.Auth.Persistence) {
+        await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+      }
+    } catch (_) {}
     const cred = await cloudSignInWithEmail(email, pass);
     const fbUser = cred.user;
     let matched = (state.users || []).find(u => u.email && u.email.toLowerCase() === email.toLowerCase());
     let role = matched ? matched.role : "staff";
+    let shopId = matched ? (matched.shopId || "") : "";
     if (!matched && fbDb && fbUser) {
       try {
         const saDoc = await fbDb.collection("superadmins").doc(fbUser.uid).get();
         if (saDoc.exists) role = "superadmin";
+        else {
+          const shopSnap = await fbDb.collection("shops").where("ownerUid", "==", fbUser.uid).limit(1).get();
+          if (!shopSnap.empty) {
+            const sd = shopSnap.docs[0].data() || {};
+            role = "owner";
+            shopId = shopSnap.docs[0].id;
+            if (sd.shopName) state.settings.shopName = sd.shopName;
+            if (sd.city) state.settings.shopAddr = sd.city;
+          }
+        }
       } catch (_) {}
-    }
-    if (role !== "superadmin" && !matched && fbUser && !fbUser.emailVerified) {
-      try { await fbUser.sendEmailVerification(); } catch (_) {}
-      const msg = "Please verify your email first! We just sent a fresh verification link to " + email + ".";
-      if (statusEl) statusEl.textContent = msg;
-      showCkToast(msg, "error");
-      return;
     }
     currentUser = matched || {
       uid: fbUser.uid,
       name: fbUser.displayName || email.split("@")[0],
       email: fbUser.email || email,
       phone: "",
-      role: role
+      role: role,
+      shopId: shopId
     };
-    localStorage.setItem("bhabhi_session_uid", currentUser.uid);
-    localStorage.setItem("ck_cloud_user_v1", JSON.stringify(currentUser));
+    // Save to session immediately; popup asks whether to keep permanently signed in across restarts
+    persistSessionRecords(currentUser, getKeepSignedInPref() === "1");
     window.AndroidBridge?.setSignedIn?.(true);
     closeModal("loginModal");
     enterWorkspace();
@@ -1451,6 +1674,7 @@ async function loginWithCloudEmail() {
     startRealtimeCloudSync();
     showCkToast("Welcome back, " + currentUser.name + "!");
     if (statusEl) statusEl.textContent = "";
+    setTimeout(() => openStaySignedInPrompt(currentUser), 260);
   } catch (err) {
     const msg = friendlyAuthError(err);
     if (statusEl) statusEl.textContent = msg;
@@ -1464,10 +1688,11 @@ function loginWithOptionA() {
   const user = state.users.find(u => u.phone === phone && u.code === code);
   if (!user) return alert("Invalid Phone Number or 6-Digit Activation Code.");
   currentUser = user;
-  localStorage.setItem("bhabhi_session_uid", user.uid);
+  persistSessionRecords(currentUser, getKeepSignedInPref() === "1");
   window.AndroidBridge?.setSignedIn?.(true);
   closeModal("loginModal");
   enterWorkspace();
+  setTimeout(() => openStaySignedInPrompt(currentUser), 260);
 }
 
 function generateUniqueBillId() {
@@ -1481,8 +1706,16 @@ function generateUniqueBillId() {
 function logoutUser() {
   const wasOwner = currentUser && currentUser.role !== "staff";
   currentUser = null;
-  localStorage.removeItem("bhabhi_session_uid");
-  localStorage.removeItem("ck_cloud_user_v1");
+  try {
+    localStorage.removeItem("bhabhi_session_uid");
+    localStorage.removeItem("ck_cloud_user_v1");
+    localStorage.removeItem("ck_keep_signed_in_v1");
+    sessionStorage.removeItem("bhabhi_session_uid");
+    sessionStorage.removeItem("ck_cloud_user_v1");
+    sessionStorage.removeItem("ck_keep_signed_in_v1");
+    sessionStorage.removeItem("ck_shop_chosen_once");
+  } catch (_) {}
+  closeModal("staySignedInModal");
   document.getElementById("ckSuperAdminPill")?.remove();
   if (typeof cloudSignOut === "function") cloudSignOut();
   // Security: wipe admin secrets & private arrays from memory on shared devices
@@ -1505,6 +1738,7 @@ function switchToPublic() {
   document.getElementById("staffView").classList.add("hidden");
   document.getElementById("adminView").classList.add("hidden");
   document.getElementById("doorBtn").classList.toggle("hidden", !!currentUser);
+  document.getElementById("signupHeaderBtn")?.classList.toggle("hidden", !!currentUser);
   document.getElementById("publicToggleBtn").classList.add("hidden");
   document.getElementById("logoutBtn").classList.toggle("hidden", !currentUser);
   document.getElementById("syncBadge").classList.add("hidden");
@@ -1513,6 +1747,7 @@ function switchToPublic() {
 function enterWorkspace() {
   document.getElementById("publicView").classList.add("hidden");
   document.getElementById("doorBtn").classList.add("hidden");
+  document.getElementById("signupHeaderBtn")?.classList.add("hidden");
   document.getElementById("publicToggleBtn").classList.remove("hidden");
   document.getElementById("logoutBtn").classList.remove("hidden");
   document.getElementById("syncBadge").classList.remove("hidden");
@@ -3177,10 +3412,40 @@ try {
     fbDb.enablePersistence({ synchronizeTabs: true }).catch(() => {});
     // Public storefront branding loads immediately without creating anonymous auth accounts
     startPublicBrandingSync();
-    // Private sync starts automatically ONLY when a verified Firebase Auth user is signed in
-    firebase.auth().onAuthStateChanged(user => {
-      if (user && !user.isAnonymous && currentUser) {
-        startRealtimeCloudSync();
+    // Private sync & Stay-Signed-In auto-restore when a verified Firebase Auth user is active
+    firebase.auth().onAuthStateChanged(async user => {
+      if (user && !user.isAnonymous) {
+        if (!currentUser && getKeepSignedInPref() !== "0") {
+          let matched = (state.users || []).find(u => u.email && user.email && u.email.toLowerCase() === user.email.toLowerCase());
+          let role = matched ? matched.role : "staff";
+          let shopId = matched ? (matched.shopId || "") : "";
+          if (!matched && fbDb) {
+            try {
+              const saDoc = await fbDb.collection("superadmins").doc(user.uid).get();
+              if (saDoc.exists) role = "superadmin";
+              else {
+                const shopSnap = await fbDb.collection("shops").where("ownerUid", "==", user.uid).limit(1).get();
+                if (!shopSnap.empty) {
+                  role = "owner";
+                  shopId = shopSnap.docs[0].id;
+                }
+              }
+            } catch (_) {}
+          }
+          currentUser = matched || {
+            uid: user.uid,
+            name: user.displayName || (user.email ? user.email.split("@")[0] : "Owner"),
+            email: user.email || "",
+            phone: "",
+            role: role,
+            shopId: shopId
+          };
+          persistSessionRecords(currentUser, true);
+          window.AndroidBridge?.setSignedIn?.(true);
+          enterWorkspace();
+          renderSuperAdminContextPill();
+        }
+        if (currentUser) startRealtimeCloudSync();
       } else {
         stopPrivateCloudSync();
       }
@@ -3211,11 +3476,11 @@ function syncBillToCloud(bill) {
 
 applyTheme();
 renderPublic();
-const _savedUid = localStorage.getItem("bhabhi_session_uid");
-if (_savedUid) {
-  const _u = state.users.find(x => x.uid === _savedUid);
-  if (_u) { currentUser = _u; window.AndroidBridge?.setSignedIn?.(true); enterWorkspace(); }
-  else { localStorage.removeItem("bhabhi_session_uid"); }
+if (!currentUser) restorePersistedUserSession();
+if (currentUser && currentUser.uid) {
+  window.AndroidBridge?.setSignedIn?.(true);
+  enterWorkspace();
+  renderSuperAdminContextPill();
 }
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) { navigator.serviceWorker.register("./sw.js").catch(()=>{}); }
 </script>

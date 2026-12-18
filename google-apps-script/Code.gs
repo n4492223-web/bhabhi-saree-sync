@@ -56,6 +56,28 @@ function doPost(e) {
     }
 
     const payload = JSON.parse(raw);
+
+    // Public rate-limited 6-digit Email OTP sender for new ChitKriti showroom signups (₹0/month via MailApp)
+    if (payload.action === "send_signup_email_otp") {
+      const toEmail = String(payload.email || "").trim().toLowerCase();
+      const otpCode = String(payload.otp || "").replace(/\D/g, "").slice(0, 6);
+      const shopName = String(payload.shopName || "Your Showroom").trim().slice(0, 60);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(toEmail) || otpCode.length !== 6) {
+        return jsonOut({ ok: false, error: "Invalid email or OTP." });
+      }
+      const otpCache = CacheService.getScriptCache();
+      const emailKey = "otp_rl_" + toEmail;
+      if (otpCache.get(emailKey)) {
+        return jsonOut({ ok: false, error: "Please wait 30 seconds before requesting another OTP." });
+      }
+      otpCache.put(emailKey, otpCode, 30);
+      MailApp.sendEmail({
+        to: toEmail,
+        subject: "ChitKriti Verification OTP: " + otpCode,
+        body: "Namaste!\n\nYour 6-digit Email Verification OTP for " + shopName + " on ChitKriti Showroom OS is:\n\n" + otpCode + "\n\nEnter this code on the signup screen and click Validate.\n\n— Team ChitKriti (+91 62040 03259)"
+      });
+      return jsonOut({ ok: true, sent: true });
+    }
     if (!safeEqual(String(payload.token || ""), secret)) {
       return jsonOut({ ok: false, error: "Unauthorized" });
     }

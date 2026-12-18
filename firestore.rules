@@ -106,6 +106,16 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // --- Site Visitors & Step-Wise Signup Leads (Superadmin-only read) ---
+    match /saas_visitors/{visitId} {
+      allow create: if reasonableDoc();
+      allow read, delete: if isSuperAdmin();
+    }
+    match /saas_leads/{leadId} {
+      allow create, update: if reasonableDoc();
+      allow read, delete: if isSuperAdmin();
+    }
+
     // --- Multi-Shop SaaS Registry ---
     match /saas_registry/{shopId} {
       allow get: if true;
