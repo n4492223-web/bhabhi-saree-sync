@@ -79,7 +79,8 @@ jobs:
             "versionCode": ${{ github.run_number }},
             "versionName": "2.1.${{ github.run_number }}",
             "apkUrl": "https://github.com/${{ github.repository }}/releases/latest/download/BhabhiSarees-Staff-APK.apk",
-            "notes": "V2.1 Release: 60fps Interactive ChitKriti Landing Page with Hindi Voiceover, Staff vs Owner Dual-Phone Showcase, Offline V2 Cache & Synced Auto-Updater."
+            "fatherApkUrl": "https://github.com/${{ github.repository }}/releases/latest/download/BhabhiSarees-Father-UPI-APK.apk",
+            "notes": "V2.1 Unified Release: MGM Lion Intro + Hindi VO Film, AI Help & Multi-AI Control Tower, 2FA, GPS Staff Ops, Pricing AI, Shop Types, Tax Advisor & 144Hz Smoothness."
           }
           EOF
 
