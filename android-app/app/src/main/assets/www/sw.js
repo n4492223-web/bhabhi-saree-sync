@@ -1,4 +1,4 @@
-const CACHE = "bhabhi-sarees-v3.1.0";
+const CACHE = "bhabhi-sarees-v3.2.0";
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll([
     "./",
@@ -20,6 +20,7 @@ self.addEventListener("install", e => {
     "./chitkriti_wave1.js",
     "./chitkriti_wave2.js",
     "./chitkriti_wave3.js",
+    "./ck_sidebar_nav.js",
     "./manifest.json",
     "./logo.png",
     "./chitkriti_logo.png",
