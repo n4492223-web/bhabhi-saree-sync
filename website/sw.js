@@ -6,11 +6,17 @@ self.addEventListener("install", e => {
     "./saas.html",
     "./vastra_engine.js",
     "./v2_ui.js",
+    "./chitkriti_help.js",
+    "./chitkriti_control.js",
+    "./marketplace_pricing.js",
+    "./staff_ops.js",
+    "./chitkriti_extras.js",
+    "./smooth_144hz.css",
     "./manifest.json",
     "./logo.png",
-    "./icon-192.png",
     "./chitkriti_logo.png",
     "./chitkriti_vo_hi.mp3",
+    "./icon-192.png",
     "./qrcode.min.js"
   ])));
   self.skipWaiting();

@@ -177,6 +177,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 
+<link rel="stylesheet" href="smooth_144hz.css" />
 </head>
 <body>
 
@@ -199,6 +200,8 @@
     <button class="btn btn-sm" onclick="cycleTheme()" id="themeBtn">Theme: Light</button>
     <button class="btn btn-sm btn-primary" id="doorBtn" onclick="openLoginModal()">Staff / Owner Login</button>
     <button class="btn btn-sm hidden" id="publicToggleBtn" onclick="switchToPublic()">Showroom</button>
+    <a href="./saas.html" class="ck-always-brand" title="Powered by ChitKriti"><img src="chitkriti_logo.png" alt="ChitKriti" onerror="this.style.display='none'" />चित्कृति · ChitKriti</a>
+    <button class="btn btn-sm" id="topHelpAiBtn" onclick="if(document.getElementById('adminView')&&!document.getElementById('adminView').classList.contains('hidden')){showAdminTab('help',document.querySelectorAll('#adminView .tab')[10]);}else if(window.ChitKritiHelp){window.ChitKritiHelp.toggleChat();}">🤖 Help AI</button>
     <button class="btn btn-sm btn-danger hidden" id="logoutBtn" onclick="logoutUser()">Logout</button>
   </div>
 </header>
@@ -517,6 +520,10 @@
     <button class="tab" onclick="showAdminTab('banks', this)">Banks &amp; Cash Out</button>
     <button class="tab" onclick="showAdminTab('crm', this)">Customer CRM &amp; Promos</button>
     <button class="tab" onclick="showAdminTab('staff', this)">Staff &amp; Settings</button>
+    <button class="tab" onclick="showAdminTab('staffops', this)">👥 Staff Monitor &amp; 2FA</button>
+    <button class="tab" onclick="showAdminTab('pricing', this)">📈 Marketplace Pricing</button>
+    <button class="tab" onclick="showAdminTab('extras', this)">🏛️ Shop Types &amp; Tax AI</button>
+    <button class="tab" onclick="showAdminTab('help', this)">🤖 Help &amp; AI Agent</button>
   </div>
 
   <!-- TAB 1: SPLIT-PANE BILL AUDIT & INSIGHTS -->
@@ -754,29 +761,90 @@
       </div>
     </div>
   </section>
+  <!-- TAB 8: STAFF MONITOR, 2FA, GPS ATTENDANCE & PERFORMANCE DASHBOARD -->
+  <section id="admTabStaffops" class="hidden">
+    <div id="ckStaffOpsRoot"></div>
+  </section>
+
+  <!-- TAB 8: MARKETPLACE PRICING, MRP & SELF-IMPROVING AI ESTIMATOR -->
+  <section id="admTabPricing" class="hidden">
+    <div id="ckMarketplacePricingRoot"></div>
+  </section>
+
+  <!-- TAB 9: MULTI-SHOP-TYPE CUSTOMIZER & AUTO-SYNCED TAX ADVISOR -->
+  <section id="admTabExtras" class="hidden">
+    <div id="ckExtrasRoot"></div>
+  </section>
+
+  <!-- TAB 8: AUTONOMOUS AI HELP AGENT & SELF-DIAGNOSTICS -->
+  <section id="admTabHelp" class="hidden">
+    <div id="ckEmbeddedHelpRoot"></div>
+    <div id="ckControlTowerRoot"></div>
+  </section>
+
 </main>
 
-<!-- LOGIN MODAL (OPTION A ACTIVE + MUTED OPTION B) -->
+<!-- LOGIN MODAL (VERIFIED CLOUD EMAIL/PASSWORD + OFFLINE CODE) -->
 <div id="loginModal" class="modal-backdrop hidden">
   <div class="modal">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
       <h3>Bhabhi Sarees — Portal Login</h3>
       <button class="btn btn-sm" onclick="closeModal('loginModal')">✕</button>
     </div>
-    <div class="field">
-      <label>10-Digit Phone Number</label>
-      <input id="loginPhone" class="input" type="tel" maxlength="10" placeholder="98XXXXXXXX" />
+    <div style="display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap;">
+      <button id="loginTabCloud" class="btn btn-sm btn-primary" style="flex:1; justify-content:center;" onclick="switchLoginMode('cloud')">Cloud Login</button>
+      <button id="loginTabTrial" class="btn btn-sm" style="flex:1; justify-content:center;" onclick="switchLoginMode('trial')">Free 14-Day Trial</button>
+      <button id="loginTabLocal" class="btn btn-sm" style="flex:1; justify-content:center;" onclick="switchLoginMode('local')">Offline Code</button>
     </div>
-    <div class="field">
-      <label>6-Digit Activation Code (Option A)</label>
-      <input id="loginCode" class="input" type="password" maxlength="6" placeholder="••••••" />
+    <div id="loginCloudForm">
+      <div class="field">
+        <label>Email Address</label>
+        <input id="loginEmail" class="input" type="email" placeholder="owner@yourshop.com" autocomplete="username" />
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input id="loginPass" class="input" type="password" placeholder="••••••••" autocomplete="current-password" />
+      </div>
+      <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="loginWithCloudEmail()">Sign In &amp; Sync</button>
+      <div id="loginCloudStatus" style="margin-top:8px; font-size:12px; color:var(--muted); text-align:center;"></div>
     </div>
-    <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="loginWithOptionA()">Sign In</button>
+    <div id="loginTrialForm" class="hidden">
+      <div class="field">
+        <label>Shop / Showroom Name</label>
+        <input id="trialShopName" class="input" type="text" placeholder="e.g. Shagun Saree Emporium" />
+      </div>
+      <div class="field">
+        <label>City</label>
+        <input id="trialShopCity" class="input" type="text" placeholder="e.g. Ranchi" />
+      </div>
+      <div class="field">
+        <label>Owner Email</label>
+        <input id="trialEmail" class="input" type="email" placeholder="you@yourshop.com" autocomplete="username" />
+      </div>
+      <div class="field">
+        <label>Create Password (min 6 chars)</label>
+        <input id="trialPass" class="input" type="password" placeholder="••••••••" autocomplete="new-password" />
+      </div>
+      <div style="font-size:11.5px;color:#059669;font-weight:700;margin-bottom:8px;text-align:center;">Step 2 of 2 · No card required · Instant isolated workspace</div>
+      <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="createSelfServeTrialShop()">Start Free 14-Day Trial Automatically</button>
+      <div id="trialSignupStatus" style="margin-top:8px; font-size:12px; color:var(--muted); text-align:center;"></div>
+    </div>
+    <div id="loginLocalForm" class="hidden">
+      <div class="field">
+        <label>10-Digit Phone Number</label>
+        <input id="loginPhone" class="input" type="tel" maxlength="10" placeholder="98XXXXXXXX" />
+      </div>
+      <div class="field">
+        <label>6-Digit Activation Code</label>
+        <input id="loginCode" class="input" type="password" maxlength="6" placeholder="••••••" />
+      </div>
+      <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="loginWithOptionA()">Sign In Offline</button>
+    </div>
     <div id="optionBBox" class="hidden" style="margin-top:10px;">
-      <button class="btn" style="width:100%; justify-content:center;" onclick="alert('Google Sign-In connects once Firebase config is added in Settings.')">Continue with Google (Option B)</button>
+      <button class="btn" style="width:100%; justify-content:center;" onclick="alert('Enable Google Sign-In in Firebase Console → Authentication to use Option B.')">Continue with Google (Option B)</button>
     </div>
     <div style="margin-top:12px; font-size:12px; color:var(--muted); text-align:center;">
-      Offline &amp; Cloud Synced • Ask Admin if you need your 6-digit code
+      Use <b>Cloud Login</b> for live multi-device sync protected by Firestore Rules.
     </div>
   </div>
 </div>
@@ -838,7 +906,7 @@
 
 <script>
 const DB_KEY = "bhabhi_saree_vastrasync_v1";
-const PREWIRED_GAS_TOKEN = "BS2026RmGh9K4pX7vQ2mN8wL5zT3cR6y";
+const PREWIRED_GAS_TOKEN = ""; // Security: loaded ONLY from private settings/admin_config after verified admin login
 const defaultState = {
   theme: "light",
   lang: "en",
@@ -1014,6 +1082,218 @@ function demoLogin(phone, code) {
   loginWithOptionA();
 }
 
+function switchLoginMode(mode) {
+  const isCloud = mode === "cloud";
+  const isTrial = mode === "trial";
+  const isLocal = mode === "local";
+  document.getElementById("loginCloudForm").classList.toggle("hidden", !isCloud);
+  document.getElementById("loginTrialForm").classList.toggle("hidden", !isTrial);
+  document.getElementById("loginLocalForm").classList.toggle("hidden", !isLocal);
+  document.getElementById("loginTabCloud").classList.toggle("btn-primary", isCloud);
+  document.getElementById("loginTabTrial").classList.toggle("btn-primary", isTrial);
+  document.getElementById("loginTabLocal").classList.toggle("btn-primary", isLocal);
+}
+
+// Self-Serve Automated 14-Day Free Trial Creation (no code edits, no admin bottleneck)
+async function createSelfServeTrialShop() {
+  const shopName = (document.getElementById("trialShopName")?.value || "").trim();
+  const city = (document.getElementById("trialShopCity")?.value || "").trim() || "India";
+  const email = (document.getElementById("trialEmail")?.value || "").trim();
+  const pass = document.getElementById("trialPass")?.value || "";
+  const statusEl = document.getElementById("trialSignupStatus");
+  if (!shopName || !email || pass.length < 6) {
+    if (statusEl) statusEl.textContent = "Enter Shop Name, valid Email, and a 6+ character password.";
+    return;
+  }
+  if (typeof firebase === "undefined" || !firebase.auth || !fbDb) {
+    if (statusEl) statusEl.textContent = "Internet connection required to start your cloud trial.";
+    return;
+  }
+  if (statusEl) statusEl.textContent = "Creating your isolated showroom workspace...";
+  try {
+    const cred = await firebase.auth().createUserWithEmailAndPassword(email, pass);
+    const uid = cred.user.uid;
+    const baseSlug = shopName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 22) || "shop";
+    const shopId = baseSlug + "-" + uid.slice(0, 5).toLowerCase();
+    const now = Date.now();
+    const expiresAt = now + 14 * 24 * 60 * 60 * 1000;
+    const shopDoc = {
+      shopId, shopName, city, ownerUid: uid, ownerEmail: email,
+      planType: "TRIAL_14", status: "ACTIVE",
+      trialStartsAt: now, expiresAt, createdAt: now
+    };
+    await fbDb.collection("shops").doc(shopId).set(shopDoc);
+    await fbDb.collection("shops").doc(shopId).collection("members").doc(uid).set({
+      uid, email, role: "owner", joinedAt: now
+    });
+    await fbDb.collection("saas_registry").doc(shopId).set({
+      shopId, shopName, city, ownerUid: uid, planType: "TRIAL_14", status: "ACTIVE", expiresAt
+    });
+    state.settings.shopName = shopName;
+    state.settings.shopAddr = city;
+    currentUser = { uid, name: shopName + " Owner", email, phone: "", role: "owner", shopId };
+    localStorage.setItem("bhabhi_session_uid", uid);
+    localStorage.setItem("ck_cloud_user_v1", JSON.stringify(currentUser));
+    window.history.replaceState({}, "", window.location.pathname + "?shop=" + encodeURIComponent(shopId));
+    closeModal("loginModal");
+    enterWorkspace();
+    startRealtimeCloudSync();
+    if (statusEl) statusEl.textContent = "";
+    showCkToast("Welcome! Your 14-day free trial for " + shopName + " is live.");
+  } catch (err) {
+    const msg = friendlyAuthError(err);
+    if (statusEl) statusEl.textContent = msg;
+    showCkToast(msg, "error");
+  }
+}
+
+// Superadmin Omni-Access: jump into any shop workspace with one single superadmin login
+function openShopAsSuperAdmin(shopId) {
+  if (!currentUser || currentUser.role !== "superadmin") {
+    alert("Only superadmin can switch across all shops.");
+    return;
+  }
+  window.location.href = window.location.pathname + "?shop=" + encodeURIComponent(shopId);
+}
+
+// Auto-open Free Trial modal when redirected from saas.html (?mode=signup&shop=...&name=...&city=...)
+(function autoOpenTrialFromQuery() {
+  try {
+    const q = new URLSearchParams(window.location.search);
+    renderSuperAdminContextPill();
+    if (q.get("mode") === "signup") {
+      setTimeout(() => {
+        openLoginModal();
+        switchLoginMode("trial");
+        if (q.get("name") && document.getElementById("trialShopName")) document.getElementById("trialShopName").value = q.get("name");
+        if (q.get("city") && document.getElementById("trialShopCity")) document.getElementById("trialShopCity").value = q.get("city");
+      }, 200);
+    }
+  } catch (_) {}
+})();
+
+function friendlyAuthError(err) {
+  const code = (err && err.code) ? String(err.code) : "";
+  if (code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found")) {
+    return "Wrong email or password. Please check and try again.";
+  }
+  if (code.includes("email-already-in-use")) {
+    return "This email is already registered. Switch to Cloud Login to sign in.";
+  }
+  if (code.includes("weak-password")) {
+    return "Please choose a stronger password (at least 6 characters).";
+  }
+  if (code.includes("invalid-email")) {
+    return "Please enter a valid email address (e.g. name@gmail.com).";
+  }
+  if (code.includes("too-many-requests")) {
+    return "Too many attempts. Please wait a minute and try again.";
+  }
+  if (code.includes("network-request-failed")) {
+    return "No internet connection. Check your network or use Offline Code.";
+  }
+  return (err && err.message) ? err.message.replace(/^Firebase:\s*/i, "").replace(/\s*\(auth\/[^)]+\)\.?/i, "") : "Could not complete request. Please try again.";
+}
+
+function showCkToast(message, tone) {
+  let box = document.getElementById("ckToastBox");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "ckToastBox";
+    box.style.cssText = "position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:9999;max-width:92vw;padding:12px 18px;border-radius:14px;font-size:13.5px;font-weight:700;box-shadow:0 12px 32px rgba(0,0,0,0.35);transition:opacity 0.25s ease;text-align:center;";
+    document.body.appendChild(box);
+  }
+  box.style.background = tone === "error" ? "#7f1d1d" : "#071434";
+  box.style.color = tone === "error" ? "#fff" : "#fde68a";
+  box.style.border = tone === "error" ? "1.5px solid #fca5a5" : "1.5px solid #d4af37";
+  box.textContent = message;
+  box.style.opacity = "1";
+  box.style.display = "block";
+  clearTimeout(window._ckToastTimer);
+  window._ckToastTimer = setTimeout(() => {
+    box.style.opacity = "0";
+    setTimeout(() => { box.style.display = "none"; }, 260);
+  }, 3800);
+}
+
+function renderSuperAdminContextPill() {
+  try {
+    const q = new URLSearchParams(window.location.search);
+    const shop = q.get("shop");
+    let pill = document.getElementById("ckSuperAdminPill");
+    if (!currentUser || currentUser.role !== "superadmin" || !shop) {
+      if (pill) pill.remove();
+      return;
+    }
+    if (!pill) {
+      pill = document.createElement("div");
+      pill.id = "ckSuperAdminPill";
+      pill.style.cssText = "position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9998;background:#071434;color:#fde68a;border:1.5px solid #d4af37;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:800;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,0.35);";
+      document.body.appendChild(pill);
+    }
+    pill.textContent = "";
+    const txt = document.createElement("span");
+    txt.textContent = "Viewing: " + shop;
+    const btn = document.createElement("button");
+    btn.textContent = "← Master Admin";
+    btn.style.cssText = "background:#d4af37;color:#040a1a;border:none;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:900;cursor:pointer;";
+    btn.onclick = () => { window.location.href = window.location.pathname; };
+    pill.appendChild(txt);
+    pill.appendChild(btn);
+  } catch (_) {}
+}
+
+// Restore persisted cloud user cleanly across page refreshes
+try {
+  const savedCloudUser = JSON.parse(localStorage.getItem("ck_cloud_user_v1") || "null");
+  if (!currentUser && savedCloudUser && savedCloudUser.uid) {
+    currentUser = savedCloudUser;
+  }
+} catch (_) {}
+
+async function loginWithCloudEmail() {
+  const email = (document.getElementById("loginEmail")?.value || "").trim();
+  const pass = document.getElementById("loginPass")?.value || "";
+  const statusEl = document.getElementById("loginCloudStatus");
+  if (!email || !pass) {
+    if (statusEl) statusEl.textContent = "Please enter both email and password.";
+    return;
+  }
+  if (statusEl) statusEl.textContent = "Verifying with Firebase Auth...";
+  try {
+    const cred = await cloudSignInWithEmail(email, pass);
+    const fbUser = cred.user;
+    let matched = (state.users || []).find(u => u.email && u.email.toLowerCase() === email.toLowerCase());
+    let role = matched ? matched.role : "staff";
+    if (!matched && fbDb && fbUser) {
+      try {
+        const saDoc = await fbDb.collection("superadmins").doc(fbUser.uid).get();
+        if (saDoc.exists) role = "superadmin";
+      } catch (_) {}
+    }
+    currentUser = matched || {
+      uid: fbUser.uid,
+      name: fbUser.displayName || email.split("@")[0],
+      email: fbUser.email || email,
+      phone: "",
+      role: role
+    };
+    localStorage.setItem("bhabhi_session_uid", currentUser.uid);
+    localStorage.setItem("ck_cloud_user_v1", JSON.stringify(currentUser));
+    window.AndroidBridge?.setSignedIn?.(true);
+    closeModal("loginModal");
+    enterWorkspace();
+    renderSuperAdminContextPill();
+    startRealtimeCloudSync();
+    showCkToast("Welcome back, " + currentUser.name + "!");
+    if (statusEl) statusEl.textContent = "";
+  } catch (err) {
+    const msg = friendlyAuthError(err);
+    if (statusEl) statusEl.textContent = msg;
+    showCkToast(msg, "error");
+  }
+}
+
 function loginWithOptionA() {
   const phone = document.getElementById("loginPhone").value.trim();
   const code = document.getElementById("loginCode").value.trim();
@@ -1026,9 +1306,31 @@ function loginWithOptionA() {
   enterWorkspace();
 }
 
+function generateUniqueBillId() {
+  const ts = Date.now().toString(36).toUpperCase();
+  const rand = (typeof crypto !== "undefined" && crypto.getRandomValues)
+    ? Array.from(crypto.getRandomValues(new Uint8Array(3))).map(b => b.toString(36).toUpperCase().padStart(2, "0")).join("").slice(0, 5)
+    : Math.random().toString(36).substring(2, 7).toUpperCase();
+  return "B-" + ts + "-" + rand;
+}
+
 function logoutUser() {
+  const wasOwner = currentUser && currentUser.role !== "staff";
   currentUser = null;
   localStorage.removeItem("bhabhi_session_uid");
+  localStorage.removeItem("ck_cloud_user_v1");
+  document.getElementById("ckSuperAdminPill")?.remove();
+  if (typeof cloudSignOut === "function") cloudSignOut();
+  // Security: wipe admin secrets & private arrays from memory on shared devices
+  if (wasOwner && state && state.settings) {
+    state.settings.gasToken = "";
+    state.settings.fatherUpiId = "";
+    state.bankAccounts = [];
+    state.expenses = [];
+    state.wholesalerPayments = [];
+    state.upiEvents = [];
+    try { saveState(); } catch (_) {}
+  }
   window.AndroidBridge?.setSignedIn?.(false);
   togglePracticeMode(false);
   switchToPublic();
@@ -1387,7 +1689,7 @@ function requestDiscountApproval() {
   if (phone.length < 10 || !name || mrp <= 0) return alert("Enter Customer Phone, Name, and Item(s) first.");
   const { total, disc } = recalcStaffBill();
   const bill = {
-    id: activeApprovalBillId || ("B-" + Math.floor(1000 + Math.random() * 9000)),
+    id: activeApprovalBillId || generateUniqueBillId(),
     serial: document.getElementById("bSerial").value.trim() || String(816 + state.bills.length),
     date: new Date().toISOString().slice(0, 10),
     ts: Date.now(),
@@ -1683,7 +1985,7 @@ function saveStaffBill(hold) {
     return alert("This discount exceeds your self-limit. Tap 'Send for Discount Approval' first.");
   }
   const bill = {
-    id: activeApprovalBillId || ("B-" + Math.floor(1000 + Math.random() * 9000)),
+    id: activeApprovalBillId || generateUniqueBillId(),
     serial: document.getElementById("bSerial").value.trim() || String(816 + state.bills.length),
     date: new Date().toISOString().slice(0, 10),
     ts: Date.now(),
@@ -1836,10 +2138,39 @@ function resyncQueue() {
 function showAdminTab(tab, el) {
   document.querySelectorAll("#adminView .tab").forEach(t => t.classList.remove("active"));
   if (el) el.classList.add("active");
-  const map = { audit:"Audit", ratecalc:"Ratecalc", stock:"Stock", wholesalers:"Wholesalers", banks:"Banks", crm:"Crm", staff:"Staff" };
+  const map = { audit:"Audit", ratecalc:"Ratecalc", stock:"Stock", wholesalers:"Wholesalers", banks:"Banks", crm:"Crm", staff:"Staff", staffops:"Staffops", pricing:"Pricing", extras:"Extras", help:"Help" };
   Object.entries(map).forEach(([k,v]) => {
-    document.getElementById("admTab" + v).classList.toggle("hidden", k !== tab);
+    const sec = document.getElementById("admTab" + v);
+    if (sec) sec.classList.toggle("hidden", k !== tab);
   });
+  if (tab === "staffops" && window.ChitKritiStaffOps) {
+    const oHost = document.getElementById("ckStaffOpsRoot");
+    if (oHost) window.ChitKritiStaffOps.renderInto(oHost);
+  }
+  if (tab === "pricing" && window.ChitKritiPricing) {
+    const pHost = document.getElementById("ckMarketplacePricingRoot");
+    if (pHost && !pHost.dataset.mounted) {
+      pHost.dataset.mounted = "1";
+      window.ChitKritiPricing.renderInto(pHost);
+    }
+  }
+  if (tab === "extras" && window.ChitKritiExtras) {
+    const eHost = document.getElementById("ckExtrasRoot");
+    if (eHost) window.ChitKritiExtras.renderInto(eHost);
+  }
+  if (tab === "help" && window.ChitKritiHelp) {
+    const host = document.getElementById("ckEmbeddedHelpRoot");
+    if (host && !host.dataset.mounted) {
+      host.dataset.mounted = "1";
+      window.ChitKritiHelp.renderEmbeddedAgent(host);
+    } else if (window.ChitKritiHelp.refreshDiagnostics) {
+      window.ChitKritiHelp.refreshDiagnostics();
+    }
+    const ctrlHost = document.getElementById("ckControlTowerRoot");
+    if (ctrlHost && window.ChitKritiControl) {
+      window.ChitKritiControl.renderInto(ctrlHost);
+    }
+  }
 }
 
 function calcBillProfit(b) {
@@ -2527,65 +2858,148 @@ function refreshActiveViews() {
   }
 }
 function mergeCollectionFromSnap(arr, snap, keyField) {
-  const map = new Map(arr.map(x => [String(x[keyField]), x]));
-  snap.forEach(doc => {
-    const d = doc.data();
-    if (d && d[keyField]) map.set(String(d[keyField]), d);
-  });
+  const map = new Map((arr || []).map(x => [String(x[keyField]), x]));
+  if (typeof snap.docChanges === "function") {
+    snap.docChanges().forEach(change => {
+      const d = change.doc.data();
+      const id = (d && d[keyField]) ? String(d[keyField]) : String(change.doc.id);
+      if (change.type === "removed") {
+        map.delete(id);
+      } else if (d) {
+        map.set(id, d);
+      }
+    });
+  } else {
+    snap.forEach(doc => {
+      const d = doc.data();
+      if (d && d[keyField]) map.set(String(d[keyField]), d);
+    });
+  }
   return Array.from(map.values());
+}
+let _cloudUnsubs = [];
+let _publicShopUnsub = null;
+function stopPrivateCloudSync() {
+  _cloudUnsubs.forEach(u => { try { u(); } catch (_) {} });
+  _cloudUnsubs = [];
+}
+// Security Helper: escape untrusted dynamic strings before putting into innerHTML (prevents XSS)
+function escapeHtml(str) {
+  return String(str == null ? "" : str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+// Verified Firebase Email/Password Auth helpers (required by hardened firestore.rules)
+function cloudSignInWithEmail(email, password) {
+  if (typeof firebase === "undefined" || !firebase.auth) return Promise.reject(new Error("Auth unavailable offline"));
+  return firebase.auth().signInWithEmailAndPassword(String(email).trim(), String(password));
+}
+function cloudSignOut() {
+  stopPrivateCloudSync();
+  if (typeof firebase !== "undefined" && firebase.auth) {
+    return firebase.auth().signOut().catch(() => {});
+  }
+  return Promise.resolve();
+}
+
+// Quota Optimization: cache public_shop branding for 6 hours in localStorage to protect 50K/day reads
+function applyPublicShopData(d) {
+  if (!d) return;
+  if (d.shopName) state.settings.shopName = d.shopName;
+  if (d.shopAddr) state.settings.shopAddr = d.shopAddr;
+  if (d.gstin !== undefined) state.settings.gstin = d.gstin;
+  if (d.whatsapp) state.settings.whatsapp = d.whatsapp;
+  if (currentUser && d.fatherUpiId !== undefined) state.settings.fatherUpiId = d.fatherUpiId;
+  if (d.staffMaxDiscPct !== undefined) state.settings.staffMaxDiscPct = d.staffMaxDiscPct;
+  if (d.exchangeDays !== undefined) state.settings.exchangeDays = d.exchangeDays;
+  if (Array.isArray(d.publicCatalog) && d.publicCatalog.length) state.publicCatalog = d.publicCatalog;
+}
+
+function startPublicBrandingSync() {
+  if (!fbDb || _publicShopUnsub) return;
+  _publicShopUnsub = true;
+  const CACHE_KEY = "ck_public_shop_cache_v1";
+  const TTL_MS = 6 * 60 * 60 * 1000;
+  try {
+    const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+    if (cached && cached.ts && (Date.now() - cached.ts) < TTL_MS && cached.data) {
+      applyPublicShopData(cached.data);
+      saveState(); refreshActiveViews();
+      if (!currentUser) return; // Skip live Firestore read for returning logged-out visitors
+    }
+  } catch (_) {}
+  fbDb.collection("settings").doc("public_shop").get().then(doc => {
+    if (!doc.exists) return;
+    const d = doc.data();
+    const safeCache = { ...d };
+    delete safeCache.fatherUpiId; // Never persist owner UPI ID in public cache
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: safeCache })); } catch (_) {}
+    applyPublicShopData(d);
+    saveState(); refreshActiveViews();
+  }).catch(() => {});
 }
 function startRealtimeCloudSync() {
   if (!fbDb) return;
-  // Seed local records to cloud with merge:true so nothing on either device is lost
-  state.users.forEach(u => syncDocToCloud("users", u.uid, u));
-  state.stockLots.forEach(s => syncDocToCloud("stock_lots", s.code, s));
-  state.bills.forEach(b => syncDocToCloud("bills", b.id, b));
-  state.expenses.forEach(e => syncDocToCloud("expenses", e.id, e));
-  state.wholesalerPayments.forEach(w => syncDocToCloud("wholesaler_payments", w.id, w));
-  deleteDocFromCloud("bank_accounts", "sbi"); deleteDocFromCloud("bank_accounts", "hdfc");
-  state.bankAccounts.forEach(a => syncDocToCloud("bank_accounts", a.id, a));
-  state.upiEvents.forEach(u => syncDocToCloud("upi_events", u.id, u));
-  state.promos.forEach(p => syncDocToCloud("promos", p.code, p));
+  startPublicBrandingSync();
+  // Security & Quota: never attach private listeners or write records unless signed in
+  if (!currentUser) return;
+  const authUser = (typeof firebase !== "undefined" && firebase.auth) ? firebase.auth().currentUser : null;
+  if (!authUser) return;
 
-  const bindCol = (colName, stateKey, keyField) => {
-    fbDb.collection(colName).onSnapshot(snap => {
-      if (snap.empty) return;
+  stopPrivateCloudSync();
+  const isOwner = currentUser.role !== "staff";
+
+  // Quota Protection + Accuracy: sort newest-first before .limit() so recent bills never drop
+  const bindCol = (colName, stateKey, keyField, maxDocs, orderField) => {
+    let ref = fbDb.collection(colName);
+    if (orderField) ref = ref.orderBy(orderField, "desc");
+    if (maxDocs) ref = ref.limit(maxDocs);
+    const unsub = ref.onSnapshot(snap => {
+      if (snap.empty && (!snap.docChanges || !snap.docChanges().length)) return;
       state[stateKey] = mergeCollectionFromSnap(state[stateKey] || [], snap, keyField);
       saveState(); refreshActiveViews();
-    }, () => {});
+    }, () => {
+      // Fallback without orderBy if legacy docs lack orderField
+      if (orderField) {
+        const fbRef = maxDocs ? fbDb.collection(colName).limit(maxDocs) : fbDb.collection(colName);
+        const fbUnsub = fbRef.onSnapshot(snap2 => {
+          if (snap2.empty) return;
+          state[stateKey] = mergeCollectionFromSnap(state[stateKey] || [], snap2, keyField);
+          saveState(); refreshActiveViews();
+        }, () => {});
+        _cloudUnsubs.push(fbUnsub);
+      }
+    });
+    _cloudUnsubs.push(unsub);
   };
-  bindCol("users", "users", "uid");
-  bindCol("stock_lots", "stockLots", "code");
-  bindCol("bills", "bills", "id");
-  bindCol("expenses", "expenses", "id");
-  bindCol("wholesaler_payments", "wholesalerPayments", "id");
-  bindCol("bank_accounts", "bankAccounts", "id");
-  bindCol("upi_events", "upiEvents", "id");
-  bindCol("promos", "promos", "code");
 
-  fbDb.collection("settings").doc("public_shop").onSnapshot(doc => {
-    if (!doc.exists) return;
-    const d = doc.data();
-    if (d.shopName) state.settings.shopName = d.shopName;
-    if (d.shopAddr) state.settings.shopAddr = d.shopAddr;
-    if (d.gstin !== undefined) state.settings.gstin = d.gstin;
-    if (d.whatsapp) state.settings.whatsapp = d.whatsapp;
-    if (d.fatherUpiId !== undefined) state.settings.fatherUpiId = d.fatherUpiId;
-    if (d.staffMaxDiscPct !== undefined) state.settings.staffMaxDiscPct = d.staffMaxDiscPct;
-    if (d.exchangeDays !== undefined) state.settings.exchangeDays = d.exchangeDays;
-    if (Array.isArray(d.publicCatalog) && d.publicCatalog.length) state.publicCatalog = d.publicCatalog;
-    saveState(); refreshActiveViews();
-  }, () => {});
-  fbDb.collection("settings").doc("admin_config").onSnapshot(doc => {
-    if (!doc.exists) return;
-    const d = doc.data();
-    if (d.gasUrl) state.settings.gasUrl = d.gasUrl;
-    if (d.gasToken) state.settings.gasToken = d.gasToken;
-    if (d.enableOptionB !== undefined) state.settings.enableOptionB = d.enableOptionB;
-    if (d.fatherUpiSync !== undefined) state.settings.fatherUpiSync = d.fatherUpiSync;
-    if (d.openingCash !== undefined) state.openingCash = d.openingCash;
-    saveState(); refreshActiveViews();
-  }, () => {});
+  bindCol("stock_lots", "stockLots", "code", 250, null);
+  bindCol("bills", "bills", "id", 150, "date");
+  bindCol("upi_events", "upiEvents", "id", 100, "timestamp");
+  bindCol("promos", "promos", "code", 50, null);
+
+  // Admin-only collections & secrets are never synced to staff devices
+  if (isOwner) {
+    bindCol("users", "users", "uid", 50, null);
+    bindCol("expenses", "expenses", "id", 150, "date");
+    bindCol("wholesaler_payments", "wholesalerPayments", "id", 150, "date");
+    bindCol("bank_accounts", "bankAccounts", "id", 20, null);
+    const adminUnsub = fbDb.collection("settings").doc("admin_config").onSnapshot(doc => {
+      if (!doc.exists) return;
+      const d = doc.data();
+      if (d.gasUrl) state.settings.gasUrl = d.gasUrl;
+      if (d.gasToken) state.settings.gasToken = d.gasToken;
+      if (d.enableOptionB !== undefined) state.settings.enableOptionB = d.enableOptionB;
+      if (d.fatherUpiSync !== undefined) state.settings.fatherUpiSync = d.fatherUpiSync;
+      if (d.openingCash !== undefined) state.openingCash = d.openingCash;
+      saveState(); refreshActiveViews();
+    }, () => {});
+    _cloudUnsubs.push(adminUnsub);
+  }
 }
 
 try {
@@ -2593,9 +3007,16 @@ try {
     firebase.initializeApp(PREWIRED_FIREBASE);
     fbDb = firebase.firestore();
     fbDb.enablePersistence({ synchronizeTabs: true }).catch(() => {});
-    firebase.auth().signInAnonymously().then(() => {
-      startRealtimeCloudSync();
-    }).catch(() => {});
+    // Public storefront branding loads immediately without creating anonymous auth accounts
+    startPublicBrandingSync();
+    // Private sync starts automatically ONLY when a verified Firebase Auth user is signed in
+    firebase.auth().onAuthStateChanged(user => {
+      if (user && !user.isAnonymous && currentUser) {
+        startRealtimeCloudSync();
+      } else {
+        stopPrivateCloudSync();
+      }
+    });
   }
 } catch (e) { console.warn("Offline/Local mode active", e); }
 
@@ -2630,7 +3051,16 @@ if (_savedUid) {
 }
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) { navigator.serviceWorker.register("./sw.js").catch(()=>{}); }
 </script>
+<footer class="ck-brand-footer">
+  <span class="ck-always-brand"><img src="chitkriti_logo.png" alt="ChitKriti" onerror="this.style.display='none'" /> चित्कृति · ChitKriti</span>
+  <span>Smart Multi-Retail Billing, Security &amp; AI Suite • Powered by ChitKriti</span>
+</footer>
 <script src="vastra_engine.js"></script>
 <script src="v2_ui.js"></script>
+<script src="chitkriti_help.js"></script>
+<script src="chitkriti_control.js"></script>
+<script src="marketplace_pricing.js"></script>
+<script src="staff_ops.js"></script>
+<script src="chitkriti_extras.js"></script>
 </body>
 </html>

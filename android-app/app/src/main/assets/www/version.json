@@ -2,5 +2,6 @@
   "versionCode": 3,
   "versionName": "2.1.0",
   "apkUrl": "https://github.com/n4492223-web/bhabhi-saree-sync/releases/latest/download/BhabhiSarees-Staff-APK.apk",
-  "notes": "V2.1 Release: 60fps Interactive ChitKriti Landing Page with Hindi Voiceover, Staff vs Owner Dual-Phone Showcase, Offline V2 Cache & Synced Auto-Updater."
+  "fatherApkUrl": "https://github.com/n4492223-web/bhabhi-saree-sync/releases/latest/download/BhabhiSarees-Father-UPI-APK.apk",
+  "notes": "V2.1.0 Unified Release: MGM Roaring-Lion Intro + Hindi VO 60fps Film, AI Help & Superadmin Multi-AI Control Tower, Hybrid 2FA, GPS Attendance, 2026 Marketplace Pricing AI, Multi-Shop Types, Tax Regime Advisor, 144Hz Smooth CSS & Hardened Security."
 }

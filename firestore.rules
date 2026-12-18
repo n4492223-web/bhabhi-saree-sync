@@ -1,45 +1,192 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // --- Authentication & Role Helpers ---
     function isSignedIn() {
       return request.auth != null;
     }
 
-    // Public Ramgarh Showroom & basic shop contact info
+    // Blocks anonymous DevTools auth; requires Email/Password, Phone OTP, or Google Sign-In.
+    function isVerifiedUser() {
+      return isSignedIn()
+        && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    function isSuperAdmin() {
+      return isVerifiedUser()
+        && exists(/databases/$(database)/documents/superadmins/$(request.auth.uid));
+    }
+
+    function shopMemberDoc(shopId) {
+      return /databases/$(database)/documents/shops/$(shopId)/members/$(request.auth.uid);
+    }
+
+    function isShopMember(shopId) {
+      return isVerifiedUser() && (isSuperAdmin() || exists(shopMemberDoc(shopId)));
+    }
+
+    function isShopAdmin(shopId) {
+      return isSuperAdmin() || (
+        isVerifiedUser()
+        && exists(shopMemberDoc(shopId))
+        && get(shopMemberDoc(shopId)).data.role in ['owner', 'superadmin']
+      );
+    }
+
+    // --- Anti-Flood & Field Validation Helpers ---
+    function reasonableDoc() {
+      return request.resource.data.keys().size() <= 45;
+    }
+
+    function nonNegativeIfPresent(field) {
+      return !(field in request.resource.data)
+        || (request.resource.data[field] is number && request.resource.data[field] >= 0);
+    }
+
+    function validBillData() {
+      return reasonableDoc()
+        && nonNegativeIfPresent('total')
+        && nonNegativeIfPresent('cash')
+        && nonNegativeIfPresent('upi')
+        && nonNegativeIfPresent('card')
+        && nonNegativeIfPresent('due');
+    }
+
+    function validExpenseData() {
+      return reasonableDoc()
+        && nonNegativeIfPresent('amount');
+    }
+
+    function isNotFinalized() {
+      return !('status' in resource.data)
+        || !(resource.data.status in ['PAID', 'FINALIZED', 'VERIFIED']);
+    }
+
+    // Prevents any shop owner from self-upgrading planType, status, or expiresAt
+    function licenseFieldsUnchanged() {
+      return (!('planType' in request.resource.data) || request.resource.data.planType == resource.data.planType)
+        && (!('expiresAt' in request.resource.data) || request.resource.data.expiresAt == resource.data.expiresAt)
+        && (!('status' in request.resource.data) || request.resource.data.status == resource.data.status);
+    }
+
+    // True only for a legitimate self-serve 14-day free trial creation
+    function isValidSelfServeTrial() {
+      return isVerifiedUser()
+        && request.resource.data.planType == 'TRIAL_14'
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.status == 'ACTIVE'
+        && reasonableDoc();
+    }
+
+    // --- Public Storefront & Branding (Read-Only for Visitors) ---
     match /public_catalog/{itemId} {
       allow read: if true;
-      allow write: if isSignedIn();
-    }
-    match /settings/{docId} {
-      allow read: if docId == 'public_shop' || isSignedIn();
-      allow write: if isSignedIn();
+      allow write: if isSuperAdmin() && reasonableDoc();
     }
 
-    // Multi-Shop SaaS Registry & Isolated Shop Workspaces
+    match /settings/public_shop {
+      allow read: if true;
+      allow write: if isSuperAdmin() && reasonableDoc();
+    }
+
+    // Private admin settings (gasUrl, gasToken, sync flags) - NEVER public or anonymous
+    match /settings/admin_config {
+      allow read, write: if isSuperAdmin() && reasonableDoc();
+    }
+
+    // Master list of superadmin UIDs (managed only in Firebase Console)
+    match /superadmins/{uid} {
+      allow read: if isVerifiedUser() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // --- Multi-Shop SaaS Registry ---
     match /saas_registry/{shopId} {
-      allow read: if true;
-      allow write: if isSignedIn();
+      allow get: if true;
+      allow list: if isSuperAdmin();
+      allow create: if isSuperAdmin() || isValidSelfServeTrial();
+      allow update: if isSuperAdmin() && reasonableDoc();
+      allow delete: if isSuperAdmin();
     }
-    match /shops/{shopId} {
-      allow read: if true;
-      allow write: if isSignedIn();
 
-      match /{subcol}/{docId} {
-        allow read: if isSignedIn();
-        allow write: if isSignedIn();
+    // --- Strictly Isolated Per-Shop Workspaces (Superadmin has omni-access to all shops) ---
+    match /shops/{shopId} {
+      allow get: if true;
+      allow list: if isSuperAdmin();
+      allow create: if isSuperAdmin() || isValidSelfServeTrial();
+      allow update: if (isSuperAdmin() || (isShopAdmin(shopId) && licenseFieldsUnchanged())) && reasonableDoc();
+      allow delete: if isSuperAdmin();
+
+      match /members/{uid} {
+        allow read: if isShopMember(shopId) || (isVerifiedUser() && request.auth.uid == uid);
+        // Allow brand-new trial shop creator to register themselves as owner
+        allow create: if isShopAdmin(shopId)
+          || (
+            isVerifiedUser()
+            && request.auth.uid == uid
+            && request.resource.data.role == 'owner'
+            && get(/databases/$(database)/documents/shops/$(shopId)).data.ownerUid == request.auth.uid
+            && reasonableDoc()
+          );
+        allow update, delete: if isShopAdmin(shopId) && reasonableDoc();
+      }
+
+      match /bills/{billId} {
+        allow read: if isShopMember(shopId);
+        allow create: if isShopMember(shopId) && validBillData();
+        allow update: if (isShopAdmin(shopId) || (isShopMember(shopId) && isNotFinalized())) && validBillData();
+        allow delete: if isShopAdmin(shopId);
+      }
+      match /customers/{phone} {
+        allow read, create, update: if isShopMember(shopId) && reasonableDoc();
+        allow delete: if isShopAdmin(shopId);
+      }
+      match /stock_lots/{code} {
+        allow read: if isShopMember(shopId);
+        allow write: if isShopAdmin(shopId) && reasonableDoc();
+      }
+      match /expenses/{expId} {
+        allow read, write: if isShopAdmin(shopId) && validExpenseData();
+      }
+      match /upi_events/{eventId} {
+        allow read, create, update: if isShopMember(shopId) && reasonableDoc();
+        allow delete: if isShopAdmin(shopId);
+      }
+      match /bank_accounts/{accId} {
+        allow read, write: if isShopAdmin(shopId) && reasonableDoc();
+      }
+      match /wholesaler_payments/{pId} {
+        allow read, write: if isShopAdmin(shopId) && validExpenseData();
+      }
+      match /promos/{code} {
+        allow read: if isShopMember(shopId);
+        allow write: if isShopAdmin(shopId) && reasonableDoc();
+      }
+      match /galla_logs/{logId} {
+        allow read, create, update: if isShopMember(shopId) && reasonableDoc();
+        allow delete: if isShopAdmin(shopId);
       }
     }
 
-    // V1 Shop Sync Collections (preserved for seamless backward compatibility)
-    match /users/{uid} { allow read, write: if isSignedIn(); }
-    match /bills/{billId} { allow read, write: if isSignedIn(); }
-    match /expenses/{expId} { allow read, write: if isSignedIn(); }
-    match /customers/{phone} { allow read, write: if isSignedIn(); }
-    match /stock_lots/{code} { allow read, write: if isSignedIn(); }
-    match /upi_events/{eventId} { allow read, write: if isSignedIn(); }
-    match /bank_accounts/{accId} { allow read, write: if isSignedIn(); }
-    match /wholesaler_payments/{pId} { allow read, write: if isSignedIn(); }
-    match /promos/{code} { allow read, write: if isSignedIn(); }
-    match /galla_logs/{logId} { allow read, write: if isSignedIn(); }
+    // --- V1 Legacy Shop Sync Collections ---
+    match /users/{uid} { allow read, write: if isSuperAdmin() && reasonableDoc(); }
+    match /bills/{billId} {
+      allow read: if isVerifiedUser();
+      allow create: if isVerifiedUser() && validBillData();
+      allow update: if (isSuperAdmin() || (isVerifiedUser() && isNotFinalized())) && validBillData();
+      allow delete: if isSuperAdmin();
+    }
+    match /expenses/{expId} { allow read, write: if isSuperAdmin() && validExpenseData(); }
+    match /customers/{phone} { allow read, write: if isVerifiedUser() && reasonableDoc(); }
+    match /stock_lots/{code} { allow read, write: if isVerifiedUser() && reasonableDoc(); }
+    match /upi_events/{eventId} { allow read, write: if isVerifiedUser() && reasonableDoc(); }
+    match /bank_accounts/{accId} { allow read, write: if isSuperAdmin() && reasonableDoc(); }
+    match /wholesaler_payments/{pId} { allow read, write: if isSuperAdmin() && validExpenseData(); }
+    match /promos/{code} { allow read: if isVerifiedUser(); allow write: if isSuperAdmin() && reasonableDoc(); }
+    match /galla_logs/{logId} { allow read, write: if isVerifiedUser() && reasonableDoc(); }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
   }
 }

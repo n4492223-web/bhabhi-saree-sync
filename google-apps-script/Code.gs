@@ -1,36 +1,114 @@
 /**
- * VastraSync - 15 GB Google Drive Photo Vault & Google Sheets Mirror
+ * ChitKriti / VastraSync - Hardened 15 GB Google Drive Photo Vault & Google Sheets Mirror
  * Deploy as Web App: Execute as "Me", Who has access "Anyone"
+ *
+ * SECURITY SETUP (Required once in Apps Script editor):
+ *   Project Settings -> Script Properties -> Add property:
+ *     Name:  SECRET_TOKEN
+ *     Value: <your random 32+ character secret>
  */
-const SECRET_TOKEN = "CHANGE_ME_TO_A_RANDOM_SECRET_32_CHARS";
 const ROOT_FOLDER_NAME = "VastraSync_Shop_Vault";
 const SHEET_NAME = "VastraSync_Master_Ledger";
+const MAX_REQUESTS_PER_MIN = 40;
+const MAX_BASE64_LENGTH = 3500000; // ~2.5 MB binary image cap
+
+function getConfiguredToken() {
+  try {
+    const t = PropertiesService.getScriptProperties().getProperty("SECRET_TOKEN");
+    if (t && t.length >= 16) return t;
+  } catch (e) {}
+  return "";
+}
+
+function safeEqual(a, b) {
+  if (typeof a !== "string" || typeof b !== "string") return false;
+  if (a.length !== b.length || a.length === 0) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+function checkRateLimit() {
+  const cache = CacheService.getScriptCache();
+  const bucket = "rl_" + Math.floor(Date.now() / 60000);
+  const count = Number(cache.get(bucket) || "0") + 1;
+  if (count > MAX_REQUESTS_PER_MIN) return false;
+  cache.put(bucket, String(count), 90);
+  return true;
+}
 
 function doPost(e) {
   try {
-    const payload = JSON.parse(e.postData.contents);
-    if (payload.token !== SECRET_TOKEN) {
+    if (!checkRateLimit()) {
+      return jsonOut({ ok: false, error: "Rate limit exceeded. Try again shortly." });
+    }
+
+    const secret = getConfiguredToken();
+    if (!secret) {
+      return jsonOut({ ok: false, error: "Server SECRET_TOKEN is not configured in Script Properties." });
+    }
+
+    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : "";
+    if (!raw || raw.length > MAX_BASE64_LENGTH + 50000) {
+      return jsonOut({ ok: false, error: "Invalid or oversized request payload." });
+    }
+
+    const payload = JSON.parse(raw);
+    if (!safeEqual(String(payload.token || ""), secret)) {
       return jsonOut({ ok: false, error: "Unauthorized" });
     }
 
     if (payload.action === "upload_photo") {
-      const folder = getOrCreateSubfolder(payload.folder || "Manual_Bills");
-      const bytes = Utilities.base64Decode(payload.base64);
-      const blob = Utilities.newBlob(bytes, payload.mimeType || "image/webp", payload.filename || ("bill_" + Date.now() + ".webp"));
+      const b64 = String(payload.base64 || "");
+      if (!b64 || b64.length > MAX_BASE64_LENGTH) {
+        return jsonOut({ ok: false, error: "Image missing or exceeds 2.5 MB limit." });
+      }
+      const allowedFolders = ["Manual_Bills", "Cropped_Tags", "Generated_Bills", "POS_Slips", "DR_Backups"];
+      const safeFolder = allowedFolders.indexOf(payload.folder) !== -1 ? payload.folder : "Manual_Bills";
+      const safeName = String(payload.filename || ("bill_" + Date.now() + ".webp")).replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 80);
+      const mime = (payload.mimeType === "image/png" || payload.mimeType === "image/jpeg" || payload.mimeType === "application/json")
+        ? payload.mimeType
+        : "image/webp";
+
+      const folder = getOrCreateSubfolder(safeFolder);
+      const bytes = Utilities.base64Decode(b64);
+      const blob = Utilities.newBlob(bytes, mime, safeName);
       const file = folder.createFile(blob);
-      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+
+      // Keep vault files PRIVATE by default so bills/tags are never publicly indexed.
+      // Only make public if explicitly requested by the owner.
+      if (payload.makePublic === true) {
+        file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      } else {
+        file.setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.NONE);
+      }
+
       return jsonOut({
         ok: true,
         fileId: file.getId(),
-        viewUrl: "https://drive.google.com/uc?export=view&id=" + file.getId(),
+        viewUrl: payload.makePublic === true ? ("https://drive.google.com/uc?export=view&id=" + file.getId()) : "",
         driveUrl: file.getUrl()
       });
     }
 
     if (payload.action === "sync_sheet") {
+      const allowedTabs = ["Bills", "Expenses", "Stock_Lots", "Customers", "Wholesaler_Payments", "UPI_Events"];
+      if (allowedTabs.indexOf(payload.tab) === -1) {
+        return jsonOut({ ok: false, error: "Disallowed sheet tab." });
+      }
+      if (!Array.isArray(payload.row) || payload.row.length > 30) {
+        return jsonOut({ ok: false, error: "Invalid row format." });
+      }
       const ss = getOrCreateSpreadsheet();
-      const tab = getOrCreateTab(ss, payload.tab, payload.headers);
-      tab.appendRow(payload.row);
+      const tab = getOrCreateTab(ss, payload.tab, Array.isArray(payload.headers) ? payload.headers : []);
+      // Neutralize spreadsheet formula injection (CSV/Excel "=CMD(...)" attacks)
+      const safeRow = payload.row.map(v => {
+        const s = String(v == null ? "" : v);
+        return /^[=+\-@\t\r]/.test(s) ? ("'" + s) : s;
+      });
+      tab.appendRow(safeRow);
       return jsonOut({ ok: true, sheetUrl: ss.getUrl() });
     }
 
@@ -56,7 +134,7 @@ function doPost(e) {
 
     return jsonOut({ ok: false, error: "Unknown action" });
   } catch (err) {
-    return jsonOut({ ok: false, error: err.toString() });
+    return jsonOut({ ok: false, error: "Internal server error" });
   }
 }
 

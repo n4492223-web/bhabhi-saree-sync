@@ -1,0 +1,63 @@
+/* ChitKriti (चित्कृति) - Adaptive 60/90/120/144Hz GPU-Composited Smoothness Layer */
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior-y: contain;
+}
+
+/* GPU-composited transitions only (transform + opacity = zero layout thrash at 144Hz) */
+button, .btn, .tab, .card, .ck-chip, .ck-act-btn, .f-card, .ckp-card, .cko-card {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateZ(0);
+}
+button:active, .btn:active, .tab:active, .ck-chip:active, .ck-act-btn:active {
+  transform: scale(0.97) translateZ(0);
+}
+
+/* Keep scrollable tables & panels silky on high-refresh phones */
+.tabs, .ck-chat-body, .ckp-table-wrap, [style*="overflow-x:auto"], [style*="overflow-y:auto"] {
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+}
+.card, .ck-agent-card, .ckp-card, .cko-card {
+  contain: layout style;
+}
+
+/* Always-visible ChitKriti brand crest chip & footer */
+.ck-always-brand {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: linear-gradient(135deg, #040a1a, #0b1f4d);
+  color: #fde68a; border: 1.5px solid #d4af37;
+  border-radius: 999px; padding: 3px 9px 3px 4px;
+  font-size: 11px; font-weight: 800; letter-spacing: 0.2px;
+  text-decoration: none; white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(4,10,26,0.22);
+}
+.ck-always-brand img {
+  width: 20px; height: 20px; border-radius: 50%; object-fit: cover;
+  border: 1px solid #d4af37; display: block;
+}
+.ck-brand-footer {
+  margin-top: 28px; padding: 14px 16px; text-align: center;
+  background: linear-gradient(135deg, #040a1a, #0b1f4d);
+  color: #e2e8f0; border-top: 2px solid #d4af37;
+  font-size: 12px; display: flex; flex-wrap: wrap;
+  align-items: center; justify-content: center; gap: 10px;
+}
+
+/* Respect accessibility / battery-saver motion settings */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

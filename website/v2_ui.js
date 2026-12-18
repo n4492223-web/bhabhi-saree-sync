@@ -126,7 +126,11 @@
       const res = VE.compareVersions(currentCode, manifest);
       if (res.updateAvailable) {
         const msg = `Update v${res.versionName} available: ${res.notes}`;
-        if (statusEl) statusEl.innerHTML = `<span style="color:#15803d;font-weight:700;">${msg}</span> <button onclick="window.V2App.installUpdate('${res.apkUrl}')" style="margin-left:8px;padding:6px 12px;border-radius:8px;border:none;background:#7f1d1d;color:#fff;font-weight:700;cursor:pointer;">Install Update</button>`;
+        const safeMsg = String(msg || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+        const isFatherFlavor = Boolean(window.currentUser?.role === "owner" && /father/i.test(window.AndroidBridge?.getAppVersionName?.() || ""));
+        const chosenApk = (isFatherFlavor && manifest.fatherApkUrl) ? manifest.fatherApkUrl : res.apkUrl;
+        const safeApk = /^https:\/\/github\.com\/n4492223-web\//.test(String(chosenApk || "")) ? String(chosenApk).replace(/'/g, "") : "";
+        if (statusEl) statusEl.innerHTML = `<span style="color:#15803d;font-weight:700;">${safeMsg}</span> ${safeApk ? `<button onclick="window.V2App.installUpdate('${safeApk}')" style="margin-left:8px;padding:6px 12px;border-radius:8px;border:none;background:#7f1d1d;color:#fff;font-weight:700;cursor:pointer;">Install Update</button>` : ""}`;
       } else if (!silent && statusEl) {
         statusEl.innerHTML = `<span style="color:#15803d;">You are on the latest version (v${res.versionName}). All logins &amp; data preserved.</span>`;
       }

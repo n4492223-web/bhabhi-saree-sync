@@ -19,8 +19,19 @@ class BankSmsReceiver : BroadcastReceiver() {
         if (!prefs.getBoolean("father_upi_sync_enabled", false)) return
 
         val messages = Telephony.Sms.Intents.getMessagesFromIntent(intent) ?: return
+        val dltSenderPattern = Pattern.compile("^[A-Z]{2}-[A-Z0-9]{4,9}(?:-[A-Z])?$|^[A-Z]{4,9}$")
+        val spamHints = listOf("http://", "https://", "bit.ly", "claim", "lottery", "loan offer", "pre-approved", "win ", "bonus")
+
         for (sms in messages) {
+            val sender = (sms.originatingAddress ?: "").trim().uppercase()
+            // Security: reject personal phone numbers (+91... / all-digit senders) to block fake SMS spoofing
+            val isPhoneNumber = sender.startsWith("+") || sender.matches(Regex("^\d{6,}$"))
+            if (sender.isEmpty() || isPhoneNumber || !dltSenderPattern.matcher(sender).matches()) continue
+
             val body = sms.messageBody ?: continue
+            val bodyLower = body.lowercase()
+            if (spamHints.any { bodyLower.contains(it) }) continue
+
             val isCredit = body.contains("credited", ignoreCase = true) || body.contains("received", ignoreCase = true)
             val isDebit = body.contains("debited", ignoreCase = true) || body.contains("cheque", ignoreCase = true)
             if (!isCredit && !isDebit) continue
@@ -51,9 +62,12 @@ class BankSmsReceiver : BroadcastReceiver() {
                 put("timestamp", System.currentTimeMillis())
             }
 
-            val arr = JSONArray(prefs.getString("pending_bank_events", "[]") ?: "[]")
-            arr.put(event)
-            prefs.edit().putString("pending_bank_events", arr.toString()).apply()
+            val oldArr = JSONArray(prefs.getString("pending_bank_events", "[]") ?: "[]")
+            val trimmed = JSONArray()
+            val startIdx = maxOf(0, oldArr.length() - 99) // Cap stored events at 100
+            for (i in startIdx until oldArr.length()) trimmed.put(oldArr.get(i))
+            trimmed.put(event)
+            prefs.edit().putString("pending_bank_events", trimmed.toString()).apply()
 
             val bIntent = Intent("com.vastrasync.shop.NEW_BANK_EVENT").apply {
                 putExtra("event_json", event.toString())

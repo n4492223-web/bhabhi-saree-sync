@@ -105,9 +105,31 @@ class MainActivity : AppCompatActivity() {
         settings.domStorageEnabled = true
         settings.databaseEnabled = true
         settings.allowFileAccess = true
+        settings.allowFileAccessFromFileURLs = false
+        settings.allowUniversalAccessFromFileURLs = false
+        settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+        settings.setSupportMultipleWindows(false)
+        WebView.setWebContentsDebuggingEnabled(false)
 
         webView.addJavascriptInterface(AndroidBridge(), "AndroidBridge")
-        webView.webViewClient = WebViewClient()
+        webView.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView?, request: android.webkit.WebResourceRequest?): Boolean {
+                val uri = request?.url ?: return true
+                val scheme = uri.scheme?.lowercase() ?: return true
+                val host = uri.host?.lowercase() ?: ""
+                val isLocalAsset = scheme == "file" && uri.toString().startsWith("file:///android_asset/")
+                val isTrustedWeb = scheme == "https" && host == "n4492223-web.github.io"
+                if (isLocalAsset || isTrustedWeb) return false
+                // Open all external links (WhatsApp, UPI, GitHub, etc.) outside the WebView
+                // so untrusted pages can never access AndroidBridge.
+                return try {
+                    startActivity(Intent(Intent.ACTION_VIEW, uri))
+                    true
+                } catch (_: Exception) {
+                    true
+                }
+            }
+        }
         webView.webChromeClient = object : WebChromeClient() {
             override fun onShowFileChooser(
                 webView: WebView?,
